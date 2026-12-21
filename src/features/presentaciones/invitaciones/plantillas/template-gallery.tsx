@@ -2,11 +2,12 @@
 
 import { ArrowRight, Eye } from "lucide-react";
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 import { InvitationCanvas } from "./canvas";
 import { INVITATION_TEMPLATES } from "./catalog";
-import { GALA_CATEGORIES, GALA_COMPOSITION_LABELS, GALA_TEMPLATES } from "./gala/catalog";
+import { GALA_CATEGORIES, GALA_COMPOSITION_LABELS, GALA_TEMPLATES, type GalaCategory } from "./gala/catalog";
 
 /** Tarjeta de la galería: la invitación animada, su nombre y sus botones. */
 function GalleryCard({
@@ -68,72 +69,112 @@ function GalleryCard({
 
 const GRID = "grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
+type EventFilter = "fiestas" | GalaCategory;
+
+/** Una tarjeta de la galería, de cualquiera de las dos familias de diseños. */
+interface GalleryItem {
+  slug: string;
+  filter: EventFilter;
+  title: string;
+  subtitle: string;
+  detail: string;
+  accent: string;
+  label: string;
+  render: () => React.ReactNode;
+}
+
+const FILTERS: { id: EventFilter; label: string }[] = [...GALA_CATEGORIES, { id: "fiestas", label: "Fiestas" }];
+
+const ITEMS: GalleryItem[] = [
+  ...GALA_CATEGORIES.flatMap((c) =>
+    GALA_TEMPLATES.filter((t) => t.category === c.id).map((t) => ({
+      slug: t.slug,
+      filter: c.id,
+      title: t.name,
+      subtitle: `${c.label} · ${GALA_COMPOSITION_LABELS[t.composition]}`,
+      detail: t.countdown ? "Con cuenta regresiva" : "Animada",
+      accent: t.accent,
+      label: `Ejemplo de la invitación ${t.name} (${c.label})`,
+      render: () => <t.Component content={t.sample} />,
+    })),
+  ),
+  ...INVITATION_TEMPLATES.map((t) => ({
+    slug: t.slug,
+    filter: "fiestas" as const,
+    title: t.style,
+    subtitle: `Fiestas · ${t.occasion}`,
+    detail: t.fonts,
+    accent: t.colors[0] ?? "#000000",
+    label: `Ejemplo de la invitación ${t.style}`,
+    render: () => <t.Component content={t.sample} />,
+  })),
+];
+
+const countOf = (filter: EventFilter) => ITEMS.filter((i) => i.filter === filter).length;
+
+const CHIP = "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal";
+const chipState = (active: boolean) => (active ? "border-navy bg-navy text-white" : "border-border bg-card text-navy hover:bg-mist");
+
 /**
- * Galería de invitaciones por tipo de evento: fiestas (8 diseños) y gala (bodas, XV años, bautizos,
- * presentaciones y cumpleaños de gala; 5 diseños cada uno). Solo se montan las de la pestaña activa.
+ * Galería de invitaciones con filtros por tipo de evento. Sin filtro elegido se muestran los 33 diseños
+ * (25 de gala y 8 de fiesta); al tocar otra vez el filtro activo se vuelve a «Todos». Las invitaciones
+ * solo se animan mientras están en pantalla (ver canvas.tsx).
  */
 export function TemplateGallery() {
+  const [filter, setFilter] = useState<EventFilter | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const items = filter ? ITEMS.filter((i) => i.filter === filter) : ITEMS;
+  const activeLabel = FILTERS.find((f) => f.id === filter)?.label;
+
+  /** Cambia el filtro y, si ya se había bajado por la galería, vuelve al inicio de los diseños. */
+  const choose = (next: EventFilter | null) => {
+    setFilter(next);
+    const el = top.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+  };
+
   return (
-    <Tabs defaultValue="fiestas" className="gap-10">
-      <TabsList aria-label="Tipo de evento" className="h-auto flex-wrap justify-start gap-1 bg-transparent p-0">
-        {[{ id: "fiestas", label: "Fiestas" }, ...GALA_CATEGORIES].map((c) => (
-          <TabsTrigger
-            key={c.id}
-            value={c.id}
-            className="h-10 flex-none rounded-full border border-border bg-card px-5 text-sm data-[state=active]:border-navy data-[state=active]:bg-navy data-[state=active]:text-white"
+    <div ref={top} className="scroll-mt-[4.5rem]">
+      {/* Barra de filtros: arriba de la galería y fija bajo el encabezado mientras se recorren los diseños. */}
+      <div className="sticky top-[5.25rem] z-20 mb-10 rounded-2xl border border-border bg-card px-3 py-3 shadow-elevated sm:px-4">
+        <div role="group" aria-label="Filtrar diseños por tipo de evento" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]">
+          <button type="button" aria-pressed={filter === null} onClick={() => choose(null)} className={cn(CHIP, chipState(filter === null))}>
+            Todos <span className="text-xs opacity-70">{ITEMS.length}</span>
+          </button>
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={filter === f.id}
+              onClick={() => choose(filter === f.id ? null : f.id)}
+              className={cn(CHIP, chipState(filter === f.id))}
+            >
+              {f.label} <span className="text-xs opacity-70">{countOf(f.id)}</span>
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite" className="mt-2 text-sm text-foreground-secondary">
+          {filter ? `${items.length} diseños de ${activeLabel}` : `Todos los diseños (${items.length})`}
+        </p>
+      </div>
+
+      <ul className={GRID}>
+        {items.map((item, i) => (
+          <GalleryCard
+            key={item.slug}
+            number={i + 1}
+            title={item.title}
+            subtitle={item.subtitle}
+            detail={item.detail}
+            accent={item.accent}
+            label={item.label}
+            demoHref={`/invitaciones/demo/${item.slug}`}
+            createHref={`/invitaciones/crear/${item.slug}`}
           >
-            {c.label}
-          </TabsTrigger>
+            {item.render()}
+          </GalleryCard>
         ))}
-      </TabsList>
-
-      <TabsContent value="fiestas">
-        <ul className={GRID}>
-          {INVITATION_TEMPLATES.map((t) => {
-            const { Component } = t;
-            return (
-              <GalleryCard
-                key={t.slug}
-                number={t.id}
-                title={t.style}
-                subtitle={t.occasion}
-                detail={t.fonts}
-                accent={t.colors[0]}
-                label={`Ejemplo de la invitación ${t.style}`}
-                demoHref={`/invitaciones/demo/${t.slug}`}
-                createHref={`/invitaciones/crear/${t.slug}`}
-              >
-                <Component content={t.sample} />
-              </GalleryCard>
-            );
-          })}
-        </ul>
-      </TabsContent>
-
-      {GALA_CATEGORIES.map((c) => (
-        <TabsContent key={c.id} value={c.id}>
-          <ul className={GRID}>
-            {GALA_TEMPLATES.filter((t) => t.category === c.id).map((t, i) => {
-              const { Component } = t;
-              return (
-                <GalleryCard
-                  key={t.slug}
-                  number={i + 1}
-                  title={t.name}
-                  subtitle={GALA_COMPOSITION_LABELS[t.composition]}
-                  detail={t.countdown ? "Con cuenta regresiva" : c.label}
-                  accent={t.accent}
-                  label={`Ejemplo de la invitación ${t.name} (${c.label})`}
-                  demoHref={`/invitaciones/demo/${t.slug}`}
-                  createHref={`/invitaciones/crear/${t.slug}`}
-                >
-                  <Component content={t.sample} />
-                </GalleryCard>
-              );
-            })}
-          </ul>
-        </TabsContent>
-      ))}
-    </Tabs>
+      </ul>
+    </div>
   );
 }
