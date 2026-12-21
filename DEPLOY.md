@@ -40,3 +40,11 @@ Vercel → **Settings → Domains** → agrega tu dominio y sigue las instruccio
 El punto de venta está integrado en este sitio: inicio de sesión en `/pos/login` (botón **Punto de venta** del
 encabezado) y el sistema en `/pos/*`. Llama a la misma API en `/api/pos` (derivada de `NEXT_PUBLIC_API_URL`),
 y `API_PROXY_TARGET` también reenvía `/api/pos/*`, así que no necesita variables adicionales.
+
+## 5. Tarjetas NFC
+
+Forman parte de este mismo sitio (`src/features/presentaciones`, rutas en `src/app/(presentaciones)`):
+
+- **Tarjetas NFC:** `/t/[slug]` (contacto descargable en `/t/[slug]/vcard`). Perfiles en `tarjetas-nfc/profiles.ts`.
+
+Los perfiles de las tarjetas se leen solo con `getProfile`, para poder moverlos después a la API sin tocar las páginas.
