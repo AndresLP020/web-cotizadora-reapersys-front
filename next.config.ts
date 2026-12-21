@@ -84,7 +84,12 @@ const nextConfig: NextConfig = {
       : [];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // El service worker y su página sin conexión se revisan en cada visita para que las actualizaciones lleguen.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
+      { source: "/offline.html", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
   },
 };
 

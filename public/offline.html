@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#060a14" />
+    <title>Sin conexión | ReaperSys</title>
+    <!--
+      Página que muestra el service worker (public/sw.js) cuando no hay internet o el sitio no responde.
+      Es autónoma: estilos, logo y script van dentro del archivo porque sin red no se puede cargar nada más.
+      Mismos colores y estilo que las páginas de error del sitio (src/features/errors).
+    -->
+    <style>
+      :root {
+        --shade: #060a14;
+        --navy: #0b1f44;
+        --ink: #0f172a;
+        --gold: #b8893b;
+        --gold-soft: #e9d5a8;
+        --snow: #f8fafc;
+        --royal: #1d4ed8;
+        --code-plain: #e2e8f0;
+        --code-comment: #94a3b8;
+        --code-warn: #fcd34d;
+        --code-error: #fda4af;
+        --code-ok: #86efac;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--shade);
+        color: var(--snow);
+        color-scheme: dark;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      body {
+        position: relative;
+        display: flex;
+        min-height: 100dvh;
+        flex-direction: column;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse at 80% 20%, color-mix(in oklab, var(--royal) 28%, transparent), transparent 55%),
+          radial-gradient(ellipse at 10% 100%, color-mix(in oklab, var(--gold) 14%, transparent), transparent 50%),
+          var(--shade);
+      }
+      body::before {
+        /* Cuadrícula tenue, como la fotografía de código del sitio. */
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+        pointer-events: none;
+      }
+      header {
+        position: relative;
+        padding: 20px 24px;
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--snow);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 18px;
+        letter-spacing: -0.01em;
+      }
+      .logo em {
+        font-style: normal;
+        color: #93c5fd;
+      }
+      main {
+        position: relative;
+        flex: 1;
+        display: grid;
+        align-items: center;
+        gap: 48px;
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+      }
+      @media (min-width: 1024px) {
+        main {
+          grid-template-columns: 1.05fr 1fr;
+        }
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+      }
+      .eyebrow::before {
+        content: "";
+        width: 40px;
+        height: 1px;
+        background: var(--gold);
+      }
+      h1 {
+        margin: 24px 0 0;
+        font-size: clamp(34px, 6vw, 52px);
+        line-height: 1.08;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+      }
+      .description {
+        max-width: 36rem;
+        margin: 24px 0 0;
+        font-size: 18px;
+        line-height: 1.65;
+        color: rgb(248 250 252 / 0.8);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 32px;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 24px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        font: inherit;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .button-primary {
+        background: linear-gradient(135deg, #2563eb, var(--royal));
+        color: #fff;
+        box-shadow: 0 12px 30px -12px rgb(37 99 235 / 0.8);
+      }
+      .button-primary:hover {
+        filter: brightness(1.1);
+      }
+      .button-outline {
+        background: transparent;
+        color: var(--snow);
+        border-color: rgb(248 250 252 / 0.35);
+      }
+      .button-outline:hover {
+        background: rgb(248 250 252 / 0.1);
+      }
+      .button:focus-visible {
+        outline: 2px solid var(--gold-soft);
+        outline-offset: 3px;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid rgb(248 250 252 / 0.1);
+        font-size: 14px;
+        color: rgb(248 250 252 / 0.65);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--code-warn);
+        box-shadow: 0 0 12px var(--code-warn);
+        animation: pulse 1.6s ease-in-out infinite;
+      }
+      .terminal {
+        position: relative;
+        width: 100%;
+        max-width: 32rem;
+        margin: 0 auto;
+      }
+      .terminal::before {
+        content: "";
+        position: absolute;
+        inset: 16px;
+        z-index: -1;
+        border-radius: 32px;
+        background: radial-gradient(ellipse at center, color-mix(in oklab, var(--royal) 45%, transparent), transparent 70%);
+        filter: blur(32px);
+      }
+      .window {
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid rgb(248 250 252 / 0.1);
+        background: var(--ink);
+        box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.6);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-bottom: 1px solid rgb(248 250 252 / 0.1);
+        background: rgb(11 31 68 / 0.6);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: rgb(248 250 252 / 0.6);
+      }
+      .bar i {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+      }
+      .bar b {
+        margin-left: 12px;
+        font-weight: 400;
+      }
+      .code {
+        padding: 20px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--code-plain);
+      }
+      .code p {
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+      }
+      .prompt {
+        margin-right: 8px;
+        color: var(--gold-soft);
+      }
+      .warn {
+        color: var(--code-warn);
+      }
+      .error {
+        color: var(--code-error);
+      }
+      .muted {
+        color: var(--code-comment);
+        font-style: italic;
+      }
+      .caret {
+        display: inline-block;
+        width: 8px;
+        height: 16px;
+        vertical-align: -3px;
+        background: rgb(226 232 240 / 0.8);
+        animation: blink 1.1s steps(1) infinite;
+      }
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 16px;
+        border-top: 1px solid rgb(248 250 252 / 0.1);
+        background: rgb(11 31 68 / 0.4);
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: rgb(248 250 252 / 0.5);
+      }
+      .line {
+        position: absolute;
+        inset: auto 0 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(184 137 59 / 0.6), transparent);
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .caret,
+        .dot {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/" aria-label="ReaperSys, inicio">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#4338ca" />
+            </linearGradient>
+          </defs>
+          <path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z" fill="none" stroke="#93c5fd" stroke-width="2" />
+          <path d="M11 22V10h6.2a3.8 3.8 0 0 1 0 7.6H11m6.2 0L21.5 22" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Reaper<em>Sys</em></span>
+      </a>
+    </header>
+
+    <main>
+      <section>
+        <p class="eyebrow" id="eyebrow">Sin conexión</p>
+        <h1 id="title">Parece que no tienes internet</h1>
+        <p class="description" id="description">
+          Revisa tu Wi-Fi o tus datos móviles. En cuanto vuelva la conexión, esta página se recargará sola.
+        </p>
+        <div class="actions">
+          <button type="button" class="button button-primary" id="retry">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            Reintentar
+          </button>
+          <a class="button button-outline" href="/">Ir al inicio</a>
+        </div>
+        <p class="status" role="status" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="status">Esperando conexión…</span></p>
+      </section>
+
+      <div class="terminal" aria-hidden="true">
+        <div class="window">
+          <div class="bar">
+            <i style="background: #be123c"></i><i style="background: #fcd34d"></i><i style="background: #86efac"></i>
+            <b id="file">reapersys / conexion.log</b>
+          </div>
+          <div class="code">
+            <p><span class="prompt">$</span><span id="command">ping reapersys</span></p>
+            <p class="warn" id="result">Sin respuesta: el dispositivo no tiene conexión a internet.</p>
+            <p class="muted" id="hint">// Esperando a que vuelva la red para reintentar…</p>
+            <p><span class="prompt">$</span><span class="caret"></span></p>
+          </div>
+          <div class="foot"><span>reapersys</span><span class="warn" id="badge">● sin conexión</span></div>
+        </div>
+      </div>
+    </main>
+    <div class="line" aria-hidden="true"></div>
+
+    <script>
+      (function () {
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+
+        // Con conexión pero sin respuesta del sitio: mensaje de «no responde».
+        function render() {
+          if (navigator.onLine) {
+            document.title = "El sitio no responde | ReaperSys";
+            $("eyebrow").textContent = "La página no responde";
+            $("title").textContent = "No pudimos cargar esta página";
+            $("description").textContent =
+              "Tu conexión funciona, pero el sitio no respondió. Suele ser momentáneo: intenta de nuevo en unos segundos.";
+            $("file").textContent = "reapersys / servidor.log";
+            $("command").textContent = "GET " + decodeURI(location.pathname);
+            $("result").textContent = "Error: el servidor no respondió.";
+            $("result").className = "error";
+            $("hint").textContent = "// Reintentar suele resolverlo.";
+            $("badge").textContent = "● sin respuesta";
+            $("badge").className = "error";
+            $("status").textContent = "Puedes reintentar cuando quieras.";
+          } else {
+            document.title = "Sin conexión | ReaperSys";
+            $("eyebrow").textContent = "Sin conexión";
+            $("title").textContent = "Parece que no tienes internet";
+            $("description").textContent =
+              "Revisa tu Wi-Fi o tus datos móviles. En cuanto vuelva la conexión, esta página se recargará sola.";
+            $("file").textContent = "reapersys / conexion.log";
+            $("command").textContent = "ping reapersys";
+            $("result").textContent = "Sin respuesta: el dispositivo no tiene conexión a internet.";
+            $("result").className = "warn";
+            $("hint").textContent = "// Esperando a que vuelva la red para reintentar…";
+            $("badge").textContent = "● sin conexión";
+            $("badge").className = "warn";
+            $("status").textContent = "Esperando conexión…";
+          }
+        }
+
+        $("retry").addEventListener("click", function () {
+          location.reload();
+        });
+        window.addEventListener("online", function () {
+          $("status").textContent = "Conexión recuperada, recargando…";
+          setTimeout(function () {
+            location.reload();
+          }, 600);
+        });
+        window.addEventListener("offline", render);
+        render();
+      })();
+    </script>
+  </body>
+</html>
