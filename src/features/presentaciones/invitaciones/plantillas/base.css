@@ -1,0 +1,98 @@
+/*
+ * Base de las plantillas de invitación (lienzo de 540×960).
+ * Los diseños aprobados se escribieron sin el reset de Tailwind del sitio: aquí se devuelven los valores
+ * por defecto del navegador para que cada plantilla se vea exactamente como su archivo de referencia.
+ */
+
+.ivt-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 540 / 960;
+  overflow: hidden;
+}
+
+.ivt-frame--contain {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.ivt-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* Fuera de pantalla las animaciones se pausan. */
+.ivt-paused,
+.ivt-paused * {
+  animation-play-state: paused !important;
+}
+
+.ivt-root,
+.ivt-root *,
+.ivt-root *::before,
+.ivt-root *::after {
+  box-sizing: content-box;
+  border-width: 0;
+  border-style: solid;
+  /*
+   * Los diseños no usan transiciones (solo animaciones). Además, con «reducir movimiento» el sitio fuerza
+   * transiciones de 0.01 ms en todo, y el navegador seguiría reportando el tamaño de letra anterior
+   * justo después de cambiarlo: el ajuste automático mediría mal.
+   */
+  transition-property: none !important;
+}
+
+.ivt-root {
+  line-height: normal;
+  /* Una palabra más larga que su renglón se parte en lugar de salirse del diseño. */
+  overflow-wrap: anywhere;
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Los bloques de la columna de contenido nunca se encogen: si el texto no cabe, el ajuste automático
+ * (auto-fit.ts) reduce las letras. Con los textos del diseño nunca hace falta encoger nada.
+ */
+[data-ivt-content] > * {
+  flex-shrink: 0;
+}
+
+.ivt-root :is(h1, h2, h3, p) {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+}
+
+.ivt-root h1 {
+  margin: 0.67em 0;
+  font-size: 2em;
+  font-weight: bold;
+}
+
+.ivt-root p {
+  margin: 1em 0;
+}
+
+.ivt-root svg {
+  display: inline;
+  vertical-align: baseline;
+}
+
+.ivt-root .ivt-cta {
+  font: inherit;
+  text-decoration: none;
+}
+
+.ivt-root button.ivt-cta {
+  cursor: pointer;
+}
+
+.ivt-root .ivt-cta:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}

@@ -1,0 +1,19 @@
+/* Plantilla 03: estilos y animaciones de disenos/03-infantil.html (prefijo ivt03- para no chocar con otras plantillas). */
+.ivt03 .ivt-cta {color:#1E2A78}
+.ivt03 .ivt-cta:hover {color:#0E1650}
+@keyframes ivt03-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(4deg)}}
+@keyframes ivt03-cloud{0%,100%{transform:translateX(0)}50%{transform:translateX(36px)}}
+@keyframes ivt03-fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(1000px) rotate(720deg)}}
+@keyframes ivt03-wave{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-16px)}}
+@keyframes ivt03-wobble{0%,100%{transform:rotate(-8deg) scale(1)}25%{transform:rotate(8deg) scale(1.08)}50%{transform:rotate(-6deg) scale(1)}75%{transform:rotate(6deg) scale(1.05)}}
+@keyframes ivt03-spin{to{transform:rotate(360deg)}}
+@keyframes ivt03-twinkle{0%,100%{transform:scale(.6);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+@keyframes ivt03-pop{from{transform:scale(.6);opacity:0}}
+@keyframes ivt03-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ivt03-bal {position:absolute;animation:ivt03-bob 4s ease-in-out infinite;transform-origin:50% 100%}
+.ivt03-conf {position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:ivt03-fall 6s linear infinite}
+.ivt03-l {display:inline-block;animation:ivt03-wave 2.2s ease-in-out infinite}
+.ivt03-star {transform-box:fill-box;transform-origin:center;animation:ivt03-twinkle 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt03, .ivt03 *, .ivt03 *::before, .ivt03 *::after { animation: none !important; }
+}

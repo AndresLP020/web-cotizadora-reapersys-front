@@ -1,0 +1,17 @@
+/* Plantilla 01: estilos y animaciones de disenos/01-moderno.html (prefijo ivt01- para no chocar con otras plantillas). */
+.ivt01 .ivt-cta {color:#111}
+.ivt01 .ivt-cta:hover {color:#2B3BFF}
+@keyframes ivt01-spin{to{transform:rotate(360deg)}}
+@keyframes ivt01-floaty{0%,100%{transform:translateY(0) rotate(18deg)}50%{transform:translateY(-22px) rotate(30deg)}}
+@keyframes ivt01-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(12deg)}}
+@keyframes ivt01-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes ivt01-ticker{to{transform:translateX(-50%)}}
+@keyframes ivt01-rise{from{transform:translateY(105%)}}
+@keyframes ivt01-fadeup{from{opacity:0;transform:translateY(16px)}}
+@keyframes ivt01-shine{0%,60%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes ivt01-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+.ivt01-shine {position:relative;overflow:hidden}
+.ivt01-shine::after {content:"";position:absolute;top:0;bottom:0;left:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:ivt01-shine 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt01, .ivt01 *, .ivt01 *::before, .ivt01 *::after { animation: none !important; }
+}

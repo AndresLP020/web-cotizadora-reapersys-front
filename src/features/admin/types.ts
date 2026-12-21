@@ -2,6 +2,7 @@ import type { NfcAudience, NfcColors, NfcInclude, TemplateColors, TemplateField 
 /** Contratos de la API administrativa. Los importes son centavos calculados por el backend. */
 import type { PackageCategory } from "@/types/catalog";
 import type { QuoteCalculation, QuoteSelection, QuoteStatus } from "@/types/quote";
+import type { InvitationData } from "@/features/presentaciones/invitaciones/invitation-info";
 
 export type Role = "owner" | "admin" | "sales" | "viewer";
 export type Permission =
@@ -23,7 +24,8 @@ export type Permission =
   | "billing:read"
   | "billing:write"
   | "testimonials:manage"
-  | "pos:manage";
+  | "pos:manage"
+  | "invitations:manage";
 
 export interface SessionView {
   user: { id: string; email: string; name: string; role: Role; permissions: Permission[] };
@@ -618,4 +620,30 @@ export interface PosCuenta {
   activo: boolean;
   permisos: PosPermisos;
   creadoEn: string;
+}
+
+// ------------------------------------------------------------------ invitaciones digitales
+
+export type InvitationStatus = "draft" | "published";
+
+/** Invitación en el panel: de fiesta (plantillas 1–8) o de gala (25 plantillas). */
+export type AdminInvitation = InvitationData & {
+  id: string;
+  slug: string;
+  status: InvitationStatus;
+  createdVia: "editor" | "admin";
+  internalNote: string | null;
+  responses: number;
+  attendees: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export interface AdminInvitationRsvp {
+  id: string;
+  name: string;
+  attending: boolean;
+  guests: number;
+  message: string;
+  createdAt: string;
 }

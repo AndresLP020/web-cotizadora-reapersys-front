@@ -6,8 +6,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // Panel privado, punto de venta y cotizaciones individuales (enlaces con token) fuera de buscadores.
-      disallow: ["/admin", "/pos", "/cotizacion/"],
+      // Panel privado, punto de venta, cotizaciones individuales (enlaces con token) e invitaciones
+      // digitales y paneles de confirmaciones (privados, se comparten por enlace) fuera de buscadores.
+      disallow: ["/admin", "/pos", "/cotizacion/", "/i/", "/panel/"],
     },
     sitemap: new URL("/sitemap.xml", publicEnv.NEXT_PUBLIC_SITE_URL).toString(),
   };

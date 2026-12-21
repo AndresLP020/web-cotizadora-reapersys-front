@@ -41,10 +41,24 @@ El punto de venta está integrado en este sitio: inicio de sesión en `/pos/logi
 encabezado) y el sistema en `/pos/*`. Llama a la misma API en `/api/pos` (derivada de `NEXT_PUBLIC_API_URL`),
 y `API_PROXY_TARGET` también reenvía `/api/pos/*`, así que no necesita variables adicionales.
 
-## 5. Tarjetas NFC
+## 5. Tarjetas NFC e invitaciones digitales
 
 Forman parte de este mismo sitio (`src/features/presentaciones`, rutas en `src/app/(presentaciones)`):
 
 - **Tarjetas NFC:** `/t/[slug]` (contacto descargable en `/t/[slug]/vcard`). Perfiles en `tarjetas-nfc/profiles.ts`.
+- **Invitaciones digitales animadas** (33 plantillas en `src/features/presentaciones/invitaciones/plantillas`: 8 de fiesta y,
+  en `gala/`, 25 de gala para bodas, XV años, bautizos, presentaciones y cumpleaños de gala):
+  - Apartado propio: `/invitaciones` (botón en el menú de servicios, el pie y el inicio; distinto de «Detalles digitales»), con la galería
+    en pestañas por tipo de evento. Demo a pantalla completa: `/invitaciones/demo/[plantilla]`.
+  - Editor: `/invitaciones/crear/[plantilla]` → guarda en la API y muestra el enlace, WhatsApp, QR y el enlace privado del anfitrión.
+  - Invitación pública: `/i/[slug]` (confirmación de asistencia, «Agregar al calendario» en `/i/[slug]/calendario`, «Cómo llegar»).
+    Las de gala llevan un «Cómo llegar» por evento, un evento de calendario por bloque y cuenta regresiva en hora del centro de México.
+  - Panel del anfitrión: `/panel/[slug]?key=…` (confirmados, total de asistentes, exportar CSV). La clave solo se muestra al crear.
+  - Administración: panel → **Invitaciones digitales** (`invitations:manage`).
+  - Cada plantilla es un lienzo de 540×960 que se escala; el texto se ajusta solo para no salirse (`auto-fit.ts`).
+    Las tipografías se sirven desde el sitio con `next/font` (`plantillas/fonts.ts`).
+  - Plantillas de gala: se generan de los HTML de referencia y se comparan con ellos píxel por píxel
+    (`scripts/invitaciones-gala/README.md`, `npm run invitaciones:gala:generar` y `npm run invitaciones:gala:comparar`).
+  - No requiere variables de entorno nuevas. `/i/` y `/panel/` nunca se indexan.
 
 Los perfiles de las tarjetas se leen solo con `getProfile`, para poder moverlos después a la API sin tocar las páginas.

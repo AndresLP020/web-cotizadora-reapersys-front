@@ -1,0 +1,22 @@
+/* Plantilla 04: estilos y animaciones de disenos/04-terror.html (prefijo ivt04- para no chocar con otras plantillas). */
+.ivt04 .ivt-cta {color:#F2E8D5}
+.ivt04 .ivt-cta:hover {color:#FFFFFF}
+@keyframes ivt04-flicker{0%,100%{opacity:1}45%{opacity:1}47%{opacity:.3}49%{opacity:1}72%{opacity:.6}74%{opacity:1}}
+@keyframes ivt04-lightning{0%,88%,100%{opacity:0}89%{opacity:.55}90%{opacity:0}92%{opacity:.35}93%{opacity:0}}
+@keyframes ivt04-drip{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.6)}}
+@keyframes ivt04-drop{0%,40%{transform:translateY(0);opacity:0}45%{opacity:1}100%{transform:translateY(860px);opacity:1}}
+@keyframes ivt04-bat{0%{transform:translate(-80px,0)}25%{transform:translate(120px,-30px)}50%{transform:translate(300px,10px)}75%{transform:translate(460px,-20px)}100%{transform:translate(640px,0)}}
+@keyframes ivt04-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-.6)}}
+@keyframes ivt04-fog{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
+@keyframes ivt04-moon{0%,100%{filter:drop-shadow(0 0 18px rgba(232,220,198,.45))}50%{filter:drop-shadow(0 0 40px rgba(232,220,198,.8))}}
+@keyframes ivt04-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes ivt04-glitch{0%,90%,100%{transform:translate(0);text-shadow:0 0 18px var(--b-a70,rgba(194,31,31,.7))}91%{transform:translate(-4px,2px);text-shadow:4px 0 #00E5FF,-4px 0 var(--b,#C21F1F)}93%{transform:translate(4px,-2px);text-shadow:-4px 0 #00E5FF,4px 0 var(--b,#C21F1F)}95%{transform:translate(0)}}
+@keyframes ivt04-heart{0%,100%{transform:scale(1);box-shadow:0 0 0 var(--b-a0,rgba(194,31,31,0))}15%{transform:scale(1.06);box-shadow:0 0 26px var(--b-a80,rgba(194,31,31,.8))}30%{transform:scale(1)}45%{transform:scale(1.04)}}
+.ivt04-fl {transform-box:fill-box;transform-origin:center;animation:ivt04-flicker 4s infinite}
+.ivt04-d {transform-box:fill-box;transform-origin:top;animation:ivt04-drip 3.5s ease-in-out infinite}
+.ivt04-batw {position:absolute;animation:ivt04-bat 9s linear infinite}
+.ivt04-batw svg {animation:ivt04-flap .25s ease-in-out infinite}
+.ivt04-eye {transform-box:fill-box;transform-origin:center;animation:ivt04-blink 5s infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt04, .ivt04 *, .ivt04 *::before, .ivt04 *::after { animation: none !important; }
+}

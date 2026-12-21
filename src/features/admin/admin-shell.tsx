@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, FileSignature, FileText, Gift, History, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Nfc, PackageCheck, Settings, ShieldCheck, Store, Tags, type LucideIcon, UserRound, Users, Wallet } from "lucide-react";
+import { ClipboardList, FileSignature, FileText, Gift, History, LayoutDashboard, LogOut, MailOpen, Menu, MessageSquareQuote, Nfc, PackageCheck, Settings, ShieldCheck, Store, Tags, type LucideIcon, UserRound, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -26,6 +26,7 @@ const NAV: { href: string; label: string; icon: LucideIcon; permission: Permissi
   { href: "/admin/plantillas", label: "Plantillas de detalles", icon: Gift, permission: "catalog:read", group: "Productos digitales" },
   { href: "/admin/disenos-nfc", label: "Diseños NFC", icon: Nfc, permission: "catalog:read", group: "Productos digitales" },
   { href: "/admin/pedidos-digitales", label: "Pedidos de detalles y NFC", icon: PackageCheck, permission: "leads:read", group: "Productos digitales" },
+  { href: "/admin/invitaciones", label: "Invitaciones digitales", icon: MailOpen, permission: "invitations:manage", group: "Productos digitales" },
   { href: "/admin/punto-de-venta", label: "Negocios POS", icon: Store, permission: "pos:manage", group: "Punto de venta" },
   { href: "/admin/configuracion", label: "Configuración", icon: Settings, permission: "settings:read" },
   { href: "/admin/usuarios", label: "Usuarios", icon: ShieldCheck, permission: "users:manage" },

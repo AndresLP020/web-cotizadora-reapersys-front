@@ -1,0 +1,16 @@
+/* Plantilla 06: estilos y animaciones de disenos/06-fiesta-mexicana.html (prefijo ivt06- para no chocar con otras plantillas). */
+.ivt06 .ivt-cta {color:#FFF4E0}
+.ivt06 .ivt-cta:hover {color:#FFFFFF}
+@keyframes ivt06-sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes ivt06-fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(1000px) rotate(540deg)}}
+@keyframes ivt06-spin{to{transform:rotate(360deg)}}
+@keyframes ivt06-stamp{0%{transform:scale(2.2) rotate(-6deg);opacity:0}60%{transform:scale(.95) rotate(1deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes ivt06-shake{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(-4deg)}88%{transform:rotate(4deg)}92%{transform:rotate(-3deg)}96%{transform:rotate(2deg)}}
+@keyframes ivt06-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes ivt06-wiggle{0%,70%,100%{transform:rotate(0) scale(1)}75%{transform:rotate(-5deg) scale(1.06)}80%{transform:rotate(5deg) scale(1.06)}85%{transform:rotate(-3deg)}90%{transform:rotate(0)}}
+.ivt06-pp {position:absolute;top:14px;transform-origin:50% 0;animation:ivt06-sway 3s ease-in-out infinite}
+.ivt06-conf {position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:ivt06-fall 7s linear infinite}
+.ivt06-flor {position:absolute;animation:ivt06-spin 18s linear infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt06, .ivt06 *, .ivt06 *::before, .ivt06 *::after { animation: none !important; }
+}

@@ -1,0 +1,19 @@
+/* Plantilla 05: estilos y animaciones de disenos/05-neon-retro-80s.html (prefijo ivt05- para no chocar con otras plantillas). */
+.ivt05 .ivt-cta {color:#0B0420}
+.ivt05 .ivt-cta:hover {color:#0B0420}
+@keyframes ivt05-floor{to{background-position:0 60px}}
+@keyframes ivt05-stripes{from{transform:translateY(-30px)}to{transform:translateY(0)}}
+@keyframes ivt05-neon{0%,18%,22%,25%,53%,57%,100%{text-shadow:0 0 6px #FF2E97,0 0 18px #FF2E97,0 0 42px #FF2E97,0 0 80px #FF2E97;opacity:1}20%,24%,55%{text-shadow:none;opacity:.55}}
+@keyframes ivt05-rgb{0%,100%{text-shadow:-2px 0 #FF2E97,2px 0 var(--n,#00F0FF)}50%{text-shadow:2px 0 #FF2E97,-2px 0 var(--n,#00F0FF)}}
+@keyframes ivt05-twinkle{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes ivt05-shoot{0%,70%{transform:translate(0,0);opacity:0}72%{opacity:1}85%{transform:translate(-360px,180px);opacity:0}100%{opacity:0}}
+@keyframes ivt05-grad{to{background-position:200% 0}}
+@keyframes ivt05-cardglow{0%,100%{box-shadow:0 0 12px var(--n-a35,rgba(0,240,255,.35))}50%{box-shadow:0 0 34px var(--n-a75,rgba(0,240,255,.75))}}
+@keyframes ivt05-scan{to{background-position:0 8px}}
+@keyframes ivt05-sunpulse{0%,100%{filter:drop-shadow(0 0 20px rgba(255,46,151,.5))}50%{filter:drop-shadow(0 0 50px rgba(255,46,151,.9))}}
+.ivt05-tw {animation:ivt05-twinkle 2s ease-in-out infinite}
+@keyframes ivt05-hl{0%{transform:translateY(2px);opacity:.2}100%{transform:translateY(400px);opacity:1}}
+.ivt05-hl {animation:ivt05-hl 2.4s cubic-bezier(.55,0,1,.45) infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt05, .ivt05 *, .ivt05 *::before, .ivt05 *::after { animation: none !important; }
+}

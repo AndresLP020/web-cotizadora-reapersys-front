@@ -1,0 +1,53 @@
+/* Plantillas de gala: estilos y animaciones compartidos por los 25 diseños (idénticos en todos los archivos de referencia), con prefijo ivg-. */
+/* Como los archivos de referencia: el texto no se parte a mitad de palabra (p. ej. el sello «M·D»). */
+.ivt-root.ivg {overflow-wrap: normal}
+.ivg .ivt-cta {color:inherit}
+@keyframes ivg-tw{0%,100%{opacity:.25;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes ivg-rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-560px);opacity:0}}
+@keyframes ivg-fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(34px,500px) rotate(200deg)}100%{transform:translate(-12px,1010px) rotate(380deg)}}
+@keyframes ivg-sheen{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes ivg-draw{from{stroke-dashoffset:600}}
+@keyframes ivg-draw2{from{stroke-dashoffset:3000}}
+@keyframes ivg-fadeup{from{opacity:0;transform:translateY(16px)}}
+@keyframes ivg-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes ivg-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes ivg-spin{to{transform:rotate(360deg)}}
+@keyframes ivg-glow{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes ivg-flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+@keyframes ivg-dflap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes ivg-angel{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes ivg-fly{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(46px,-34px) rotate(6deg)}50%{transform:translate(90px,8px) rotate(-4deg)}75%{transform:translate(36px,30px) rotate(8deg)}}
+@keyframes ivg-shoot{0%,72%{transform:translate(0,0) rotate(-26deg);opacity:0}74%{opacity:1}88%{transform:translate(-340px,170px) rotate(-26deg);opacity:0}100%{opacity:0}}
+@keyframes ivg-flick{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.12) skewX(3deg)}100%{transform:scaleY(.92) skewX(-3deg)}}
+@keyframes ivg-clinkL{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(9deg)}}
+@keyframes ivg-clinkR{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(-9deg)}}
+@keyframes ivg-bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+@keyframes ivg-bell{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes ivg-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}}
+@keyframes ivg-drift{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+@keyframes ivg-flapopen{0%{transform:perspective(900px) rotateX(0);z-index:6}40%{z-index:6}41%{z-index:1}100%{transform:perspective(900px) rotateX(180deg);z-index:1}}
+@keyframes ivg-cardout{0%,38%{transform:translateY(470px)}100%{transform:translateY(0)}}
+@keyframes ivg-seal{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 10px rgba(0,0,0,0),0 4px 10px rgba(0,0,0,.25)}}
+.ivg-tw {transform-box:fill-box;transform-origin:center;animation:ivg-tw 2.6s ease-in-out infinite}
+.ivg-dust {animation:ivg-rise 9s linear infinite}
+.ivg-pt {animation:ivg-fall 12s linear infinite}
+.ivg-metal {background:linear-gradient(100deg,var(--m1) 0%,var(--m2) 30%,var(--m3) 48%,var(--m2) 66%,var(--m1) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ivg-sheen 6s linear infinite}
+.ivg-draw {stroke-dasharray:600;animation:ivg-draw 3s ease-out both}
+.ivg-draw2 {stroke-dasharray:3000;animation:ivg-draw2 4s ease-out both}
+.ivg-spin {transform-box:fill-box;transform-origin:center;animation:ivg-spin 50s linear infinite}
+.ivg-glowc {transform-box:fill-box;transform-origin:center;animation:ivg-glow 4s ease-in-out infinite}
+.ivg-wing {transform-box:fill-box;transform-origin:right center;animation:ivg-flap .4s ease-in-out infinite}
+.ivg-wing2 {transform-box:fill-box;transform-origin:left center;animation:ivg-flap .4s ease-in-out infinite}
+.ivg-dwing {transform-box:fill-box;transform-origin:center bottom;animation:ivg-dflap .7s ease-in-out infinite}
+.ivg-wingL, .ivg-wingR {transform-box:fill-box;transform-origin:right bottom;animation:ivg-angel 3s ease-in-out infinite}
+.ivg-fl {transform-box:fill-box;transform-origin:center bottom;animation:ivg-flick .5s ease-in-out infinite alternate}
+.ivg-clinkL {animation:ivg-clinkL 3s ease-in-out infinite}
+.ivg-clinkR {animation:ivg-clinkR 3s ease-in-out infinite}
+.ivg-bub {transform-box:fill-box;animation:ivg-bub 2.4s linear infinite}
+.ivg-bellL {animation:ivg-bell 2.4s ease-in-out infinite}
+.ivg-bellR {animation:ivg-bell 2.4s ease-in-out infinite -1.2s}
+.ivg-btn {animation:ivg-pulse 2.6s ease-in-out infinite}
+.ivg-fade {animation:ivg-fadeup 1.2s ease-out both}
+@media (prefers-reduced-motion: reduce) {
+  .ivg, .ivg *, .ivg *::before, .ivg *::after { animation: none !important; }
+}

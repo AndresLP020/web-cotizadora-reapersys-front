@@ -1,0 +1,15 @@
+/* Plantilla 08: estilos y animaciones de disenos/08-minimal-editorial.html (prefijo ivt08- para no chocar con otras plantillas). */
+.ivt08 .ivt-cta {color:#111111}
+.ivt08 .ivt-cta:hover {color:var(--r,#E4002B)}
+@keyframes ivt08-spin{to{transform:rotate(360deg)}}
+@keyframes ivt08-ping{0%{transform:scale(1);opacity:.6}100%{transform:scale(3.2);opacity:0}}
+@keyframes ivt08-rise{from{transform:translateY(105%)}}
+@keyframes ivt08-line{from{transform:scaleX(0)}}
+@keyframes ivt08-fade{from{opacity:0;transform:translateY(10px)}}
+@keyframes ivt08-morph{0%,100%{border-radius:50%;transform:translate(0,0) scale(1)}33%{border-radius:42% 58% 55% 45%;transform:translate(-10px,8px) scale(1.06)}66%{border-radius:58% 42% 45% 55%;transform:translate(8px,-6px) scale(.96)}}
+@keyframes ivt08-arrow{0%,100%{transform:translate(0,0)}50%{transform:translate(4px,-4px)}}
+@keyframes ivt08-under{0%{transform:scaleX(0);transform-origin:left}45%{transform:scaleX(1);transform-origin:left}55%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+.ivt08-rule {transform-origin:left;animation:ivt08-line 1.2s cubic-bezier(.6,0,.2,1) both}
+@media (prefers-reduced-motion: reduce) {
+  .ivt08, .ivt08 *, .ivt08 *::before, .ivt08 *::after { animation: none !important; }
+}

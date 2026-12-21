@@ -10,6 +10,8 @@ import { CountdownScreen, InvitationScreen, LinkPreviewCard } from "./gift-visua
 import { ContactScreen, NfcCardFace, NfcRings } from "./nfc-visuals";
 import { PhoneMockup } from "./phone-mockup";
 import { SAMPLE_GIFT } from "./sample-content";
+import { invitationFontsClassName } from "@/features/presentaciones/invitaciones/plantillas/fonts";
+import { InvitationsShowcase } from "@/features/presentaciones/invitaciones/plantillas/invitations-showcase";
 
 /** Datos reales del catálogo para las tarjetas (llegan de la API en cada solicitud). */
 interface HomeData {
@@ -49,7 +51,7 @@ export function DigitalHomeSection() {
           <Reveal className="max-w-3xl">
             <p className="flex flex-wrap items-center gap-3 text-sm text-night-muted">
               <span className="rounded-full bg-new px-3 py-1 text-xs font-semibold tracking-[0.18em] text-night uppercase">Nuevo</span>
-              Dos productos que se entregan en días, no en semanas
+              Productos digitales que se entregan en días, no en semanas
             </p>
             <h2 id="digital-title" className="mt-5 text-4xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[64px]">
               Un detalle que emociona.
@@ -59,7 +61,7 @@ export function DigitalHomeSection() {
           </Reveal>
           <Reveal delay={0.1} className="max-w-[380px]">
             <p className="text-lg leading-relaxed text-pretty text-night-muted">
-              Sorprende a quien quieres con una página hecha con su nombre, o entrega tu contacto con solo acercar una tarjeta al celular.
+              Sorprende a quien quieres con una página hecha con su nombre, invita a tu fiesta con una invitación animada o entrega tu contacto con solo acercar una tarjeta al celular.
             </p>
           </Reveal>
         </div>
@@ -84,11 +86,14 @@ function Cards({ data }: { data: HomeData | null }) {
       <Reveal delay={0.08} className="flex min-w-0 flex-[1_1_520px]">
         <NfcHomeCard data={data} />
       </Reveal>
+      <Reveal delay={0.12} className="flex min-w-0 flex-[1_1_100%]">
+        <InvitationsHomeCard />
+      </Reveal>
     </div>
   );
 }
 
-function Chips({ items, tone }: { items: string[]; tone: "gift" | "nfc" }) {
+function Chips({ items, tone }: { items: string[]; tone: "gift" | "nfc" | "invite" }) {
   return (
     <ul className="mt-6 flex flex-wrap gap-2">
       {items.map((item) => (
@@ -96,7 +101,7 @@ function Chips({ items, tone }: { items: string[]; tone: "gift" | "nfc" }) {
           key={item}
           className={cn(
             "rounded-full px-3 py-1.5 text-sm",
-            tone === "gift" ? "bg-[rgba(244,166,184,0.1)] text-gift" : "bg-[rgba(125,211,252,0.1)] text-nfc",
+            tone === "gift" ? "bg-[rgba(244,166,184,0.1)] text-gift" : tone === "nfc" ? "bg-[rgba(125,211,252,0.1)] text-nfc" : "bg-[rgba(196,181,253,0.12)] text-[#C4B5FD]",
           )}
         >
           {item}
@@ -225,6 +230,42 @@ function NfcHomeCard({ data }: { data: HomeData | null }) {
               <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Invitaciones digitales animadas: su propio apartado (/invitaciones), distinto de los detalles digitales. */
+function InvitationsHomeCard() {
+  return (
+    <article className="grid w-full overflow-hidden rounded-[32px] border border-[rgba(196,181,253,0.2)] bg-[#120E24] lg:grid-cols-[1.1fr_1fr]">
+      <div className={cn("relative h-[400px] overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,#2A1F52_0%,#120E24_70%)]", invitationFontsClassName)}>
+        <InvitationsShowcase />
+        <p className="absolute bottom-5 left-5 z-20 flex items-center gap-2 rounded-full bg-night/85 px-3 py-1.5 text-xs font-medium text-night-text backdrop-blur">
+          <span className="size-2 rounded-full bg-[#C4B5FD]" />
+          33 diseños animados
+        </p>
+      </div>
+      <div className="flex flex-col p-6 sm:p-10">
+        <p className="text-xs font-semibold tracking-[0.18em] text-[#C4B5FD] uppercase">Invitaciones digitales</p>
+        <h3 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.025em] sm:text-[34px]">Invitaciones animadas para tu evento</h3>
+        <p className="mt-4 leading-relaxed text-night-muted">
+          Bodas, XV años, bautizos, presentaciones, cumpleaños y fiestas: elige un diseño, escribe los datos de tu evento y compártelo por WhatsApp. Tus
+          invitados confirman desde el mismo enlace.
+        </p>
+        <Chips tone="invite" items={["33 diseños animados", "Cuenta regresiva", "Confirmación de asistencia", "Lista de invitados para ti"]} />
+        <div className="mt-auto flex flex-wrap gap-3 pt-8">
+          <Link href="/invitaciones" className={outlineBtn}>
+            Ver diseños
+          </Link>
+          <Link
+            href="/invitaciones#disenos"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#C4B5FD] px-5 text-sm font-semibold text-[#120E24] transition-opacity hover:opacity-90"
+          >
+            Crear mi invitación
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </div>
     </article>

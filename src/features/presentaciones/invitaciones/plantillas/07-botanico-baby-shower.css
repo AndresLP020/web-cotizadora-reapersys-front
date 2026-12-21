@@ -1,0 +1,19 @@
+/* Plantilla 07: estilos y animaciones de disenos/07-botanico-baby-shower.html (prefijo ivt07- para no chocar con otras plantillas). */
+.ivt07 .ivt-cta {color:#FBF8F1}
+.ivt07 .ivt-cta:hover {color:#FFFFFF}
+@keyframes ivt07-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes ivt07-petal{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(30px,250px) rotate(90deg)}50%{transform:translate(-20px,500px) rotate(200deg)}75%{transform:translate(25px,750px) rotate(280deg)}100%{transform:translate(0,1000px) rotate(360deg)}}
+@keyframes ivt07-write{from{clip-path:inset(-30px 100% -30px -30px)}to{clip-path:inset(-30px -60px -30px -30px)}}
+@keyframes ivt07-flapL{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+@keyframes ivt07-fly{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(40px,-30px) rotate(6deg)}50%{transform:translate(80px,10px) rotate(-4deg)}75%{transform:translate(30px,30px) rotate(8deg)}}
+@keyframes ivt07-bokeh{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.3);opacity:.7}}
+@keyframes ivt07-breathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 var(--h-a40,rgba(94,116,88,.4))}50%{transform:scale(1.04);box-shadow:0 0 0 14px var(--h-a0,rgba(94,116,88,0))}}
+@keyframes ivt07-fade{from{opacity:0;transform:translateY(12px)}}
+.ivt07-br {position:absolute;animation:ivt07-sway 6s ease-in-out infinite}
+.ivt07-pt {position:absolute;top:-30px;width:14px;height:20px;border-radius:70% 0 70% 0;animation:ivt07-petal 11s linear infinite}
+.ivt07-wing {transform-box:fill-box;transform-origin:right center;animation:ivt07-flapL .35s ease-in-out infinite}
+.ivt07-wing2 {transform-box:fill-box;transform-origin:left center;animation:ivt07-flapL .35s ease-in-out infinite}
+.ivt07-bk {position:absolute;border-radius:50%;animation:ivt07-bokeh 5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce) {
+  .ivt07, .ivt07 *, .ivt07 *::before, .ivt07 *::after { animation: none !important; }
+}
