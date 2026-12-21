@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1").origin;
 /**
- * Origen de la API real a la que se reenvía `/api/v1/*` (p. ej. https://reapersys-api.onrender.com).
+ * Origen de la API real a la que se reenvía `/api/v1/*` y `/api/pos/*` (p. ej. https://reapersys-api.onrender.com).
  * Con él, el navegador solo habla con este mismo dominio: la cookie de sesión del panel es de primera parte
  * aunque la API viva en otro dominio (Vercel → Render). Sin él no hay reenvío (desarrollo local).
  */
@@ -75,7 +75,13 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return apiProxyTarget ? [{ source: "/api/v1/:path*", destination: `${apiProxyTarget}/api/v1/:path*` }] : [];
+    // /api/pos/*: API del punto de venta, servida por el mismo backend.
+    return apiProxyTarget
+      ? [
+          { source: "/api/v1/:path*", destination: `${apiProxyTarget}/api/v1/:path*` },
+          { source: "/api/pos/:path*", destination: `${apiProxyTarget}/api/pos/:path*` },
+        ]
+      : [];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

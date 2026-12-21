@@ -34,3 +34,9 @@ Vercel → **Settings → Domains** → agrega tu dominio y sigue las instruccio
 - `https://<tu-sitio>/admin` permite iniciar sesión con el usuario creado con `user:create`.
 
 > Las variables `NEXT_PUBLIC_*` se incrustan al compilar: si las cambias, vuelve a desplegar.
+
+## 4. Punto de venta (`/pos`)
+
+El punto de venta está integrado en este sitio: inicio de sesión en `/pos/login` (botón **Punto de venta** del
+encabezado) y el sistema en `/pos/*`. Llama a la misma API en `/api/pos` (derivada de `NEXT_PUBLIC_API_URL`),
+y `API_PROXY_TARGET` también reenvía `/api/pos/*`, así que no necesita variables adicionales.

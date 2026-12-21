@@ -22,7 +22,8 @@ export type Permission =
   | "audit:read"
   | "billing:read"
   | "billing:write"
-  | "testimonials:manage";
+  | "testimonials:manage"
+  | "pos:manage";
 
 export interface SessionView {
   user: { id: string; email: string; name: string; role: Role; permissions: Permission[] };
@@ -578,4 +579,43 @@ export interface AdminTestimonial {
   featured: boolean;
   reviewedBy?: string;
   reviewedAt?: string;
+}
+
+// ------------------------------------------------------------------ punto de venta (SaaS)
+
+export type PosEstado = "activo" | "suspendido";
+export type PosRol = "propietario" | "empleado";
+
+export interface PosPermisos {
+  hacerVentas: boolean;
+  darDeBajaProductos: boolean;
+  actualizarProductos: boolean;
+  borrarProductos: boolean;
+  cobrarEnCaja: boolean;
+}
+
+export interface PosNegocio {
+  id: number;
+  slug: string;
+  nombre: string;
+  clienteId: string | null;
+  estado: PosEstado;
+  baseDatos: string;
+  tieneAdminPassword: boolean;
+  cuentas: number;
+  propietarios: number;
+  creadoEn: string;
+  actualizadoEn: string;
+}
+
+export interface PosCuenta {
+  id: number;
+  usuario: string;
+  negocioId: number;
+  nombre: string;
+  telefono: string;
+  rol: PosRol;
+  activo: boolean;
+  permisos: PosPermisos;
+  creadoEn: string;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LockKeyhole, Menu } from "lucide-react";
+import { ArrowRight, LockKeyhole, Menu, Store } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -103,6 +103,17 @@ function SiteHeaderView({ pathname }: { pathname: string | null }) {
                 <span className="hidden xl:inline">Administración</span>
               </Link>
             </Button>
+            {/* Acceso al inicio de sesión del punto de venta. */}
+            <Button
+              asChild
+              variant="ghost"
+              className="hidden h-10 gap-2 rounded-xl border border-[color-mix(in_oklab,var(--hdr-fg)_22%,transparent)] px-3 text-[var(--hdr-fg)] hover:bg-[color-mix(in_oklab,var(--hdr-fg)_10%,transparent)] hover:text-[var(--hdr-fg)] sm:inline-flex"
+            >
+              <Link href="/pos/login" aria-label="Iniciar sesión en el punto de venta">
+                <Store className="size-4" aria-hidden />
+                <span className="hidden xl:inline">Punto de venta</span>
+              </Link>
+            </Button>
             <Button asChild variant="brand" className="hidden h-10 rounded-xl px-4 sm:inline-flex">
               <Link href="/cotizador">
                 Cotizar ahora
@@ -144,6 +155,12 @@ function SiteHeaderView({ pathname }: { pathname: string | null }) {
                   })}
                 </ul>
                 <div className="mt-auto space-y-2 p-4">
+                  <Button asChild variant="outline" size="xl" className="w-full">
+                    <Link href="/pos/login" onClick={() => setOpen(false)}>
+                      <Store data-icon="inline-start" />
+                      Punto de venta
+                    </Link>
+                  </Button>
                   <Button asChild variant="outline" size="xl" className="w-full">
                     <Link href="/admin" onClick={() => setOpen(false)}>
                       <LockKeyhole data-icon="inline-start" />
