@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bautizo editorial azul marino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,600;1,400&amp;family=Jost:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1a1a1a}
+a{color:inherit}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-560px);opacity:0}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(34px,500px) rotate(200deg)}100%{transform:translate(-12px,1010px) rotate(380deg)}}
+@keyframes sheen{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes draw{from{stroke-dashoffset:600}}
+@keyframes draw2{from{stroke-dashoffset:3000}}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+@keyframes dflap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes angel{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(46px,-34px) rotate(6deg)}50%{transform:translate(90px,8px) rotate(-4deg)}75%{transform:translate(36px,30px) rotate(8deg)}}
+@keyframes shoot{0%,72%{transform:translate(0,0) rotate(-26deg);opacity:0}74%{opacity:1}88%{transform:translate(-340px,170px) rotate(-26deg);opacity:0}100%{opacity:0}}
+@keyframes flick{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.12) skewX(3deg)}100%{transform:scaleY(.92) skewX(-3deg)}}
+@keyframes clinkL{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(9deg)}}
+@keyframes clinkR{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(-9deg)}}
+@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+@keyframes bell{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+@keyframes flapopen{0%{transform:perspective(900px) rotateX(0);z-index:6}40%{z-index:6}41%{z-index:1}100%{transform:perspective(900px) rotateX(180deg);z-index:1}}
+@keyframes cardout{0%,38%{transform:translateY(470px)}100%{transform:translateY(0)}}
+@keyframes seal{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 10px rgba(0,0,0,0),0 4px 10px rgba(0,0,0,.25)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite}
+.dust{animation:rise 9s linear infinite}
+.pt{animation:fall 12s linear infinite}
+.metal{background:linear-gradient(100deg,var(--m1) 0%,var(--m2) 30%,var(--m3) 48%,var(--m2) 66%,var(--m1) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+.draw{stroke-dasharray:600;animation:draw 3s ease-out both}
+.draw2{stroke-dasharray:3000;animation:draw2 4s ease-out both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 50s linear infinite}
+.glowc{transform-box:fill-box;transform-origin:center;animation:glow 4s ease-in-out infinite}
+.wing{transform-box:fill-box;transform-origin:right center;animation:flap .4s ease-in-out infinite}
+.wing2{transform-box:fill-box;transform-origin:left center;animation:flap .4s ease-in-out infinite}
+.dwing{transform-box:fill-box;transform-origin:center bottom;animation:dflap .7s ease-in-out infinite}
+.wingL,.wingR{transform-box:fill-box;transform-origin:right bottom;animation:angel 3s ease-in-out infinite}
+.fl{transform-box:fill-box;transform-origin:center bottom;animation:flick .5s ease-in-out infinite alternate}
+.clinkL{animation:clinkL 3s ease-in-out infinite}.clinkR{animation:clinkR 3s ease-in-out infinite}
+.bub{transform-box:fill-box;animation:bub 2.4s linear infinite}
+.bellL{animation:bell 2.4s ease-in-out infinite}.bellR{animation:bell 2.4s ease-in-out infinite -1.2s}
+.btn{animation:pulse 2.6s ease-in-out infinite}
+.fade{animation:fadeup 1.2s ease-out both}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div style="--acc: #14213D; --m1: #14213D; --m2: #3E5677; --m3: #8EA6C2; width: 540px; height: 960px; box-sizing: border-box; position: relative; overflow: hidden; background: #F7F8FA; color: #14213D; font-family: 'Jost', serif"><div aria-hidden="true" style="position: absolute; left: 360px; top: 250px; animation: fly 10s ease-in-out infinite;"><svg aria-hidden="true" width="120" height="90" viewBox="0 0 120 90"><g class="dwing" style="animation-delay:-0.25s"><path d="M58 50 Q40 8 84 2 Q78 30 72 50z" fill="#BCC8D8"/></g><path d="M18 58 Q48 40 84 48 Q98 38 108 44 Q100 51 92 54 Q72 74 40 68 Z" fill="#DCE4EF"/><path d="M20 58 L2 50 L6 64 Z" fill="#DCE4EF"/><circle cx="99" cy="44" r="1.6" fill="#3A4A5A"/><path d="M106 44 l7 2 -7 2z" fill="#E8B04A"/><g class="dwing"><path d="M56 52 Q36 4 76 0 Q74 30 70 52z" fill="#DCE4EF" stroke="#BCC8D8" stroke-width="1"/></g><path d="M86 60 q8 8 18 6 M88 62 q4 10 14 12" stroke="#7BA05B" stroke-width="2" fill="none"/><ellipse cx="102" cy="68" rx="4" ry="2.4" fill="#7BA05B"/></svg></div><svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 499px; top: 379px; animation-delay: -7.14s; animation-duration: 2.0s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg>
+<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" style="position: absolute; left: 166px; top: 152px; animation-delay: -2.86s; animation-duration: 2.5s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg>
+<svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 8px; top: 248px; animation-delay: -7.21s; animation-duration: 2.2s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg>
+<svg class="tw" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="position: absolute; left: 383px; top: 168px; animation-delay: -4.10s; animation-duration: 2.7s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg>
+<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" style="position: absolute; left: 31px; top: 313px; animation-delay: -4.71s; animation-duration: 3.2s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 524px; top: 145px; animation-delay: -6.08s; animation-duration: 3.9s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#8EA6C2"/></svg><svg aria-hidden="true" class="fade" width="230" height="330" viewBox="0 0 230 330" style="position: absolute; right: 30px; top: 40px" fill="none" stroke="var(--acc)" stroke-width="1.4"><rect class="draw2" x="95" y="10" width="40" height="310" rx="3"/><rect class="draw2" x="20" y="90" width="190" height="40" rx="3"/></svg><div style="position: relative; height: 100%; box-sizing: border-box; padding: 48px 46px 46px; display: flex; flex-direction: column"><div style="flex-grow: 1"></div>
+<p style="margin: 0px 0 0; font-family: 'Jost', serif; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #14213D; text-align: left;">Celebremos el Bautizo de</p>
+<h1 class="fade" style="margin: 6px 0 0; padding: 4px 8px 10px 0; font-family: 'Bodoni Moda', serif; font-weight: 400; font-size: 104px; line-height: 0.98; text-align: left; color: #14213D;font-style: italic; animation-delay: 0.2s">Mateo</h1>
+<p style="margin: 4px 0 0;  font-size: 19px; line-height: 1.4; font-style: italic; color: #46536D; text-align: left">Hijo de Elena y Ricardo</p>
+<div style="margin-top: 22px; border-bottom: 1px solid #C9D0DC"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid #C9D0DC"><span style="font-family: 'Jost', serif; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #14213D">Fecha</span><span style="font-size: 17px; color: #14213D; text-align: right">Domingo 19 de septiembre, 2027</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid #C9D0DC"><span style="font-family: 'Jost', serif; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #14213D">Misa</span><span style="font-size: 17px; color: #14213D; text-align: right">12:00 h · Parroquia de la Asunción</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid #C9D0DC"><span style="font-family: 'Jost', serif; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #14213D">Recepción</span><span style="font-size: 17px; color: #14213D; text-align: right">14:00 h · Terraza Del Valle</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid #C9D0DC"><span style="font-family: 'Jost', serif; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #14213D">Padrinos</span><span style="font-size: 17px; color: #14213D; text-align: right">Sofía Torres y Javier Gómez</span></div></div>
+<a href="#" class="btn" style="margin-top: 24px; width: 100%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 38px; border-radius: 999px; background: var(--acc); color: #FFFFFF; font-family: 'Jost', serif; font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none">Confirmar asistencia</a></div></div>
+</body>
+</html>

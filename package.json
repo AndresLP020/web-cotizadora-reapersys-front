@@ -10,6 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "node e2e/quote-flow.e2e.mjs",
     "test:e2e:admin": "node e2e/admin-flow.e2e.mjs",
+    "invitaciones:gala:generar": "bash scripts/invitaciones-gala/generar.sh",
+    "invitaciones:gala:comparar": "node scripts/invitaciones-gala/comparar.mjs",
     "test:quality": "node e2e/quality.e2e.mjs"
   },
   "dependencies": {

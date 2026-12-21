@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cumpleaños brindis con champaña</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Great+Vibes&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1a1a1a}
+a{color:inherit}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-560px);opacity:0}}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(34px,500px) rotate(200deg)}100%{transform:translate(-12px,1010px) rotate(380deg)}}
+@keyframes sheen{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes draw{from{stroke-dashoffset:600}}
+@keyframes draw2{from{stroke-dashoffset:3000}}
+@keyframes fadeup{from{opacity:0;transform:translateY(16px)}}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.3)}}
+@keyframes dflap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.45)}}
+@keyframes angel{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(-8deg)}25%{transform:translate(46px,-34px) rotate(6deg)}50%{transform:translate(90px,8px) rotate(-4deg)}75%{transform:translate(36px,30px) rotate(8deg)}}
+@keyframes shoot{0%,72%{transform:translate(0,0) rotate(-26deg);opacity:0}74%{opacity:1}88%{transform:translate(-340px,170px) rotate(-26deg);opacity:0}100%{opacity:0}}
+@keyframes flick{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.12) skewX(3deg)}100%{transform:scaleY(.92) skewX(-3deg)}}
+@keyframes clinkL{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(9deg)}}
+@keyframes clinkR{0%,100%{transform:rotate(0)}45%,55%{transform:rotate(-9deg)}}
+@keyframes bub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-34px);opacity:0}}
+@keyframes bell{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent)}50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}}
+@keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+@keyframes flapopen{0%{transform:perspective(900px) rotateX(0);z-index:6}40%{z-index:6}41%{z-index:1}100%{transform:perspective(900px) rotateX(180deg);z-index:1}}
+@keyframes cardout{0%,38%{transform:translateY(470px)}100%{transform:translateY(0)}}
+@keyframes seal{0%,100%{box-shadow:0 0 0 0 rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 10px rgba(0,0,0,0),0 4px 10px rgba(0,0,0,.25)}}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.6s ease-in-out infinite}
+.dust{animation:rise 9s linear infinite}
+.pt{animation:fall 12s linear infinite}
+.metal{background:linear-gradient(100deg,var(--m1) 0%,var(--m2) 30%,var(--m3) 48%,var(--m2) 66%,var(--m1) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 6s linear infinite}
+.draw{stroke-dasharray:600;animation:draw 3s ease-out both}
+.draw2{stroke-dasharray:3000;animation:draw2 4s ease-out both}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 50s linear infinite}
+.glowc{transform-box:fill-box;transform-origin:center;animation:glow 4s ease-in-out infinite}
+.wing{transform-box:fill-box;transform-origin:right center;animation:flap .4s ease-in-out infinite}
+.wing2{transform-box:fill-box;transform-origin:left center;animation:flap .4s ease-in-out infinite}
+.dwing{transform-box:fill-box;transform-origin:center bottom;animation:dflap .7s ease-in-out infinite}
+.wingL,.wingR{transform-box:fill-box;transform-origin:right bottom;animation:angel 3s ease-in-out infinite}
+.fl{transform-box:fill-box;transform-origin:center bottom;animation:flick .5s ease-in-out infinite alternate}
+.clinkL{animation:clinkL 3s ease-in-out infinite}.clinkR{animation:clinkR 3s ease-in-out infinite}
+.bub{transform-box:fill-box;animation:bub 2.4s linear infinite}
+.bellL{animation:bell 2.4s ease-in-out infinite}.bellR{animation:bell 2.4s ease-in-out infinite -1.2s}
+.btn{animation:pulse 2.6s ease-in-out infinite}
+.fade{animation:fadeup 1.2s ease-out both}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div style="--acc: #E2C37A; --m1: #B8903F; --m2: #E2C37A; --m3: #FFF3CF; width: 540px; height: 960px; box-sizing: border-box; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 24%, #1C2A4F 0%, #0B1226 70%); color: #F4EEDF; font-family: 'Cormorant Garamond', serif"><svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 286px; top: 246px; animation-delay: -6.75s; animation-duration: 3.8s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 197px; top: 399px; animation-delay: -3.39s; animation-duration: 2.7s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 315px; top: 345px; animation-delay: -0.77s; animation-duration: 3.2s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 419px; top: 316px; animation-delay: -0.69s; animation-duration: 2.7s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="position: absolute; left: 400px; top: 296px; animation-delay: -0.48s; animation-duration: 3.9s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 318px; top: 267px; animation-delay: -2.34s; animation-duration: 2.4s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" style="position: absolute; left: 245px; top: 75px; animation-delay: -1.05s; animation-duration: 3.1s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 128px; top: 287px; animation-delay: -0.90s; animation-duration: 3.6s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" style="position: absolute; left: 152px; top: 49px; animation-delay: -2.26s; animation-duration: 3.6s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 219px; top: 326px; animation-delay: -2.74s; animation-duration: 3.0s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 447px; top: 199px; animation-delay: -6.92s; animation-duration: 2.3s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" style="position: absolute; left: 149px; top: 98px; animation-delay: -2.37s; animation-duration: 3.8s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" style="position: absolute; left: 279px; top: 246px; animation-delay: -2.38s; animation-duration: 2.8s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg>
+<svg class="tw" aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" style="position: absolute; left: 457px; top: 320px; animation-delay: -7.34s; animation-duration: 3.9s"><path d="M10 0l2.4 7.6L20 10l-7.6 2.4L10 20l-2.4-7.6L0 10l7.6-2.4z" fill="#F2D894"/></svg><span class="dust" aria-hidden="true" style="position: absolute; left: 296px; top: 931px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -5.98s; animation-duration: 9.9s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 306px; top: 895px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -6.04s; animation-duration: 9.2s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 497px; top: 864px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -0.77s; animation-duration: 6.0s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 390px; top: 955px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -0.20s; animation-duration: 6.9s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 175px; top: 912px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -1.31s; animation-duration: 7.4s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 159px; top: 905px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -5.39s; animation-duration: 9.3s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 525px; top: 956px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -3.16s; animation-duration: 9.1s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 416px; top: 871px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -4.44s; animation-duration: 9.3s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 362px; top: 919px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -0.78s; animation-duration: 6.8s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 209px; top: 935px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -7.28s; animation-duration: 8.3s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 93px; top: 865px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -0.64s; animation-duration: 6.7s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 70px; top: 893px; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -4.92s; animation-duration: 8.0s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 405px; top: 886px; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -4.25s; animation-duration: 9.2s"></span>
+<span class="dust" aria-hidden="true" style="position: absolute; left: 376px; top: 906px; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(242,216,148,.7); animation-delay: -5.89s; animation-duration: 6.7s"></span><span class="tw" aria-hidden="true" style="position: absolute; left: 177px; top: 354px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -7.67s; animation-duration: 3.7s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 0px; top: 226px; width: 4px; height: 4px; border-radius: 50%; background: #FFFFFF; animation-delay: -1.98s; animation-duration: 2.4s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 145px; top: 28px; width: 4px; height: 4px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.26s; animation-duration: 4.0s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 187px; top: 290px; width: 4px; height: 4px; border-radius: 50%; background: #FFFFFF; animation-delay: -7.11s; animation-duration: 1.9s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 278px; top: 253px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -1.63s; animation-duration: 2.0s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 381px; top: 117px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -7.09s; animation-duration: 1.5s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 538px; top: 324px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.96s; animation-duration: 2.5s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 201px; top: 75px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.96s; animation-duration: 3.0s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 127px; top: 183px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -5.20s; animation-duration: 2.6s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 393px; top: 305px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -2.41s; animation-duration: 1.9s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 392px; top: 359px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.47s; animation-duration: 3.1s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 188px; top: 61px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -4.51s; animation-duration: 1.7s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 351px; top: 76px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -5.52s; animation-duration: 3.9s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 417px; top: 328px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -1.45s; animation-duration: 2.7s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 429px; top: 320px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -2.36s; animation-duration: 3.2s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 514px; top: 21px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -0.27s; animation-duration: 2.4s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 63px; top: 148px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -1.49s; animation-duration: 3.5s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 529px; top: 50px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.61s; animation-duration: 3.1s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 94px; top: 40px; width: 3px; height: 3px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.72s; animation-duration: 2.3s"></span>
+<span class="tw" aria-hidden="true" style="position: absolute; left: 243px; top: 206px; width: 2px; height: 2px; border-radius: 50%; background: #FFFFFF; animation-delay: -3.07s; animation-duration: 2.3s"></span><div aria-hidden="true" style="position: absolute; inset: 14px; border: 1px solid #33416B; border-radius: 4px"></div><div aria-hidden="true" style="position: absolute; left: 120px; top: 70px; width: 300px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(226,195,122,.35), transparent); animation: glow 5s ease-in-out infinite 0s"></div><div aria-hidden="true" style="position: absolute; left: 140px; top: 110px;"><svg aria-hidden="true" width="260" height="182" viewBox="0 0 230 160"><g class="clinkL" style="transform-origin: 70px 150px"><path d="M30 40 Q70 100 110 40z" fill="#F3D98B" opacity="0.85"/><path d="M26 34 Q70 110 114 34" fill="none" stroke="#E2C37A" stroke-width="2.4"/><path d="M70 92 V150 M48 154 h44" stroke="#E2C37A" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle class="bub" style="animation-delay:-0.0s" cx="56" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-0.5s" cx="63" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-1.0s" cx="70" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-1.5s" cx="77" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-2.0s" cx="84" cy="70" r="2" fill="#FFFFFF"/></g><g class="clinkR" style="transform-origin: 160px 150px"><path d="M120 40 Q160 100 200 40z" fill="#F3D98B" opacity="0.85"/><path d="M116 34 Q160 110 204 34" fill="none" stroke="#E2C37A" stroke-width="2.4"/><path d="M160 92 V150 M138 154 h44" stroke="#E2C37A" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle class="bub" style="animation-delay:-0.0s" cx="146" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-0.5s" cx="153" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-1.0s" cx="160" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-1.5s" cx="167" cy="70" r="2" fill="#FFFFFF"/><circle class="bub" style="animation-delay:-2.0s" cx="174" cy="70" r="2" fill="#FFFFFF"/></g><path class="tw" d="M115 6l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#E2C37A"/></svg></div><div style="position: relative; height: 100%; box-sizing: border-box; padding: 380px 42px 42px; display: flex; flex-direction: column; align-items: center; text-align: center"><div style="flex-grow: 1; max-height: 30px"></div>
+<p style="margin: 0px 0 0; font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: 0.3em; text-transform: uppercase; color: #E2C37A;">Brindemos juntos</p>
+<h1 class="metal fade" style="margin: 2px 0 0; padding: 4px 18px 8px; font-family: 'Great Vibes', serif; font-weight: 400; font-size: 86px; line-height: 1.05; text-align: center;  animation-delay: 0.2s">Patricia</h1>
+<p style="margin: 2px 0 0; max-width: 400px; font-size: 17px; line-height: 1.4; font-style: italic; color: #CDC6B2; text-align: center">celebra sus 60 años</p>
+<p style="margin: 14px 0 0; font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.24em; text-transform: uppercase; color: #F4EEDF;">Viernes · 15 · Octubre · 2027</p>
+<div style="width: 60px; height: 1px; background: #33416B; margin-top: 14px"></div>
+<div style="margin-top: 14px; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px"><div><div style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #E2C37A">Cena</div><div style="margin-top: 4px; font-size: 19px; font-weight: 500; color: #F4EEDF">20:00 h</div><div style="margin-top: 2px; font-size: 15px; line-height: 1.35; color: #CDC6B2">Restaurante Les Moustaches</div></div><div><div style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: #E2C37A">Dress code</div><div style="margin-top: 4px; font-size: 19px; font-weight: 500; color: #F4EEDF">Cóctel</div><div style="margin-top: 2px; font-size: 15px; line-height: 1.35; color: #CDC6B2">Toque dorado</div></div></div>
+<div style="margin-top: 14px"><div style="font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: #E2C37A; margin-bottom: 8px">Faltan</div><div style="display: flex; gap: 10px; justify-content: center"><div style="width: 70px; padding: 8px 0 6px; border: 1px solid #33416B; border-radius: 8px"><div style="font-size: 26px; line-height: 1.1; color: #F4EEDF; font-weight: 500"><span id="cdD">0</span></div><div style="font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #E2C37A">Días</div></div><div style="width: 70px; padding: 8px 0 6px; border: 1px solid #33416B; border-radius: 8px"><div style="font-size: 26px; line-height: 1.1; color: #F4EEDF; font-weight: 500"><span id="cdH">0</span></div><div style="font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #E2C37A">Horas</div></div><div style="width: 70px; padding: 8px 0 6px; border: 1px solid #33416B; border-radius: 8px"><div style="font-size: 26px; line-height: 1.1; color: #F4EEDF; font-weight: 500"><span id="cdM">0</span></div><div style="font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #E2C37A">Min</div></div><div style="width: 70px; padding: 8px 0 6px; border: 1px solid #33416B; border-radius: 8px"><div style="font-size: 26px; line-height: 1.1; color: #F4EEDF; font-weight: 500"><span id="cdS">0</span></div><div style="font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #E2C37A">Seg</div></div></div></div>
+<div style="flex-grow: 1; min-height: 10px"></div>
+<a href="#" class="btn" style="margin-top: 0px;  display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 38px; border-radius: 999px; background: var(--acc); color: #0B1226; font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 0.22em; text-transform: uppercase; text-decoration: none">Confirmar asistencia</a></div></div>
+<script>
+(function(){var t=new Date('2027-10-15T20:00:00').getTime();function p(n){return String(n).padStart(2,'0')}
+function tick(){var s=Math.max(0,Math.floor((t-Date.now())/1000));var d=Math.floor(s/86400);s-=d*86400;var h=Math.floor(s/3600);s-=h*3600;var m=Math.floor(s/60);s-=m*60;
+document.getElementById('cdD').textContent=d;document.getElementById('cdH').textContent=p(h);document.getElementById('cdM').textContent=p(m);document.getElementById('cdS').textContent=p(s)}
+tick();setInterval(tick,1000)})();
+</script>
+</body>
+</html>
