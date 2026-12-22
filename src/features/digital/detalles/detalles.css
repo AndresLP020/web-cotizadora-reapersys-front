@@ -1,0 +1,53 @@
+/*
+ * Base de los detalles digitales (lienzo de 390×844).
+ * Los diseños aprobados se escribieron sin el reset de Tailwind del sitio: dentro del detalle se devuelven los
+ * valores por defecto del navegador (all: revert) para que cada uno se vea exactamente como su archivo de referencia.
+ * La regla no tiene especificidad (:where) y no está en una capa: gana al reset del sitio (que va en @layer base)
+ * y pierde frente a las clases y los estilos en línea de cada diseño.
+ */
+
+.ddt-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  /* Como el <body> de cada archivo. */
+  background: #000;
+}
+
+.ddt-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 390px;
+  height: 844px;
+  transform-origin: 0 0;
+}
+
+/*
+ * El SVG queda fuera: sus atributos de presentación (fill, d, cx, transform…) cuentan como estilos de especificidad 0
+ * y `all: revert` los borraría. Del reset del sitio solo le afecta display/vertical-align, que se devuelven aparte.
+ */
+:where(.ddt-root, .ddt-root :not(svg, svg *), .ddt-root :not(svg, svg *)::before, .ddt-root :not(svg, svg *)::after) {
+  all: revert;
+}
+
+:where(.ddt-root svg) {
+  display: inline;
+  vertical-align: baseline;
+}
+
+/* Lo que el <body> de cada archivo heredaba del navegador. */
+.ddt-root {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  text-rendering: auto;
+  white-space: normal;
+  -webkit-font-smoothing: auto;
+}

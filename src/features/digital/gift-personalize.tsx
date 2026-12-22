@@ -1,14 +1,18 @@
 "use client";
 
 import { useMutation } from "@tanstack/react-query";
-import { CalendarHeart, CheckCircle2, Copy, Loader2, Plus, X } from "lucide-react";
+import { CalendarHeart, CheckCircle2, Copy, Loader2, Music, Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
+import { publicEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
-import type { DigitalOrderReceipt, FieldKey, PublicDigitalTemplate } from "@/types/digital";
+import type { DigitalOrderReceipt, FieldKey, FileFieldKey, PublicDigitalTemplate, TemplateField } from "@/types/digital";
+import { DetallePlayer } from "./detalles/detalle-player";
+import { detalleFontsClassName } from "./detalles/fonts";
+import { buildContent, checkLines, type DetalleDesign, type DetalleField, defaultText, getDetalleDesign } from "./detalles/registry";
 import { priceLabel } from "./gift-catalog";
 import { InvitationScreen, LinkPreviewCard } from "./gift-visuals";
-import { FIELD_LABELS, FIELD_MAX, MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES } from "./labels";
+import { AUDIO_ACCEPT, FIELD_LABELS, FIELD_MAX, MAX_AUDIO_BYTES, MAX_PHOTO_BYTES, MAX_PHOTOS, PHOTO_TYPES } from "./labels";
 import {
   ContactFields,
   type ContactValues,
@@ -23,7 +27,7 @@ import {
 import { PhoneMockup } from "./phone-mockup";
 import { SAMPLE_GIFT } from "./sample-content";
 
-type TextKey = Exclude<FieldKey, "photos">;
+type TextKey = Exclude<FieldKey, FileFieldKey>;
 type Values = Partial<Record<TextKey, string>>;
 
 const PLACEHOLDERS: Partial<Record<TextKey, string>> = {
@@ -42,9 +46,43 @@ function formatDate(value: string | undefined): string | null {
   return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function validateFields(template: PublicDigitalTemplate, values: Values, photos: File[]): FieldErrors {
+/** Textos de un detalle que el editor trae escritos (los nombres se dejan vacíos). */
+const PREFILLED = ["title", "message", "phrases", "bigPhrases", "ringText1", "ringText2", "letter", "fileName", "cardText"] as const;
+
+function prefill(values: Values, previous: DetalleDesign | null, next: DetalleDesign | null): Values {
+  const result = { ...values };
+  for (const key of PREFILLED) {
+    const current = result[key]?.trim() ?? "";
+    const untouched = current === "" || (previous !== null && current === defaultText(previous, key));
+    if (!untouched) continue;
+    const asked = next?.fields.some((f) => f.key === key);
+    result[key] = next && asked ? defaultText(next, key) : "";
+  }
+  return result;
+}
+
+/** Datos que se escriben en varios renglones. */
+const MULTILINE = new Set<TextKey>(["message", "letter", "cardText", "phrases", "bigPhrases", "ringText1", "ringText2"]);
+
+/**
+ * Campos del formulario: los que pide la plantilla (con su «obligatorio» y su máximo). En los detalles que dibuja
+ * el sitio van en el orden del diseño y con sus nombres («Frases que flotan», «Tu carta»…).
+ */
+function formFields(template: PublicDigitalTemplate, design: DetalleDesign | null): (TemplateField & { detail?: DetalleField })[] {
+  if (!design) return template.fields;
+  const asked = new Map(template.fields.map((f) => [f.key, f]));
+  const ordered = design.fields.filter((d) => asked.has(d.key)).map((d) => ({ ...asked.get(d.key)!, detail: d }));
+  const extra = template.fields.filter((f) => !design.fields.some((d) => d.key === f.key));
+  return [...ordered, ...extra];
+}
+
+function validateFields(template: PublicDigitalTemplate, design: DetalleDesign | null, values: Values, photos: File[], audio: File | null): FieldErrors {
   const errors: FieldErrors = {};
-  for (const field of template.fields) {
+  for (const field of formFields(template, design)) {
+    if (field.key === "audio") {
+      if (field.required && !audio) errors.audio = "Sube la canción.";
+      continue;
+    }
     if (field.key === "photos") {
       const max = Math.min(field.max ?? MAX_PHOTOS, MAX_PHOTOS);
       if (field.required && photos.length === 0) errors.photos = "Sube al menos una foto.";
@@ -58,6 +96,10 @@ function validateFields(template: PublicDigitalTemplate, values: Values, photos:
     } else if (value.length > max) errors[field.key] = `Máximo ${max} caracteres.`;
     else if (field.key === "song" && !/^https:\/\/\S+$/i.test(value)) errors[field.key] = "Pega un enlace que empiece con https://";
     else if (field.key === "rsvp" && !/^\+?[\d\s-]{10,20}$/.test(value)) errors[field.key] = "Escribe un WhatsApp de 10 dígitos.";
+    else if (field.detail) {
+      const problem = checkLines(field.detail, value);
+      if (problem) errors[field.key] = problem;
+    }
   }
   return errors;
 }
@@ -80,6 +122,7 @@ export function GiftPersonalize({
   const formId = useId();
   const [values, setValues] = useState<Values>({});
   const [photos, setPhotos] = useState<File[]>([]);
+  const [audio, setAudio] = useState<File | null>(null);
   const [contact, setContact] = useState<ContactValues>(emptyContact);
   // Errores y envío quedan asociados a la plantilla: al cambiarla, no se arrastran.
   const [errorsFor, setErrorsFor] = useState<{ slug: string | undefined; errors: FieldErrors }>({ slug: undefined, errors: {} });
@@ -88,6 +131,24 @@ export function GiftPersonalize({
   // Las miniaturas de las fotos se crean y liberan con la lista.
   const photoUrls = useMemo(() => photos.map((file) => URL.createObjectURL(file)), [photos]);
   useEffect(() => () => photoUrls.forEach((url) => URL.revokeObjectURL(url)), [photoUrls]);
+  const audioUrl = useMemo(() => (audio ? URL.createObjectURL(audio) : null), [audio]);
+  useEffect(
+    () => () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    },
+    [audioUrl],
+  );
+
+  // Detalles que dibuja el sitio: el editor usa sus campos y la vista previa es el detalle real.
+  const design = getDetalleDesign(template?.slug);
+  // Sus textos (título, frases, carta…) llegan escritos con los del diseño para editarlos; los nombres no, para que
+  // nadie mande por error el detalle «para Adriana». Al cambiar de plantilla se reemplazan los que no se tocaron.
+  const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
+  if (template && prefilledFor !== template.slug) {
+    const previous = getDetalleDesign(prefilledFor);
+    setPrefilledFor(template.slug);
+    setValues((current) => prefill(current, previous, design));
+  }
 
   const order = useMutation({
     mutationFn: async (orderSlug: string) => {
@@ -107,6 +168,7 @@ export function GiftPersonalize({
         }),
       );
       for (const photo of photos) form.append("photos", photo);
+      if (audio && template?.fields.some((f) => f.key === "audio")) form.append("audio", audio);
       return apiFetch<DigitalOrderReceipt>("/digital-orders", { method: "POST", form });
     },
   });
@@ -117,10 +179,19 @@ export function GiftPersonalize({
     setErrorsFor({ slug, errors: typeof next === "function" ? next(errors) : next });
   const sameTemplate = order.variables === slug;
 
-  const fields = template?.fields ?? [];
+  const fields = template ? formFields(template, design) : [];
   const photoField = fields.find((f) => f.key === "photos");
   const maxPhotos = photoField ? Math.min(photoField.max ?? MAX_PHOTOS, MAX_PHOTOS) : 0;
   const set = (key: TextKey, value: string) => setValues((current) => ({ ...current, [key]: value }));
+
+  const chooseAudio = (file: File | undefined) => {
+    if (!file) return;
+    const okType = file.type.startsWith("audio/") || /\.(mp3|m4a|ogg|wav)$/i.test(file.name);
+    if (!okType) return setErrors((e) => ({ ...e, audio: "La canción debe ser un archivo de audio (MP3, M4A, OGG o WAV)." }));
+    if (file.size > MAX_AUDIO_BYTES) return setErrors((e) => ({ ...e, audio: `«${file.name}» pesa más de 10 MB.` }));
+    setAudio(file);
+    setErrors((e) => ({ ...e, audio: undefined }));
+  };
 
   const addPhotos = (list: FileList | null) => {
     if (!list) return;
@@ -140,7 +211,7 @@ export function GiftPersonalize({
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     if (!template) return;
-    const found = { ...validateFields(template, values, photos), ...validateContact(contact) };
+    const found = { ...validateFields(template, design, values, photos, audio), ...validateContact(contact) };
     setErrors(found);
     const first = Object.keys(found)[0];
     if (first) {
@@ -150,10 +221,11 @@ export function GiftPersonalize({
     order.mutate(template.slug);
   };
 
-  const recipient = values.recipientName?.trim() || SAMPLE_GIFT.recipient;
+  const recipient = values.recipientName?.trim() || (design ? design.defaults.para : "") || SAMPLE_GIFT.recipient;
   const sender = values.senderName?.trim() || "";
-  const domain = template?.preview.domain ?? SAMPLE_GIFT.demoDomain;
-  const exampleLink = `${domain}/para-${recipient
+  // Los detalles que dibuja el sitio se publican en el propio sitio: /d/para-nombre-xxxx.
+  const domain = design ? new URL(publicEnv.NEXT_PUBLIC_SITE_URL).host : (template?.preview.domain ?? SAMPLE_GIFT.demoDomain);
+  const exampleLink = `${domain}${design ? "/d" : ""}/para-${recipient
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
@@ -204,21 +276,81 @@ export function GiftPersonalize({
                   <p className="min-w-0 text-sm">
                     <span className="text-night-muted">Plantilla elegida:</span> <strong className="font-semibold">{template.name}</strong>
                   </p>
-                  <button type="button" onClick={onChange} className="min-h-11 shrink-0 px-2 text-sm font-semibold text-gift underline-offset-4 hover:underline">
+                  <button
+                    type="button"
+                    onClick={onChange}
+                    className="min-h-11 shrink-0 px-2 text-sm font-semibold text-gift underline-offset-4 hover:underline"
+                  >
                     Cambiar
                   </button>
                 </div>
 
                 {fields.map((field) => {
                   const id = `${formId}-${field.key}`;
-                  if (field.key === "photos") {
+                  if (field.key === "audio") {
                     return (
-                      <Field key={field.key} id={id} label={`Fotos (hasta ${maxPhotos})`} error={errors.photos} hint="JPEG, PNG o WebP de hasta 5 MB." tone="dark" required={field.required}>
+                      <Field
+                        key={field.key}
+                        id={id}
+                        label={field.detail?.label ?? FIELD_LABELS.audio}
+                        error={errors.audio}
+                        hint={field.detail?.hint ?? "MP3, M4A, OGG o WAV de hasta 10 MB."}
+                        tone="dark"
+                        required={field.required}
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label
+                            htmlFor={id}
+                            className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/30 px-4 text-sm text-night-muted hover:border-gift hover:text-gift"
+                          >
+                            <Music className="size-4" aria-hidden />
+                            {audio ? "Cambiar canción" : "Elegir canción"}
+                          </label>
+                          {audio && (
+                            <span className="inline-flex min-w-0 items-center gap-1 rounded-lg bg-white/8 py-1 pr-1 pl-3 text-sm">
+                              <span className="max-w-48 truncate">{audio.name}</span>
+                              <button
+                                type="button"
+                                onClick={() => setAudio(null)}
+                                className="grid size-8 place-items-center rounded-md hover:bg-white/10"
+                                aria-label="Quitar canción"
+                              >
+                                <X className="size-3.5" aria-hidden />
+                              </button>
+                            </span>
+                          )}
+                          <input
+                            id={id}
+                            type="file"
+                            accept={AUDIO_ACCEPT}
+                            className="sr-only"
+                            aria-describedby={describedBy(id, errors.audio, "x")}
+                            onChange={(e) => {
+                              chooseAudio(e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </div>
+                      </Field>
+                    );
+                  }
+                  if (field.key === "photos") {
+                    const slots = field.detail?.photoSlots;
+                    return (
+                      <Field
+                        key={field.key}
+                        id={id}
+                        label={`${field.detail?.label ?? "Fotos"} (hasta ${maxPhotos})`}
+                        error={errors.photos}
+                        hint={[field.detail?.hint, "JPEG, PNG o WebP de hasta 5 MB."].filter(Boolean).join(" ")}
+                        tone="dark"
+                        required={field.required}
+                      >
                         <div className="flex flex-wrap gap-2">
                           {photoUrls.map((url, index) => (
                             <div key={url} className="relative size-16 overflow-hidden rounded-xl border border-white/16">
                               {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local de la foto elegida */}
-                              <img src={url} alt={`Foto ${index + 1}`} className="size-full object-cover" />
+                              <img src={url} alt={slots?.[index] ?? `Foto ${index + 1}`} title={slots?.[index]} className="size-full object-cover" />
                               <button
                                 type="button"
                                 onClick={() => setPhotos((list) => list.filter((_, i) => i !== index))}
@@ -261,16 +393,17 @@ export function GiftPersonalize({
                     value: values[key] ?? "",
                     maxLength: max,
                     "aria-invalid": !!errors[key],
-                    "aria-describedby": describedBy(id, errors[key]),
-                    placeholder: PLACEHOLDERS[key],
+                    "aria-describedby": describedBy(id, errors[key], field.detail?.hint),
+                    placeholder: design ? defaultText(design, key) || PLACEHOLDERS[key] : PLACEHOLDERS[key],
                   };
-                  const label = key === "rsvp" ? "Confirmar asistencia (tu WhatsApp para recibirlas)" : FIELD_LABELS[key];
+                  const label = field.detail?.label ?? (key === "rsvp" ? "Confirmar asistencia (tu WhatsApp para recibirlas)" : FIELD_LABELS[key]);
+                  const lines = field.detail?.lines;
                   return (
-                    <Field key={key} id={id} label={label} error={errors[key]} tone="dark" required={field.required}>
-                      {key === "message" ? (
+                    <Field key={key} id={id} label={label} error={errors[key]} hint={field.detail?.hint} tone="dark" required={field.required}>
+                      {MULTILINE.has(key) ? (
                         <textarea
                           {...common}
-                          rows={4}
+                          rows={lines ? Math.min(lines.max, 8) : 4}
                           className={cn(inputClass("dark"), "h-auto min-h-28 py-3")}
                           onChange={(e) => set(key, e.target.value)}
                         />
@@ -323,28 +456,56 @@ export function GiftPersonalize({
           </div>
 
           {/* Vista previa en vivo */}
-          <div className="flex flex-col items-center gap-8 rounded-[28px] bg-gift-stage p-6 sm:flex-row sm:items-start sm:justify-center sm:p-8 lg:flex-col lg:items-center xl:flex-row xl:items-start">
-            <PhoneMockup width={230} label={`Vista previa del detalle para ${recipient}`} screen={template?.colors.bg}>
-              <InvitationScreen recipient={recipient} sender={sender} title={values.title?.trim() || (template ? SAMPLE_GIFT.title : SAMPLE_GIFT.title)} colors={template?.colors} scale={1.05}>
-                <div className="mt-[6%] w-full space-y-2 text-left" style={{ color: template?.colors.ink }}>
-                  {values.message?.trim() && <p className="line-clamp-3 text-[11px] leading-snug opacity-90">{values.message}</p>}
-                  {formatDate(values.date) && (
-                    <p className="flex items-center gap-1 text-[11px] font-semibold">
-                      <CalendarHeart className="size-3" aria-hidden />
-                      {formatDate(values.date)}
-                    </p>
-                  )}
-                  {photoUrls.length > 0 && (
-                    <div className="flex gap-1">
-                      {photoUrls.slice(0, 3).map((url) => (
-                        // eslint-disable-next-line @next/next/no-img-element -- vista previa local
-                        <img key={url} src={url} alt="" className="size-9 rounded-md object-cover" />
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </InvitationScreen>
-            </PhoneMockup>
+          <div
+            className={cn(
+              "flex flex-col items-center gap-8 rounded-[28px] bg-gift-stage p-6 sm:flex-row sm:items-start sm:justify-center sm:p-8 lg:flex-col lg:items-center xl:flex-row xl:items-start",
+              // El detalle real se queda a la vista mientras se llena el formulario.
+              design && "lg:sticky lg:top-24 lg:self-start",
+            )}
+          >
+            {design ? (
+              <div className="flex flex-col items-center gap-3">
+                <PhoneMockup width={230} label={`Vista previa en vivo del detalle para ${recipient}. Tócala para abrir la sorpresa.`} screen="#000" interactive>
+                  <div className={`${detalleFontsClassName} absolute inset-0`}>
+                    <DetallePlayer
+                      slug={design.slug}
+                      content={buildContent(design, values, design.fields.some((f) => f.photoSlots) ? photoUrls : [], "defaults")}
+                      sample
+                      songUrl={audioUrl}
+                    />
+                  </div>
+                </PhoneMockup>
+                <p className="max-w-[230px] text-center text-xs text-night-muted">Toca el botón del celular para ver la sorpresa.</p>
+              </div>
+            ) : (
+              <PhoneMockup width={230} label={`Vista previa del detalle para ${recipient}`} screen={template?.colors.bg}>
+                <InvitationScreen
+                  recipient={recipient}
+                  sender={sender}
+                  title={values.title?.trim() || (template ? SAMPLE_GIFT.title : SAMPLE_GIFT.title)}
+                  colors={template?.colors}
+                  scale={1.05}
+                >
+                  <div className="mt-[6%] w-full space-y-2 text-left" style={{ color: template?.colors.ink }}>
+                    {values.message?.trim() && <p className="line-clamp-3 text-[11px] leading-snug opacity-90">{values.message}</p>}
+                    {formatDate(values.date) && (
+                      <p className="flex items-center gap-1 text-[11px] font-semibold">
+                        <CalendarHeart className="size-3" aria-hidden />
+                        {formatDate(values.date)}
+                      </p>
+                    )}
+                    {photoUrls.length > 0 && (
+                      <div className="flex gap-1">
+                        {photoUrls.slice(0, 3).map((url) => (
+                          // eslint-disable-next-line @next/next/no-img-element -- vista previa local
+                          <img key={url} src={url} alt="" className="size-9 rounded-md object-cover" />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </InvitationScreen>
+              </PhoneMockup>
+            )}
 
             <div className="w-full max-w-[280px]">
               <p className="text-xs font-semibold tracking-[0.18em] text-gift uppercase">Así se ve al mandarlo</p>

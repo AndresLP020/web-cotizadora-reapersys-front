@@ -21,7 +21,27 @@ import { apiAssetUrl } from "@/services/digital";
 import type { FieldKey, TemplateColors } from "@/types/digital";
 import { ColorField, DemoUrlField, ImageUploadButton, isHttpsUrl, ReorderButtons, StatusTabs } from "./digital-shared";
 
-const FIELD_ORDER: FieldKey[] = ["recipientName", "senderName", "title", "message", "date", "photos", "song", "place", "rsvp"];
+const FIELD_ORDER: FieldKey[] = [
+  "recipientName",
+  "senderName",
+  "title",
+  "message",
+  "date",
+  "photos",
+  "song",
+  "place",
+  "rsvp",
+  // Detalles que dibuja el sitio (flores amarillas, virales).
+  "phrases",
+  "bigPhrases",
+  "ringText1",
+  "ringText2",
+  "letter",
+  "chatName",
+  "fileName",
+  "cardText",
+  "audio",
+];
 const DEFAULT_COLORS: TemplateColors = { bg: "#3B1424", accent: "#F4A6B8", ink: "#FFE4EA", stage: "#FCE7EC" };
 const COLOR_LABELS: Record<keyof TemplateColors, string> = { bg: "Fondo", accent: "Acento", ink: "Texto", stage: "Fondo de la tarjeta" };
 

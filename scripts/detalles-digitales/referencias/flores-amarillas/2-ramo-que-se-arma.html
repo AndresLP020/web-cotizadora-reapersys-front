@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Flores amarillas · Ramo que se arma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500&amp;family=Jost:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#lienzo{position:absolute;left:50%;top:50%;width:390px;height:844px;margin:-422px 0 0 -195px;transform-origin:center}
+button{font:inherit;cursor:pointer}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}
+@keyframes wrapL{from{transform:translate(-120px,260px) rotate(-14deg)}}
+@keyframes wrapR{from{transform:translate(120px,260px) rotate(14deg)}}
+@keyframes loop{from{transform:scale(0)}}
+@keyframes swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}
+@keyframes tagin{from{transform:translateY(-40px) rotate(30deg);opacity:0}}
+@keyframes halo{from{opacity:0;transform:scale(.3)}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes fall{0%{transform:translate(0,-40px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),900px) rotate(540deg);opacity:.9}}
+@keyframes bud{0%,100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(255,200,0,.5))}50%{transform:scale(1.07);filter:drop-shadow(0 0 26px rgba(255,200,0,.9))}}
+@keyframes fade{from{opacity:0}}
+.st{fill:none;stroke:#3F8F3A;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;animation:draw 1s ease-out both}
+.pop{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 8px rgba(255,205,40,.55));animation:pop .7s cubic-bezier(.3,1.5,.5,1) both}
+.fp{position:absolute;top:0;width:10px;height:16px;border-radius:60% 60% 60% 0;background:#FFD21F;opacity:0;animation:fall 8s linear infinite}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lienzo">
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 55%, #2A1E08 0%, #0D0904 70%); color: #FFF4D6; font-family: 'Jost', sans-serif">
+  <template data-if="cover">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 96px 30px 60px; box-sizing: border-box; text-align: center">
+      <p style="margin: 0; font-size: 13px; font-weight: 500; letter-spacing: 0.34em; color: #F2C14E">PARA CAMILA</p>
+      <h1 style="margin: 14px 0 0; font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; font-size: 44px; line-height: 1.08">Tengo un ramo esperándote</h1>
+      <svg aria-hidden="true" width="140" height="220" viewBox="0 0 140 220" style="margin-top: 60px; transform-origin: 50% 40%; animation: bud 2.6s ease-in-out infinite"><path d="M70 90 V220" stroke="#3F8F3A" stroke-width="5"/><path d="M70 170 q-36 -10 -40 -40 q32 4 40 40z" fill="#4FA34A"/><path d="M70 30 Q40 50 46 86 Q58 104 70 104 Q82 104 94 86 Q100 50 70 30z" fill="#FFD21F"/><path d="M70 30 Q60 60 64 104 L76 104 Q80 60 70 30z" fill="#FFF0A0" opacity=".6"/></svg>
+      <div style="flex-grow: 1"></div>
+      <button data-on="open" style="height: 58px; padding: 0 38px; border: none; border-radius: 999px; background: linear-gradient(90deg, #FFD21F, #F2A516); color: #241703; font-size: 16px; font-weight: 600; letter-spacing: 0.06em; box-shadow: 0 10px 30px rgba(242,165,22,.35)">Recibir mi ramo</button>
+    </div>
+  </template>
+  <template data-if="opened">
+    <div style="position: absolute; inset: 0">
+      <div aria-hidden="true" style="position: absolute; left: 25px; top: 234px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(255,200,40,.35) 0%, transparent 65%); animation: halo 2s ease-out 1s both"></div>
+      <span class="fp" style="left: 142px; animation-delay: 8.6s; animation-duration: 8.7s; --dx: -35px"></span><span class="fp" style="left: 239px; animation-delay: 4.7s; animation-duration: 6.4s; --dx: -4px"></span><span class="fp" style="left: 171px; animation-delay: 4.4s; animation-duration: 6.7s; --dx: -51px"></span><span class="fp" style="left: 118px; animation-delay: 7.3s; animation-duration: 8.4s; --dx: 54px"></span><span class="fp" style="left: 89px; animation-delay: 8.7s; animation-duration: 7.9s; --dx: -14px"></span><span class="fp" style="left: 83px; animation-delay: 5.3s; animation-duration: 6.4s; --dx: -1px"></span><span class="fp" style="left: 122px; animation-delay: 7.7s; animation-duration: 6.3s; --dx: 53px"></span><span class="fp" style="left: 259px; animation-delay: 4.8s; animation-duration: 8.0s; --dx: -32px"></span><span class="fp" style="left: 92px; animation-delay: 7.5s; animation-duration: 9.0s; --dx: -9px"></span><span class="fp" style="left: 183px; animation-delay: 6.1s; animation-duration: 7.1s; --dx: -49px"></span><span class="fp" style="left: 197px; animation-delay: 4.1s; animation-duration: 7.7s; --dx: -4px"></span><span class="fp" style="left: 370px; animation-delay: 4.1s; animation-duration: 7.0s; --dx: 19px"></span><span class="fp" style="left: 161px; animation-delay: 6.6s; animation-duration: 6.2s; --dx: 57px"></span><span class="fp" style="left: 127px; animation-delay: 8.9s; animation-duration: 6.3s; --dx: -27px"></span>
+      <svg aria-hidden="true" width="390" height="844" viewBox="0 -24 390 844" style="position: absolute; inset: 0">
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE45C"/><stop offset="1" stop-color="#F2A516"/></linearGradient></defs>
+        <path class="st" pathLength="1" d="M195 600 Q157.8 475.0 95.8 284.0" style="animation-delay: 0.50s"/><path class="st" pathLength="1" d="M195 600 Q177.0 495.0 147.0 324.0" style="animation-delay: 0.72s"/><path class="st" pathLength="1" d="M195 600 Q195.0 505.0 195.0 344.0" style="animation-delay: 0.94s"/><path class="st" pathLength="1" d="M195 600 Q214.2 494.0 246.2 322.0" style="animation-delay: 1.16s"/><path class="st" pathLength="1" d="M195 600 Q232.2 474.0 294.2 282.0" style="animation-delay: 1.38s"/><path class="st" pathLength="1" d="M195 600 Q168.6 450.0 124.6 234.0" style="animation-delay: 1.60s"/><path class="st" pathLength="1" d="M195 600 Q221.4 450.0 265.4 234.0" style="animation-delay: 1.82s"/><path class="st" pathLength="1" d="M195 600 Q186.6 465.0 172.6 264.0" style="animation-delay: 2.04s"/><path class="st" pathLength="1" d="M195 600 Q205.8 469.0 223.8 272.0" style="animation-delay: 2.26s"/><g transform="translate(95.8 270.0)"><g class="pop" style="animation-delay: 1.40s"><path d="M-16 -6 Q-18 -34 -8 -40 L0 -26 L8 -40 Q18 -34 16 -6 Q14 14 0 16 Q-14 14 -16 -6z" fill="url(#tg)"/><path d="M-6 -30 Q0 -44 6 -30 L4 6 L-4 6z" fill="#FFF0A0" opacity=".55"/></g></g><g transform="translate(147.0 310.0)"><g class="pop" style="animation-delay: 1.62s"><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(30)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(60)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(90)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(120)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(150)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(210)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(240)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(270)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(300)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(330)"/><circle r="9" fill="#8A4B0F"/><circle r="5" cx="-2" cy="-2" fill="#B5671A"/></g></g><g transform="translate(195.0 330.0)"><g class="pop" style="animation-delay: 1.84s"><path d="M-16 -6 Q-18 -34 -8 -40 L0 -26 L8 -40 Q18 -34 16 -6 Q14 14 0 16 Q-14 14 -16 -6z" fill="url(#tg)"/><path d="M-6 -30 Q0 -44 6 -30 L4 6 L-4 6z" fill="#FFF0A0" opacity=".55"/></g></g><g transform="translate(246.2 308.0)"><g class="pop" style="animation-delay: 2.06s"><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(30)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(60)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(90)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(120)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(150)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(210)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(240)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(270)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(300)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(330)"/><circle r="9" fill="#8A4B0F"/><circle r="5" cx="-2" cy="-2" fill="#B5671A"/></g></g><g transform="translate(294.2 268.0)"><g class="pop" style="animation-delay: 2.28s"><path d="M-16 -6 Q-18 -34 -8 -40 L0 -26 L8 -40 Q18 -34 16 -6 Q14 14 0 16 Q-14 14 -16 -6z" fill="url(#tg)"/><path d="M-6 -30 Q0 -44 6 -30 L4 6 L-4 6z" fill="#FFF0A0" opacity=".55"/></g></g><g transform="translate(124.6 220.0)"><g class="pop" style="animation-delay: 2.50s"><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(30)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(60)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(90)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(120)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(150)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(210)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(240)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(270)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(300)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(330)"/><circle r="9" fill="#8A4B0F"/><circle r="5" cx="-2" cy="-2" fill="#B5671A"/></g></g><g transform="translate(265.4 220.0)"><g class="pop" style="animation-delay: 2.72s"><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(0)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(30)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(60)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(90)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(120)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(150)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(180)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(210)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(240)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(270)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(300)"/><ellipse cx="0" cy="-17" rx="6" ry="15" fill="#FFD21F" transform="rotate(330)"/><circle r="9" fill="#8A4B0F"/><circle r="5" cx="-2" cy="-2" fill="#B5671A"/></g></g><g transform="translate(172.6 250.0)"><g class="pop" style="animation-delay: 2.94s"><circle cx="9.0" cy="0.0" r="6" fill="#FFE766"/><circle cx="2.8" cy="8.6" r="6" fill="#FFE766"/><circle cx="-7.3" cy="5.3" r="6" fill="#FFE766"/><circle cx="-7.3" cy="-5.3" r="6" fill="#FFE766"/><circle cx="2.8" cy="-8.6" r="6" fill="#FFE766"/><circle r="4" fill="#F59E0B"/></g></g><g transform="translate(223.8 258.0)"><g class="pop" style="animation-delay: 3.16s"><circle cx="9.0" cy="0.0" r="6" fill="#FFE766"/><circle cx="2.8" cy="8.6" r="6" fill="#FFE766"/><circle cx="-7.3" cy="5.3" r="6" fill="#FFE766"/><circle cx="-7.3" cy="-5.3" r="6" fill="#FFE766"/><circle cx="2.8" cy="-8.6" r="6" fill="#FFE766"/><circle r="4" fill="#F59E0B"/></g></g>
+        <g style="animation: wrapL 1.1s cubic-bezier(.2,.8,.3,1) 2.7s both"><path d="M88 470 L195 760 L178 560z" fill="#C79A5E"/><path d="M88 470 L178 560 L150 490z" fill="#B08048"/></g>
+        <g style="animation: wrapR 1.1s cubic-bezier(.2,.8,.3,1) 2.8s both"><path d="M302 470 L195 760 L212 560z" fill="#D8AD70"/><path d="M302 470 L212 560 L240 490z" fill="#C79A5E"/></g>
+        <g transform="translate(195 625)"><g style="transform-box: fill-box; transform-origin: 100% 50%; animation: loop .5s cubic-bezier(.3,1.6,.5,1) 3.6s both"><path d="M0 0 C-30 -26 -54 -6 -40 8 C-28 20 -10 8 0 0z" fill="#FFD21F"/></g><g style="transform-box: fill-box; transform-origin: 0 50%; animation: loop .5s cubic-bezier(.3,1.6,.5,1) 3.7s both"><path d="M0 0 C30 -26 54 -6 40 8 C28 20 10 8 0 0z" fill="#FFD21F"/></g><path d="M-3 2 L-14 44 M3 2 L16 42" stroke="#FFD21F" stroke-width="6" stroke-linecap="round" style="animation: fade .4s ease-out 3.8s both"/><circle r="8" fill="#F2A516" style="animation: fade .3s ease-out 3.6s both"/></g>
+      </svg>
+      <div style="position: absolute; left: 216px; top: 664px; transform-origin: 0 0; animation: tagin .6s ease-out 4s both">
+        <div style="transform-origin: 0 0; animation: swing 3s ease-in-out 4.6s infinite; padding: 8px 14px; background: #FFF4D6; color: #3A2A0E; border-radius: 4px; font-family: 'Playfair Display', serif; font-style: italic; font-size: 17px; box-shadow: 0 6px 16px rgba(0,0,0,.35)">para Camila</div>
+      </div>
+      <div style="position: absolute; left: 24px; right: 24px; top: 40px; text-align: center">
+        <p style="margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: 34px; line-height: 1.1; color: #FFE45C; animation: wipe 1.4s ease-in-out 4.3s both">Flores amarillas para ti</p>
+        <p style="margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: #E9DDBE; animation: up .9s ease-out 5.4s both">Desde que llegaste, todo tiene más color. — Iván</p>
+      </div>
+      <button data-on="reset" style="position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 40px; padding: 0 22px; border: 1px solid #F2C14E; border-radius: 999px; background: transparent; color: #F2C14E; font-size: 13px; font-weight: 500; letter-spacing: 0.12em; animation: fade 1s ease-out 6s both">Armarlo otra vez</button>
+    </div>
+  </template>
+</div>
+</div>
+<script>
+class DCLogic{constructor(){this.state={}}setState(s){Object.assign(this.state,s);render()}}
+class Component extends DCLogic {
+  renderVals() {
+    const o = !!(this.state && this.state.o);
+    return { cover: !o, opened: o, open: () => this.setState({ o: true }), reset: () => this.setState({ o: false }) };
+  }
+}
+
+const comp=new Component();
+function render(){
+  const v=comp.renderVals();
+  document.querySelectorAll('template[data-if]').forEach(t=>{
+    const on=!!v[t.dataset.if];
+    if(on&&!t._nodes){const f=t.content.cloneNode(true);t._nodes=[...f.childNodes];t.after(f)}
+    else if(!on&&t._nodes){t._nodes.forEach(n=>n.remove());t._nodes=null}
+  });
+  document.querySelectorAll('[data-on]').forEach(b=>{b.onclick=()=>v[b.dataset.on]()});
+  document.querySelectorAll('[data-t]').forEach(s=>{s.textContent=v[s.dataset.t]});
+  const r=document.getElementById('lienzo');Object.keys(v).forEach(k=>{if(typeof v[k]==='number')r.style.setProperty('--'+k,v[k])});
+}
+function fit(){const s=Math.min(innerWidth/390,innerHeight/844);document.getElementById('lienzo').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

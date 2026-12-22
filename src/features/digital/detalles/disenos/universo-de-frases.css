@@ -1,0 +1,16 @@
+/* GENERADO desde referencias/flores-amarillas/4-universo-de-frases.html (prefijo duf-). No editar a mano. */
+.duf button{font:inherit;cursor:pointer}
+@keyframes duf-tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.duf-tw{position:absolute;border-radius:50%;animation:duf-tw 3s ease-in-out infinite}
+@keyframes duf-fy{0%{transform:translate(-50%,-50%) translate3d(var(--x),var(--y),-1800px);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translate(-50%,-50%) translate3d(var(--x),var(--y),340px);opacity:0}}
+@keyframes duf-bs{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+@keyframes duf-sh{0%{transform:translate(0,0) rotate(-35deg) scaleX(0);opacity:0}10%{opacity:1;transform:translate(0,0) rotate(-35deg) scaleX(1)}100%{transform:translate(-320px,220px) rotate(-35deg) scaleX(1);opacity:0}}
+@keyframes duf-hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes duf-wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+@keyframes duf-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes duf-fade{from{opacity:0}}
+@keyframes duf-glow{0%,100%{text-shadow:0 0 10px rgba(255,210,0,.7),0 0 30px rgba(255,180,0,.4)}50%{text-shadow:0 0 18px rgba(255,220,0,1),0 0 50px rgba(255,180,0,.7)}}
+.duf-fy{position:absolute;left:50%;top:46%;white-space:nowrap;font-family:var(--ddf-gochi),cursive;color:#FFE14D;text-shadow:0 0 10px rgba(255,200,0,.6);opacity:0;animation:duf-fy 9s linear infinite}
+.duf-bs{position:absolute;left:195px;top:390px;width:4px;height:4px;border-radius:50%;background:#FFE14D;box-shadow:0 0 6px #FFC800;opacity:0;animation:duf-bs 1.6s ease-out both}
+.duf-sh{position:absolute;width:120px;height:2px;background:linear-gradient(90deg,#FFF,transparent);transform-origin:0 50%;opacity:0;animation:duf-sh 1.4s ease-out infinite;animation-iteration-count:1;animation-fill-mode:both}
+@media (prefers-reduced-motion: reduce){.duf,.duf *,.duf *::before,.duf *::after{animation:none!important;transition:none!important}}

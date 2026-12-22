@@ -1,0 +1,20 @@
+/* GENERADO desde referencias/virales/3-ramo-de-flores-moradas.html (prefijo dfm-). No editar a mano. */
+.dfm button{font:inherit;cursor:pointer}
+@keyframes dfm-tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.dfm-tw{position:absolute;border-radius:50%;animation:dfm-tw 3s ease-in-out infinite}
+@keyframes dfm-tap{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-6px,-6px) scale(.9)}}
+@keyframes dfm-ring{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@keyframes dfm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dfm-pf{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.15) rotate(8deg)}100%{transform:none}}
+@keyframes dfm-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes dfm-fade{from{opacity:0}}
+@keyframes dfm-away{to{opacity:0;transform:scale(.9);filter:blur(4px)}}
+@keyframes dfm-bal{0%{opacity:0;transform:scale(.2) rotate(-200deg)}60%{opacity:1;transform:scale(1.05) rotate(10deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes dfm-balout{to{opacity:0;transform:scale(1.6)}}
+@keyframes dfm-cardin{from{opacity:0;transform:translateY(40px) rotateX(30deg)}}
+@keyframes dfm-spinS{to{transform:rotate(360deg)}}
+@keyframes dfm-moon{0%,100%{box-shadow:0 0 30px 6px rgba(255,255,255,.5)}50%{box-shadow:0 0 50px 12px rgba(255,255,255,.7)}}
+@keyframes dfm-shoot{0%{transform:translate(0,0) rotate(-25deg);opacity:0}10%{opacity:1}100%{transform:translate(-300px,140px) rotate(-25deg);opacity:0}}
+.dfm-st4{stroke-dasharray:1;animation:dfm-draw 1s ease-out both}
+.dfm-pf{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 6px rgba(167,139,250,.6));animation:dfm-pf .7s cubic-bezier(.3,1.5,.5,1) both}
+@media (prefers-reduced-motion: reduce){.dfm,.dfm *,.dfm *::before,.dfm *::after{animation:none!important;transition:none!important}}

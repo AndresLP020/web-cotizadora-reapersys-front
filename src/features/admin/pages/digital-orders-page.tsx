@@ -1,7 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreditCard, ExternalLink, Gift, Loader2, MessageCircle } from "lucide-react";
+import { CreditCard, ExternalLink, Gift, Loader2, MessageCircle, Send } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,7 +97,8 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
   const [deliveredUrl, setDeliveredUrl] = useState(order.order.deliveredUrl ?? "");
   const o = order.order;
   const save = useAdminMutation({
-    mutationFn: (body: { fulfillment?: FulfillmentStatus; deliveredUrl?: string }) => adminApi.send<AdminDigitalOrder>("PATCH", `/admin/digital-orders/${order.id}`, body),
+    mutationFn: (body: { fulfillment?: FulfillmentStatus; deliveredUrl?: string }) =>
+      adminApi.send<AdminDigitalOrder>("PATCH", `/admin/digital-orders/${order.id}`, body),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "digital-orders"] }),
   });
   const whatsapp = order.contact.phone ? `https://wa.me/${order.contact.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "52$1")}` : null;
@@ -115,7 +116,12 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
             <p className="font-semibold">
               {o.kind === "nfc_card" ? "Tarjetas NFC" : "Detalle digital"} · {o.name}
               {o.demoUrl && (
-                <a href={o.demoUrl} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 text-sm font-normal text-electric hover:underline">
+                <a
+                  href={o.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ml-2 inline-flex items-center gap-1 text-sm font-normal text-electric hover:underline"
+                >
                   demo
                   <ExternalLink className="size-3" aria-hidden />
                 </a>
@@ -151,7 +157,9 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
         </div>
 
         <div className="space-y-2 text-sm">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{o.kind === "nfc_card" ? "Configuración" : "Datos personalizados"}</p>
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            {o.kind === "nfc_card" ? "Configuración" : "Datos personalizados"}
+          </p>
           {o.kind === "nfc_card" ? (
             <dl className="space-y-1">
               {o.audience && (
@@ -175,6 +183,14 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
               ))}
             </dl>
           )}
+          {o.audio && (
+            <div className="space-y-1 pt-1">
+              <p className="text-muted-foreground">Canción</p>
+              <audio controls preload="none" src={apiAssetUrl(o.audio.path)!} className="h-9 w-full max-w-72">
+                <a href={apiAssetUrl(o.audio.path)!}>Descargar la canción</a>
+              </audio>
+            </div>
+          )}
           {o.photos.length > 0 && (
             <ul className="flex flex-wrap gap-2 pt-1">
               {o.photos.map((photo, index) => {
@@ -195,7 +211,11 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
         <div className="space-y-3">
           <div className="space-y-1.5">
             <Label htmlFor={`${uid}-estado`}>Estado de la entrega</Label>
-            <Select value={o.fulfillment} disabled={!canWrite || save.isPending} onValueChange={(value) => save.mutate({ fulfillment: value as FulfillmentStatus })}>
+            <Select
+              value={o.fulfillment}
+              disabled={!canWrite || save.isPending}
+              onValueChange={(value) => save.mutate({ fulfillment: value as FulfillmentStatus })}
+            >
               <SelectTrigger id={`${uid}-estado`}>
                 <SelectValue />
               </SelectTrigger>
@@ -232,15 +252,99 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
             </div>
             {!urlValid && <p className="text-xs text-magenta">Debe empezar con https://</p>}
             {o.deliveredUrl && (
-              <a href={o.deliveredUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-electric hover:underline">
+              <a
+                href={o.deliveredUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs text-electric hover:underline"
+              >
                 Abrir link entregado
                 <ExternalLink className="size-3" aria-hidden />
               </a>
             )}
           </form>
           {save.error && <ErrorState error={save.error} />}
+          {o.siteRendered && <GiftPublisher order={order} canWrite={canWrite} onPublished={(url) => setDeliveredUrl(url)} />}
         </div>
       </div>
     </Panel>
+  );
+}
+
+/**
+ * Detalles que dibuja el sitio: se publican como /d/[slug] con los datos, fotos y canción del pedido
+ * (por ejemplo, cuando ya se pagó). Publicar de nuevo actualiza el detalle; el enlace queda como link final.
+ */
+function GiftPublisher({ order, canWrite, onPublished }: { order: AdminDigitalOrder; canWrite: boolean; onPublished: (url: string) => void }) {
+  const uid = useId();
+  const queryClient = useQueryClient();
+  const gift = order.order.gift ?? null;
+  const [slug, setSlug] = useState(gift?.slug ?? "");
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["admin", "digital-orders"] });
+  const publish = useAdminMutation({
+    mutationFn: (wanted: string) => adminApi.send<{ slug: string; url: string }>("POST", `/admin/digital-orders/${order.id}/gift`, { slug: wanted || null }),
+    onSuccess: (result) => {
+      setSlug(result.slug);
+      onPublished(result.url);
+      refresh();
+    },
+  });
+  const unpublish = useAdminMutation({
+    mutationFn: () => adminApi.send<void>("DELETE", `/admin/digital-orders/${order.id}/gift`),
+    onSuccess: () => {
+      setSlug("");
+      onPublished("");
+      refresh();
+    },
+  });
+  const slugValid = slug.trim() === "" || /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/.test(slug.trim());
+  const busy = publish.isPending || unpublish.isPending;
+
+  return (
+    <form
+      className="space-y-1.5 rounded-xl border border-border bg-mist/50 p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (slugValid) publish.mutate(slug.trim());
+      }}
+    >
+      <Label htmlFor={`${uid}-slug`}>Detalle en el sitio</Label>
+      <p className="text-xs text-muted-foreground">
+        {gift
+          ? "Publicado. Publicar otra vez lo actualiza con los datos del pedido."
+          : "Publícalo cuando esté pagado: se crea su enlace /d/… y queda como link final."}
+      </p>
+      <div className="flex items-center gap-1 text-sm">
+        <span className="shrink-0 text-muted-foreground">/d/</span>
+        <Input
+          id={`${uid}-slug`}
+          placeholder="se genera solo"
+          value={slug}
+          disabled={!canWrite || busy}
+          aria-invalid={!slugValid}
+          onChange={(e) => setSlug(e.target.value.toLowerCase())}
+        />
+      </div>
+      {!slugValid && <p className="text-xs text-magenta">Solo minúsculas, números y guiones (de 3 a 60).</p>}
+      <div className="flex flex-wrap gap-2 pt-1">
+        <Button type="submit" size="sm" disabled={!canWrite || busy || !slugValid}>
+          {publish.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
+          {gift ? "Actualizar detalle" : "Publicar detalle"}
+        </Button>
+        {gift && (
+          <Button type="button" size="sm" variant="outline" disabled={!canWrite || busy} onClick={() => unpublish.mutate()}>
+            {unpublish.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
+            Despublicar
+          </Button>
+        )}
+      </div>
+      {gift && (
+        <a href={gift.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-electric hover:underline">
+          Abrir {gift.url.replace(/^https?:\/\//, "")}
+          <ExternalLink className="size-3" aria-hidden />
+        </a>
+      )}
+      {(publish.error || unpublish.error) && <ErrorState error={(publish.error ?? unpublish.error)!} />}
+    </form>
   );
 }

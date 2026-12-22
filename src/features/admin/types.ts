@@ -374,6 +374,12 @@ export interface AdminDigitalOrder {
     unitPriceCents: number | null;
     fields: { key: string | null; label: string; value: string }[];
     photos: { fileId: string; contentType: string; size: number; path: string }[];
+    /** Canción que subió el cliente (detalles que dibuja el sitio). */
+    audio?: { contentType: string; size: number; path: string } | null;
+    /** Detalle publicado en el sitio (/d/[slug]). */
+    gift?: { slug: string; url: string } | null;
+    /** La plantilla la dibuja el sitio: se entrega publicando su detalle. */
+    siteRendered?: boolean;
     audience: NfcAudience | null;
     includes: NfcInclude[];
     fulfillment: FulfillmentStatus;

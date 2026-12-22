@@ -1,0 +1,23 @@
+/* GENERADO desde referencias/virales/1-corazon-de-estrellas.html (prefijo dce-). No editar a mano. */
+.dce button{font:inherit;cursor:pointer}
+@keyframes dce-tw{0%,100%{opacity:.15}50%{opacity:.9}}
+.dce-tw{position:absolute;border-radius:50%;animation:dce-tw 3s ease-in-out infinite}
+@keyframes dce-sk{0%{transform:translateX(0) scaleX(.2);opacity:0}20%{opacity:1}100%{transform:translateX(330px) scaleX(1.4);opacity:0}}
+@keyframes dce-out{to{opacity:0}}
+@keyframes dce-orb{0%{transform:scale(.4);opacity:0}30%{opacity:1}100%{transform:scale(2.4);opacity:0}}
+@keyframes dce-form{from{transform:translate(var(--fx),var(--fy));opacity:0}to{transform:translate(var(--x),var(--y));opacity:1}}
+@keyframes dce-twk{0%,100%{filter:brightness(1)}50%{filter:brightness(1.8)}}
+@keyframes dce-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.06)}24%{transform:scale(.98)}36%{transform:scale(1.04)}}
+@keyframes dce-spinY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes dce-lb{from{opacity:0;transform:translateY(8px)}}
+@keyframes dce-flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes dce-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes dce-fade{from{opacity:0}}
+@keyframes dce-pulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.25);opacity:1}}
+.dce-sk{position:absolute;left:195px;top:400px;width:0;height:0}
+.dce-sk span{position:absolute;left:20px;top:0;width:70px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;animation:dce-sk .9s ease-in infinite}
+.dce-hd{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:#FFF;box-shadow:0 0 6px #FFF,0 0 12px #FF7AC0;opacity:0;animation:dce-form 1.6s cubic-bezier(.2,.8,.3,1) both,dce-twk 2s ease-in-out infinite}
+.dce-od{position:absolute;width:3px;height:3px;border-radius:50%;background:#FF4FA3;box-shadow:0 0 8px #FF4FA3}
+.dce-lb{position:absolute;margin:0;font-family:var(--ddf-cormorant),serif;font-style:italic;font-size:15px;color:#FFE3F1;text-shadow:0 0 8px rgba(255,79,163,.8);white-space:nowrap;animation:dce-lb .8s ease-out both,dce-flt 4s ease-in-out infinite}
+.dce-ic{position:absolute;width:32px;height:32px;border-radius:8px;border:1.5px solid #FF7AC0;background:rgba(120,30,90,.5);box-shadow:0 0 12px rgba(255,79,163,.7);display:flex;align-items:center;justify-content:center;animation:dce-lb .8s ease-out both,dce-flt 3.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.dce,.dce *,.dce *::before,.dce *::after{animation:none!important;transition:none!important}}

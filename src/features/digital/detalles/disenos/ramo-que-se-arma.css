@@ -1,0 +1,19 @@
+/* GENERADO desde referencias/flores-amarillas/2-ramo-que-se-arma.html (prefijo drm-). No editar a mano. */
+.drm button{font:inherit;cursor:pointer}
+@keyframes drm-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes drm-pop{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.18) rotate(6deg)}100%{transform:none}}
+@keyframes drm-wrapL{from{transform:translate(-120px,260px) rotate(-14deg)}}
+@keyframes drm-wrapR{from{transform:translate(120px,260px) rotate(14deg)}}
+@keyframes drm-loop{from{transform:scale(0)}}
+@keyframes drm-swing{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}
+@keyframes drm-tagin{from{transform:translateY(-40px) rotate(30deg);opacity:0}}
+@keyframes drm-halo{from{opacity:0;transform:scale(.3)}}
+@keyframes drm-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes drm-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes drm-fall{0%{transform:translate(0,-40px) rotate(0);opacity:0}10%{opacity:1}100%{transform:translate(var(--dx),900px) rotate(540deg);opacity:.9}}
+@keyframes drm-bud{0%,100%{transform:scale(1);filter:drop-shadow(0 0 10px rgba(255,200,0,.5))}50%{transform:scale(1.07);filter:drop-shadow(0 0 26px rgba(255,200,0,.9))}}
+@keyframes drm-fade{from{opacity:0}}
+.drm-st{fill:none;stroke:#3F8F3A;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;animation:drm-draw 1s ease-out both}
+.drm-pop{transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 8px rgba(255,205,40,.55));animation:drm-pop .7s cubic-bezier(.3,1.5,.5,1) both}
+.drm-fp{position:absolute;top:0;width:10px;height:16px;border-radius:60% 60% 60% 0;background:#FFD21F;opacity:0;animation:drm-fall 8s linear infinite}
+@media (prefers-reduced-motion: reduce){.drm,.drm *,.drm *::before,.drm *::after{animation:none!important;transition:none!important}}

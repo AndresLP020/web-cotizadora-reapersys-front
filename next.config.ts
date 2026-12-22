@@ -36,6 +36,8 @@ const csp = [
   // Las imágenes de vista previa de las plantillas las sirve la API.
   `img-src 'self' blob: data: ${apiOrigin}`,
   "font-src 'self'",
+  // Canciones de los detalles digitales (las sirve la API) y la que se elige en el editor (blob:).
+  `media-src 'self' blob: ${apiOrigin}`,
   `connect-src 'self' ${apiOrigin}${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self'",
   "object-src 'none'",

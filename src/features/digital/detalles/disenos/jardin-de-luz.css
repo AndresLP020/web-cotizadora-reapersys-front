@@ -1,0 +1,29 @@
+/* GENERADO desde referencias/flores-amarillas/1-jardin-de-luz.html (prefijo djl-). No editar a mano. */
+.djl button{font:inherit;cursor:pointer}
+@keyframes djl-glow{0%,100%{color:#FFF8D6;text-shadow:0 0 12px #FFD23F,0 0 40px #FFB800,0 0 80px #FF9F00}12%,88%{color:#2A2410;text-shadow:none}}
+@keyframes djl-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes djl-leaf{from{transform:scale(0)}}
+@keyframes djl-open{0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes djl-hd{from{transform:scale(.2);opacity:0}to{opacity:1}}
+@keyframes djl-bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes djl-spin{to{transform:rotate(360deg)}}
+@keyframes djl-fade{from{opacity:0}}
+@keyframes djl-grow{from{transform:scaleY(0)}}
+@keyframes djl-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes djl-rise{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(20px,-360px);opacity:0}}
+@keyframes djl-ly{0%{opacity:0;filter:blur(6px);transform:translateY(8px)}18%,80%{opacity:1;filter:none;transform:none}100%{opacity:0;filter:blur(6px)}}
+@keyframes djl-up{from{opacity:0;transform:translateY(14px);filter:blur(4px)}}
+@keyframes djl-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,210,63,.5)}50%{box-shadow:0 0 0 14px rgba(255,210,63,0)}}
+.djl-gl span{display:inline-block;animation:djl-glow 2.6s ease-in-out infinite}
+.djl-stem{fill:none;stroke:url(#djl-sg);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:djl-draw 1.6s ease-out both}
+.djl-lf{transform-box:fill-box;transform-origin:50% 100%;animation:djl-leaf .7s cubic-bezier(.3,1.5,.5,1) both}
+.djl-hd{filter:drop-shadow(0 0 10px #FFC400) drop-shadow(0 0 24px rgba(255,190,0,.5));animation:djl-hd .5s ease-out both,djl-bob 4s ease-in-out infinite}
+.djl-pet{transform-box:fill-box;transform-origin:50% 100%;animation:djl-open 1s cubic-bezier(.3,1.4,.5,1) both}
+.djl-ctr{animation:djl-hd .5s ease-out both}
+.djl-orb{animation:djl-spin 9s linear infinite}
+.djl-lt{animation:djl-fade 1s ease-out both}
+.djl-sw{animation:djl-sway 3.6s ease-in-out infinite}
+.djl-bl{transform-box:fill-box;transform-origin:50% 100%;animation:djl-grow 1.4s ease-out both}
+.djl-pt{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFE680;box-shadow:0 0 8px #FFD23F;opacity:0;animation:djl-rise 7s linear infinite}
+.djl-ly{position:absolute;left:0;right:0;top:0;margin:0;font-family:var(--ddf-poppins),sans-serif;font-weight:700;font-size:19px;letter-spacing:.22em;text-transform:uppercase;color:#FFE45C;text-shadow:0 0 14px rgba(255,200,0,.7);opacity:0;animation:djl-ly 2.6s ease-in-out both}
+@media (prefers-reduced-motion: reduce){.djl,.djl *,.djl *::before,.djl *::after{animation:none!important;transition:none!important}}

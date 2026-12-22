@@ -1,0 +1,16 @@
+/* GENERADO desde referencias/flores-amarillas/3-codigo-que-florece.html (prefijo dcf-). No editar a mano. */
+.dcf button{font:inherit;cursor:pointer}
+@keyframes dcf-blink{50%{opacity:0}}
+@keyframes dcf-type{from{width:0}}
+@keyframes dcf-bar{from{width:0}}
+@keyframes dcf-out{0%{opacity:1;transform:none}100%{opacity:0;transform:scale(.85);filter:blur(6px)}}
+@keyframes dcf-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes dcf-spin{to{transform:rotate(360deg)}}
+@keyframes dcf-sk{0%{opacity:0;transform:scale(0)}40%{opacity:1;transform:scale(1.6)}100%{opacity:.5;transform:scale(1)}}
+@keyframes dcf-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes dcf-fade{from{opacity:0}}
+@keyframes dcf-flash{0%{opacity:0}30%{opacity:.5}100%{opacity:0}}
+.dcf-rl{fill:none;stroke-linecap:round;stroke-dasharray:1;animation:dcf-draw 2.4s cubic-bezier(.5,0,.3,1) both}
+.dcf-sk{fill:#FFE766;transform-box:fill-box;transform-origin:center;opacity:0;animation:dcf-sk .9s ease-out both}
+.dcf-term p{margin:0;white-space:nowrap;overflow:hidden}
+@media (prefers-reduced-motion: reduce){.dcf,.dcf *,.dcf *::before,.dcf *::after{animation:none!important;transition:none!important}}

@@ -1,6 +1,28 @@
 /** Contrato público del catálogo digital (detalles y tarjetas NFC). Mismas claves que el backend. */
 
-export type FieldKey = "recipientName" | "senderName" | "title" | "message" | "date" | "photos" | "song" | "place" | "rsvp";
+export type FieldKey =
+  | "recipientName"
+  | "senderName"
+  | "title"
+  | "message"
+  | "date"
+  | "photos"
+  | "song"
+  | "place"
+  | "rsvp"
+  // Detalles que dibuja el sitio (features/digital/detalles).
+  | "phrases"
+  | "bigPhrases"
+  | "ringText1"
+  | "ringText2"
+  | "letter"
+  | "chatName"
+  | "fileName"
+  | "cardText"
+  | "audio";
+
+/** Datos que se suben como archivo (el resto son texto). */
+export type FileFieldKey = "photos" | "audio";
 
 export interface TemplateField {
   key: FieldKey;

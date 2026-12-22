@@ -12,6 +12,9 @@
     "test:e2e:admin": "node e2e/admin-flow.e2e.mjs",
     "invitaciones:gala:generar": "bash scripts/invitaciones-gala/generar.sh",
     "invitaciones:gala:comparar": "node scripts/invitaciones-gala/comparar.mjs",
+    "detalles:generar": "python3 -I scripts/detalles-digitales/generar.py",
+    "detalles:comparar": "node scripts/detalles-digitales/comparar.mjs",
+    "detalles:miniaturas": "node scripts/detalles-digitales/miniaturas.mjs",
     "test:quality": "node e2e/quality.e2e.mjs"
   },
   "dependencies": {

@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { apiAssetUrl } from "@/services/digital";
 import type { Occasion, PublicDigitalTemplate } from "@/types/digital";
+import { getDetalleDesign } from "./detalles/registry";
 import { TemplateThumb } from "./gift-visuals";
 import { FIELD_SHORT } from "./labels";
 import { PhoneMockup } from "./phone-mockup";
@@ -116,7 +117,10 @@ function TemplateCard({
   onChoose: (template: PublicDigitalTemplate) => void;
 }) {
   // Solo una portada subida (vertical) va dentro del celular; la og:image es horizontal.
-  const image = template.preview.imageSource === "upload" ? apiAssetUrl(template.preview.imagePath) : null;
+  // Los detalles que dibuja el sitio tienen su miniatura: la portada del diseño (public/detalles-digitales/miniaturas).
+  const design = getDetalleDesign(template.slug);
+  const image =
+    template.preview.imageSource === "upload" ? apiAssetUrl(template.preview.imagePath) : design ? `/detalles-digitales/miniaturas/${design.slug}.webp` : null;
   const favicon = apiAssetUrl(template.preview.faviconPath);
   const domain = template.preview.domain ?? new URL(template.demoUrl).hostname.replace(/^www\./, "");
   const personalizes = template.fields.map((f) => FIELD_SHORT[f.key]).join(", ");
