@@ -70,7 +70,7 @@ export function NfcGallery({
                 ) : (
                   <Fitted design={d} />
                 )}
-                {d.nivel === "premium" && <PremiumBadge className="absolute top-2.5 left-2.5" />}
+                {d.nivel === "premium" && <PremiumBadge className="absolute top-2.5 right-2.5" />}
                 <span className="sr-only">Elegir el diseño {d.name}</span>
               </button>
               <div className="mt-2.5 flex min-h-11 items-center justify-between gap-2">
