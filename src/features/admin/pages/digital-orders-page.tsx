@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminApi } from "@/features/admin/admin-api";
+import { ContractLink } from "@/features/admin/billing/contract-link";
 import { useCan } from "@/features/admin/session";
 import type { AdminDigitalOrder, DigitalOrdersPage as OrdersPage, FulfillmentStatus } from "@/features/admin/types";
 import { EmptyState, ErrorState, formatDateTime, PageHeader, Pagination, Panel, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
@@ -104,7 +105,7 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "digital-orders"] }),
   });
   const whatsapp = order.contact.phone ? `https://wa.me/${order.contact.phone.replace(/\D/g, "").replace(/^(\d{10})$/, "52$1")}` : null;
-  const total = o.unitPriceCents === null ? "Por cotizar" : `${formatMoney(o.unitPriceCents * o.quantity)} MXN`;
+  const total = o.unitPriceCents === null ? "Por cotizar" : `${formatMoney(o.unitPriceCents * o.quantity)} MXN${o.billing === "monthly" ? " al mes" : ""}`;
   const urlValid = deliveredUrl.trim() === "" || /^https:\/\/\S+$/i.test(deliveredUrl.trim());
 
   return (
@@ -156,6 +157,20 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
             {o.kind === "nfc_card" ? `${o.quantity === 50 ? "50 o más" : o.quantity} tarjetas · ` : ""}
             {total}
           </p>
+          <div className="pt-2">
+            <ContractLink
+              contract={order.contract}
+              preset={{
+                type: o.kind === "nfc_card" ? "rental" : "purchase",
+                product: o.kind,
+                orderId: order.id,
+                client: order.contact,
+                concept: o.kind === "nfc_card" ? `${o.quantity === 50 ? "50 o más" : o.quantity} ${o.quantity === 1 ? "tarjeta NFC" : "tarjetas NFC"} ${o.name}` : `Detalle digital ${o.name}`,
+                // Un pedido anterior a las rentas trae precio de compra: la mensualidad se captura a mano.
+                amountCents: o.unitPriceCents === null || (o.kind === "nfc_card" && o.billing !== "monthly") ? null : o.unitPriceCents * o.quantity,
+              }}
+            />
+          </div>
         </div>
 
         <div className="space-y-2 text-sm">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Banknote, BellRing, Loader2, Mail, Pause, Pencil, Phone, Play, XCircle } from "lucide-react";
+import { ArrowLeft, Banknote, BellRing, ExternalLink, Loader2, Mail, Pause, Pencil, Phone, Play, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +22,7 @@ import type { BillingMonths, ContractDetail, ContractPayment, ContractStatus, Up
 import {
   billingPeriodLabels,
   centsToInput,
+  contractProductLabels,
   contractStatusLabels,
   contractTypeLabels,
   DuePill,
@@ -59,6 +60,8 @@ const actionLabels: Record<string, string> = {
   "contract.payment_registered": "Pago registrado",
   "contract.payment_voided": "Pago anulado",
   "contract.reminder_requested": "Recordatorio solicitado",
+  "contract.content_activated": "Página activada",
+  "contract.content_paused": "Página en pausa",
 };
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -121,7 +124,7 @@ export function ContractDetailPage() {
         actions={
           canWrite && (
             <>
-              {active && (
+              {active && data.remainingCharges !== 0 && (
                 <Button variant="brand" onClick={() => setPaying(true)}>
                   <Banknote data-icon="inline-start" /> Registrar pago
                 </Button>
@@ -154,6 +157,7 @@ export function ContractDetailPage() {
             <div className="grid gap-6 p-5 sm:grid-cols-2">
               <dl className="divide-y divide-border">
                 <Row label="Estado"><StatusPill status={data.status} label={contractStatusLabels[data.status]} /></Row>
+                <Row label="Producto">{contractProductLabels[data.product]}</Row>
                 {rental ? (
                   <>
                     <Row label="Mensualidad">{data.monthlyCents !== null ? formatMoney(data.monthlyCents) : "—"}</Row>
@@ -169,12 +173,15 @@ export function ContractDetailPage() {
                   </>
                 )}
                 <Row label="Inicio">{formatCalendarDate(data.startDate)}</Row>
+                {data.endDate && <Row label="Termina (evento)">{formatCalendarDate(data.endDate)}</Row>}
+                {data.remainingCharges !== null && <Row label="Cobros que faltan">{data.remainingCharges}</Row>}
               </dl>
               <div className="space-y-4">
                 <div className="rounded-xl border border-border bg-mist p-4">
                   <p className="text-sm text-muted-foreground">Próximo cobro</p>
                   <p className="mt-1 text-xl font-semibold">{formatCalendarDate(data.nextDueDate)}</p>
-                  {active && <div className="mt-2"><DuePill dueState={data.dueState} daysUntilDue={data.daysUntilDue} /></div>}
+                  {active && data.remainingCharges === 0 && <div className="mt-2"><StatusPill status="active" label="Pagada hasta el evento" /></div>}
+                  {active && data.remainingCharges !== 0 && <div className="mt-2"><DuePill dueState={data.dueState} daysUntilDue={data.daysUntilDue} /></div>}
                   <p className="mt-3 text-xs text-muted-foreground">
                     Recordatorios por correo: {data.remindersEnabled ? "activados" : "desactivados"}
                   </p>
@@ -276,6 +283,7 @@ export function ContractDetailPage() {
         </div>
 
         <div className="space-y-6">
+          {data.content && <ContentPanel contract={data} canWrite={canWrite} onChanged={applyDetail} />}
           <Panel title="Cliente">
             {data.client ? (
               <div className="space-y-2 p-5 text-sm">
@@ -346,6 +354,50 @@ export function ContractDetailPage() {
   );
 }
 
+const contentLinks = {
+  nfc_card: { href: "/admin/pedidos-digitales?tipo=nfc", label: "Ver pedidos de tarjetas" },
+  digital_gift: { href: "/admin/pedidos-digitales?tipo=detalles", label: "Ver pedidos de detalles" },
+  invitation: { href: "/admin/invitaciones", label: "Ver invitaciones" },
+} as const;
+
+/** Página de lo que se renta: si está abierta, y el botón para pausarla o activarla sin tocar los pagos. */
+function ContentPanel({ contract, canWrite, onChanged }: { contract: ContractDetail; canWrite: boolean; onChanged: (detail: ContractDetail) => void }) {
+  const content = contract.content!;
+  const toggle = useAdminMutation({
+    mutationFn: (live: boolean) => adminApi.send<ContractDetail>("POST", `/admin/contracts/${contract.id}/content`, { live }),
+    onSuccess: onChanged,
+  });
+  // Los detalles son venta única: se publican o quitan desde su pedido.
+  const canToggle = canWrite && content.path !== null && content.kind !== "digital_gift";
+  return (
+    <Panel title="Contenido">
+      <div className="space-y-3 p-5 text-sm">
+        <div className="flex items-center justify-between gap-3">
+          <StatusPill status={content.live ? "published" : "draft"} label={content.path === null ? "Sin publicar" : content.live ? "Activo" : "En pausa"} />
+          {content.path && content.live && (
+            <a href={content.path} target="_blank" rel="noopener noreferrer" className="inline-flex min-w-0 items-center gap-1 text-electric hover:underline">
+              <span className="truncate">{content.path}</span>
+              <ExternalLink className="size-3.5 shrink-0" aria-hidden />
+            </a>
+          )}
+        </div>
+        {contract.status !== "active" && contract.status !== "completed" && content.live && content.kind !== "digital_gift" && (
+          <p className="text-xs text-warning">La renta ya no está activa, pero su página sigue abierta.</p>
+        )}
+        {toggle.error && <ErrorState error={toggle.error} />}
+        <div className="flex flex-wrap items-center gap-3">
+          {canToggle && (
+            <Button size="sm" variant="outline" disabled={toggle.isPending} onClick={() => toggle.mutate(!content.live)}>
+              {toggle.isPending ? <Loader2 className="animate-spin" /> : content.live ? <Pause /> : <Play />} {content.live ? "Pausar página" : "Activar página"}
+            </Button>
+          )}
+          <Link href={contentLinks[content.kind].href} className="text-electric hover:underline">{contentLinks[content.kind].label}</Link>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 function EditContractDialog({ contract, onClose, onSaved }: { contract: ContractDetail; onClose: () => void; onSaved: (detail: ContractDetail) => void }) {
   const rental = contract.type === "rental";
   const [packageName, setPackageName] = useState(contract.packageName);
@@ -353,6 +405,7 @@ function EditContractDialog({ contract, onClose, onSaved }: { contract: Contract
   const [billingMonths, setBillingMonths] = useState<BillingMonths>(contract.billingMonths);
   const [total, setTotal] = useState(centsToInput(contract.totalCents));
   const [nextDueDate, setNextDueDate] = useState(isoToDateInput(contract.nextDueDate));
+  const [endDate, setEndDate] = useState(isoToDateInput(contract.endDate));
   const [termMonths, setTermMonths] = useState(String(contract.termMonths));
   const [remindersEnabled, setRemindersEnabled] = useState(contract.remindersEnabled);
   const [notes, setNotes] = useState(contract.notes ?? "");
@@ -373,6 +426,7 @@ function EditContractDialog({ contract, onClose, onSaved }: { contract: Contract
         if (monthlyCents !== contract.monthlyCents) patch.monthlyCents = monthlyCents!;
         if (billingMonths !== contract.billingMonths) patch.billingMonths = billingMonths;
         if (term !== contract.termMonths) patch.termMonths = term;
+        if (contract.endDate && endDate && endDate !== isoToDateInput(contract.endDate)) patch.endDate = endDate;
       } else if (totalCents !== contract.totalCents) {
         patch.totalCents = totalCents!;
       }
@@ -422,6 +476,12 @@ function EditContractDialog({ contract, onClose, onSaved }: { contract: Contract
                   </SelectContent>
                 </Select>
               </div>
+              {contract.endDate && (
+                <div className="space-y-2">
+                  <Label htmlFor="e-end">Fecha del evento (termina la renta)</Label>
+                  <Input id="e-end" type="date" required min={isoToDateInput(contract.startDate)} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="e-term">Plazo mínimo (meses)</Label>
                 <Input id="e-term" type="number" min={0} max={120} value={termMonths} onChange={(e) => setTermMonths(e.target.value)} />

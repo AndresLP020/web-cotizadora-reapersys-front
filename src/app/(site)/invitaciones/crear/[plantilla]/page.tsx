@@ -9,6 +9,8 @@ import { InvitationEditor } from "@/features/presentaciones/invitaciones/editor/
 import { INVITATION_TEMPLATES, getTemplate } from "@/features/presentaciones/invitaciones/plantillas/catalog";
 import { invitationFontsClassName } from "@/features/presentaciones/invitaciones/plantillas/fonts";
 import { GALA_CATEGORIES, GALA_TEMPLATES, getGalaTemplate } from "@/features/presentaciones/invitaciones/plantillas/gala/catalog";
+import { getInvitationMonthlyCents } from "@/services/invitation-pricing";
+import { getPublicSettings } from "@/services/public-settings";
 
 export function generateStaticParams() {
   return [...INVITATION_TEMPLATES, ...GALA_TEMPLATES].map((t) => ({ plantilla: t.slug }));
@@ -53,12 +55,14 @@ async function Editor({ params }: { params: PageProps<"/invitaciones/crear/[plan
   const { plantilla } = await params;
   const d = designOf(plantilla);
   if (!d) notFound();
+  const [monthlyCents, settings] = await Promise.all([getInvitationMonthlyCents(), getPublicSettings()]);
+  const request = { monthlyCents, privacyNoticeAvailable: settings.privacyNotice.published };
   return (
     <>
       <p className="mt-3 max-w-2xl text-lg text-foreground-secondary">
         Diseño <strong className="text-navy">{d.name}</strong>. Escribe los datos de tu evento: la vista previa cambia al momento.
       </p>
-      <div className="mt-10">{d.kind === "gala" ? <GalaEditor templateSlug={d.slug} /> : <InvitationEditor templateSlug={d.slug} />}</div>
+      <div className="mt-10">{d.kind === "gala" ? <GalaEditor templateSlug={d.slug} {...request} /> : <InvitationEditor templateSlug={d.slug} {...request} />}</div>
     </>
   );
 }

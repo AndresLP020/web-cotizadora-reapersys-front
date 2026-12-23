@@ -7,12 +7,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/features/admin/admin-api";
 import { IncomeChart } from "@/features/admin/billing/income-chart";
+import { PaymentsReport } from "@/features/admin/billing/payments-report";
 import { PaymentDialog } from "@/features/admin/billing/payment-dialog";
 import { useCan } from "@/features/admin/session";
 import type { BillingSummary, ContractListItem } from "@/features/admin/types";
-import { contractTypeLabels, DuePill, ErrorState, formatCalendarDate, PageHeader, Panel } from "@/features/admin/ui";
+import { contractProductLabels, contractTypeLabels, DuePill, ErrorState, formatCalendarDate, PageHeader, Panel } from "@/features/admin/ui";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +88,7 @@ export function BillingPage() {
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <Kpi label="Rentas activas" value={String(data.activeRentals)} hint={`${data.activePurchases} compras con saldo activo`} href="/admin/contratos?type=rental&status=active" />
-            <Kpi label="Ingreso mensual recurrente" value={formatMoney(data.monthlyRecurringCents)} hint="Suma de mensualidades de rentas activas" />
+            <Kpi label="Ingreso mensual recurrente" value={formatMoney(data.monthlyRecurringCents)} hint={`Por cobrar en los próximos 30 días: ${formatMoney(data.expectedNext30DaysCents)}`} />
             <Kpi
               label="Vencido"
               value={formatMoney(data.overdue.amountCents)}
@@ -125,6 +127,9 @@ export function BillingPage() {
             </div>
           </Panel>
 
+          <ProductTable rows={data.byProduct} months={months} />
+          <PaymentsReport />
+
           <div className="grid gap-6 lg:grid-cols-2">
             <ContractMiniList
               title="Cobros vencidos"
@@ -145,6 +150,50 @@ export function BillingPage() {
       )}
       <PaymentDialog contract={paying} onClose={() => setPaying(null)} />
     </>
+  );
+}
+
+/** Dinero por producto: rentas activas, lo que entra cada mes, lo vencido y lo cobrado. */
+function ProductTable({ rows, months }: { rows: BillingSummary["byProduct"]; months: number }) {
+  const total = (key: "active" | "monthlyRecurringCents" | "overdueCents" | "collectedThisMonthCents" | "collectedPeriodCents") => rows.reduce((sum, r) => sum + r[key], 0);
+  const money = "text-right tabular-nums";
+  return (
+    <Panel title="Dinero por producto">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Producto</TableHead>
+            <TableHead className="text-right">Activos</TableHead>
+            <TableHead className="hidden text-right sm:table-cell">Renta al mes</TableHead>
+            <TableHead className="text-right">Vencido</TableHead>
+            <TableHead className="text-right">Cobrado este mes</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Últimos {months} meses</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r) => (
+            <TableRow key={r.product}>
+              <TableCell>
+                <Link href={`/admin/contratos?product=${r.product}`} className="text-electric hover:underline">{contractProductLabels[r.product]}</Link>
+              </TableCell>
+              <TableCell className={money}>{r.active}</TableCell>
+              <TableCell className={cn(money, "hidden sm:table-cell")}>{formatMoney(r.monthlyRecurringCents)}</TableCell>
+              <TableCell className={cn(money, r.overdueCents > 0 && "font-medium text-magenta")}>{formatMoney(r.overdueCents)}</TableCell>
+              <TableCell className={money}>{formatMoney(r.collectedThisMonthCents)}</TableCell>
+              <TableCell className={cn(money, "hidden md:table-cell")}>{formatMoney(r.collectedPeriodCents)}</TableCell>
+            </TableRow>
+          ))}
+          <TableRow className="font-semibold">
+            <TableCell>Total</TableCell>
+            <TableCell className={money}>{total("active")}</TableCell>
+            <TableCell className={cn(money, "hidden sm:table-cell")}>{formatMoney(total("monthlyRecurringCents"))}</TableCell>
+            <TableCell className={money}>{formatMoney(total("overdueCents"))}</TableCell>
+            <TableCell className={money}>{formatMoney(total("collectedThisMonthCents"))}</TableCell>
+            <TableCell className={cn(money, "hidden md:table-cell")}>{formatMoney(total("collectedPeriodCents"))}</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </Panel>
   );
 }
 

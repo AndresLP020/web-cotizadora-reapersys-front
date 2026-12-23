@@ -35,7 +35,7 @@ export function CardOrder({ slug, tiers, privacyNoticeAvailable }: { slug: CardS
   const [contact, setContact] = useState<ContactValues>(emptyContact);
 
   const unit = unitPrice(tiers, quantity, design.nivel);
-  const total = unit === null ? "Por cotizar" : `${formatMoney(unit * quantity)} MXN`;
+  const total = unit === null ? "Por cotizar" : `${formatMoney(unit * quantity)} MXN al mes`;
 
   const order = useMutation({
     mutationFn: () => {
@@ -147,14 +147,14 @@ export function CardOrder({ slug, tiers, privacyNoticeAvailable }: { slug: CardS
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-paper-line pt-6">
           <p className="text-sm text-deep-muted">
-            Total <span className="ml-1 font-heading text-2xl font-semibold text-deep">{total}</span>
+            Renta <span className="ml-1 font-heading text-2xl font-semibold text-deep">{total}</span>
           </p>
           <button type="submit" disabled={order.isPending} className="inline-flex h-12 items-center gap-2 rounded-xl bg-deep px-6 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60">
             {order.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
             Pedir mis tarjetas
           </button>
         </div>
-        <p className="mt-3 text-xs text-deep-muted">No cobramos en línea: te confirmamos el pedido por WhatsApp. Tu página de contacto va incluida.</p>
+        <p className="mt-3 text-xs text-deep-muted">No cobramos en línea: te confirmamos el pedido por WhatsApp. Es una renta mensual con tu página de contacto incluida.</p>
       </form>
       <CardPreview slug={slug} content={form.content} photos={form.photos} />
     </div>

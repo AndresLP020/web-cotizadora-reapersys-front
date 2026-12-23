@@ -7,6 +7,8 @@ import { CtaBanner } from "@/features/marketing/cta-banner";
 import { outlineOnNavy, PageHero } from "@/features/marketing/page-hero";
 import { invitationFontsClassName } from "@/features/presentaciones/invitaciones/plantillas/fonts";
 import { TemplateGallery } from "@/features/presentaciones/invitaciones/plantillas/template-gallery";
+import { formatMoney } from "@/lib/format";
+import { getInvitationMonthlyCents } from "@/services/invitation-pricing";
 
 export const metadata: Metadata = {
   title: "Invitaciones digitales",
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: Palette, title: "Elige un diseño", text: "33 diseños animados: bodas, XV años, bautizos, presentaciones, cumpleaños de gala y fiestas." },
   { icon: PenLine, title: "Escribe los datos", text: "Nombre, fecha, hora, lugar y color. La vista previa cambia al momento mientras escribes." },
-  { icon: MessageCircle, title: "Compártela", text: "Recibe tu enlace y código QR, y mándala por WhatsApp a todos tus invitados." },
+  { icon: MessageCircle, title: "Compártela", text: "Confirmamos tu pago por WhatsApp, activamos tu enlace y tu código QR, y la mandas a todos tus invitados." },
 ];
 
 const includes = [
@@ -28,7 +30,8 @@ const includes = [
   { icon: Check, text: "Se ve bien en cualquier celular, con animaciones fluidas" },
 ];
 
-export default function InvitationsPage() {
+export default async function InvitationsPage() {
+  const monthlyCents = await getInvitationMonthlyCents();
   return (
     <>
       <PageHero
@@ -37,6 +40,11 @@ export default function InvitationsPage() {
         description="Elige un diseño, escribe los datos de tu evento y compártelo por WhatsApp. Tus invitados confirman su asistencia desde el mismo enlace y tú ves la lista al momento."
         image="/images/backgrounds/night-offices.webp"
       >
+        {monthlyCents !== null && (
+          <p className="mb-6 text-lg text-white">
+            <strong className="font-heading text-2xl font-semibold">{formatMoney(monthlyCents)} MXN</strong> al mes, solo hasta el día de tu evento
+          </p>
+        )}
         <div className="flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild variant="brand" size="xl">
             <a href="#disenos">
@@ -51,7 +59,7 @@ export default function InvitationsPage() {
       </PageHero>
 
       <Section id="como-funciona" aria-labelledby="como-funciona-title" tone="tint" className="scroll-mt-20">
-        <SectionHeading id="como-funciona-title" eyebrow="Cómo funciona" title="Lista en minutos, sin instalar nada" align="center" />
+        <SectionHeading id="como-funciona-title" eyebrow="Cómo funciona" title="Fácil y sin instalar nada" align="center" />
         <ol className="mt-12 grid gap-6 md:grid-cols-3">
           {steps.map((step, i) => (
             <Reveal key={step.title} delay={i * 0.06}>

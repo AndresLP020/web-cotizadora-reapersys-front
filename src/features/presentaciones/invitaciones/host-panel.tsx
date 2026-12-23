@@ -106,7 +106,7 @@ export function HostPanel({ slug }: { slug: string }) {
       </header>
 
       {data.status !== "published" && (
-        <p className="rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-navy">Esta invitación está despublicada: tus invitados no pueden abrirla.</p>
+        <p className="rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-navy">Tu invitación no está activa: tus invitados todavía no pueden abrirla.</p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">

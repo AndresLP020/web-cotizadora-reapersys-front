@@ -351,11 +351,11 @@ function DesignForm({
   );
 }
 
-/** Precio por tarjeta según la cantidad. Vacío = «Por cotizar»; 50+ siempre se cotiza. */
+/** Renta mensual por tarjeta según la cantidad. Vacío = «Por cotizar»; 50+ siempre se cotiza. */
 function PricingPanel({ canWrite }: { canWrite: boolean }) {
   const pricing = useQuery({ queryKey: ["admin", "nfc-pricing"], queryFn: () => adminApi.get<{ tiers: NfcPriceTier[] }>("/admin/nfc-pricing") });
   return (
-    <Panel title="Precio por tarjeta según la cantidad">
+    <Panel title="Renta mensual por tarjeta según la cantidad">
       {pricing.isPending ? (
         <TableSkeleton rows={2} />
       ) : pricing.error ? (
@@ -421,7 +421,7 @@ function PricingForm({ tiers, canWrite }: { tiers: NfcPriceTier[]; canWrite: boo
           </div>
         </fieldset>
       ))}
-      <p className="text-xs text-muted-foreground">Precio por tarjeta en MXN. Vacío = «Por cotizar».</p>
+      <p className="text-xs text-muted-foreground">Renta mensual de cada tarjeta en MXN (no el total del pedido). Vacío = «Por cotizar».</p>
       {(problem || save.error) && (problem ? <p role="alert" className="text-sm text-magenta">{problem}</p> : <ErrorState error={save.error} />)}
       {canWrite && (
         <Button type="submit" disabled={save.isPending}>

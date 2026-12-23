@@ -11,8 +11,10 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/features/admin/admin-api";
+import { ContractLink } from "@/features/admin/billing/contract-link";
+import { useCan } from "@/features/admin/session";
 import type { AdminInvitation, AdminInvitationRsvp } from "@/features/admin/types";
-import { EmptyState, ErrorState, formatDateTime, PageHeader, Panel, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
+import { centsToInput, EmptyState, ErrorState, formatDateTime, PageHeader, Panel, parsePesosInput, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
 import { ContentForm } from "@/features/presentaciones/invitaciones/editor/content-form";
 import { GalaContentForm } from "@/features/presentaciones/invitaciones/editor/gala-content-form";
 import { LivePreview } from "@/features/presentaciones/invitaciones/editor/live-preview";
@@ -46,6 +48,7 @@ export function InvitationsPage() {
   const [rsvpsOf, setRsvpsOf] = useState<AdminInvitation | null>(null);
   const [hostLink, setHostLink] = useState<{ slug: string; url: string } | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
+  const pricing = useQuery({ queryKey: ["admin", "invitation-pricing"], queryFn: () => adminApi.get<{ monthlyCents: number }>("/invitation-pricing") });
   const { data, isPending, error } = useQuery({ queryKey: QUERY_KEY, queryFn: () => adminApi.get<{ items: AdminInvitation[] }>("/admin/invitations") });
 
   const togglePublish = useAdminMutation({
@@ -76,6 +79,7 @@ export function InvitationsPage() {
         }
       />
       {(togglePublish.error || resetKey.error) && <ErrorState error={togglePublish.error ?? resetKey.error} className="mb-4" />}
+      {pricing.data && <PricingPanel key={pricing.data.monthlyCents} monthlyCents={pricing.data.monthlyCents} />}
       <Panel>
         {error ? (
           <ErrorState error={error} className="m-4" />
@@ -89,6 +93,7 @@ export function InvitationsPage() {
               <TableRow>
                 <TableHead>Invitación</TableHead>
                 <TableHead className="hidden md:table-cell">Evento</TableHead>
+                <TableHead>Renta</TableHead>
                 <TableHead className="text-right">Asistentes</TableHead>
                 <TableHead>Publicada</TableHead>
                 <TableHead className="text-right"><span className="sr-only">Acciones</span></TableHead>
@@ -107,11 +112,38 @@ export function InvitationsPage() {
                         {designName(inv)} · {inv.createdVia === "editor" ? "creada en el sitio" : "creada en el panel"}
                       </span>
                       <span className="block font-mono text-xs text-muted-foreground">/i/{inv.slug}</span>
+                      {inv.contact && (
+                        <span className="block text-xs text-muted-foreground">
+                          {inv.contact.name} · {inv.contact.phone}
+                          <br />
+                          {inv.contact.email}
+                          {inv.reference && (
+                            <>
+                              <br />
+                              Folio {inv.reference}
+                            </>
+                          )}
+                        </span>
+                      )}
                       {inv.internalNote && <span className="block text-xs text-muted-foreground">{inv.internalNote}</span>}
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
                       <span className="block">{formatDate(inv.content.fecha, fechaLarga)}</span>
                       <span className="block text-xs text-muted-foreground">{[inv.family === "gala" ? horaH(inv.content.hora) : `${inv.content.hora} h`, mainPlace(inv)].filter(Boolean).join(" · ")}</span>
+                    </TableCell>
+                    <TableCell>
+                      <ContractLink
+                        contract={inv.contract}
+                        preset={{
+                          type: "rental",
+                          product: "invitation",
+                          invitationId: inv.id,
+                          client: inv.contact,
+                          concept: `Invitación digital ${titleOf(inv)}`,
+                          amountCents: inv.monthlyCents ?? pricing.data?.monthlyCents ?? null,
+                          endDate: inv.content.fecha,
+                        }}
+                      />
                     </TableCell>
                     <TableCell className="text-right">
                       <button type="button" onClick={() => setRsvpsOf(inv)} className="rounded-md px-2 py-1 tabular-nums hover:bg-mist" aria-label={`Ver confirmaciones de ${titleOf(inv)}`}>
@@ -127,12 +159,12 @@ export function InvitationsPage() {
                           onCheckedChange={(on) => togglePublish.mutate({ id: inv.id, status: on ? "published" : "draft" })}
                           aria-label={`Publicar ${titleOf(inv)}`}
                         />
-                        <StatusPill status={inv.status === "published" ? "published" : "draft"} label={inv.status === "published" ? "Publicada" : "Borrador"} />
+                        <StatusPill status={inv.status === "published" ? "published" : "draft"} label={inv.status === "published" ? "Publicada" : inv.contact && !inv.contract ? "Por activar" : "Borrador"} />
                       </div>
                     </TableCell>
                     <TableCell className="text-right whitespace-nowrap">
                       <Button variant="ghost" size="sm" onClick={() => copyLink(inv.slug)} disabled={inv.status !== "published"} aria-label={`Copiar enlace de ${titleOf(inv)}`}>
-                        <Copy /> <span className="hidden xl:inline">{copied === inv.slug ? "¡Copiado!" : "Enlace"}</span>
+                        <Copy /> <span className="hidden 2xl:inline">{copied === inv.slug ? "¡Copiado!" : "Enlace"}</span>
                       </Button>
                       {inv.status === "published" && (
                         <Button asChild variant="ghost" size="sm">
@@ -167,6 +199,41 @@ export function InvitationsPage() {
       <DeleteDialog invitation={deleting} onClose={() => setDeleting(null)} />
       <HostLinkDialog link={hostLink} onClose={() => setHostLink(null)} />
     </div>
+  );
+}
+
+/** Renta mensual que se muestra en el sitio; las rentas ya registradas conservan la suya. */
+function PricingPanel({ monthlyCents }: { monthlyCents: number }) {
+  const canWrite = useCan("prices:write");
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(centsToInput(monthlyCents));
+  const cents = parsePesosInput(value);
+  const save = useAdminMutation({
+    mutationFn: () => adminApi.send("PUT", "/admin/invitation-pricing", { monthlyCents: cents }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin", "invitation-pricing"] }),
+  });
+  return (
+    <Panel title="Renta mensual por invitación" className="mb-6">
+      <form
+        className="flex flex-wrap items-end gap-3 p-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate();
+        }}
+      >
+        <div className="space-y-1.5">
+          <Label htmlFor="inv-price">Precio al mes (MXN)</Label>
+          <Input id="inv-price" inputMode="decimal" className="w-40" disabled={!canWrite} value={value} aria-invalid={cents === null || cents < 100} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        {canWrite && (
+          <Button type="submit" disabled={save.isPending || cents === null || cents < 100 || cents === monthlyCents}>
+            {save.isPending && <Loader2 className="size-4 animate-spin" aria-hidden />} Guardar precio
+          </Button>
+        )}
+        <p className="basis-full text-xs text-muted-foreground">Se cobra cada mes hasta el día del evento. Las rentas ya registradas conservan su precio.</p>
+        {save.error && <ErrorState error={save.error} className="basis-full" />}
+      </form>
+    </Panel>
   );
 }
 

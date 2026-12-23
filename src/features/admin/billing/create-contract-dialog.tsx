@@ -12,17 +12,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { adminApi } from "@/features/admin/admin-api";
-import type { AdminClientRow, AdminPackageSummary, BillingMonths, ContractDetail, ContractType, CreateContractInput, Paged } from "@/features/admin/types";
-import { billingPeriodLabels, contractTypeLabels, ErrorState, parsePesosInput, todayInput, useAdminMutation } from "@/features/admin/ui";
+import type { AdminClientRow, AdminPackageSummary, BillingMonths, ContractDetail, ContractProduct, ContractType, CreateContractInput, Paged } from "@/features/admin/types";
+import { billingPeriodLabels, centsToInput, contractProductLabels, contractTypeLabels, ErrorState, parsePesosInput, todayInput, useAdminMutation } from "@/features/admin/ui";
 import { cn } from "@/lib/utils";
 
 const NO_PACKAGE = "none";
 
+/** Datos ya conocidos cuando se registra desde un pedido o una invitación. */
+export interface ContractPreset {
+  type: ContractType;
+  product: ContractProduct;
+  orderId?: string;
+  invitationId?: string;
+  client: { name: string; email: string; phone: string | null } | null;
+  concept: string;
+  /** Mensualidad (renta) o precio total (venta). */
+  amountCents: number | null;
+  endDate?: string;
+}
+
 /** Alta de una renta (cobro periódico) o una compra (pago único o en abonos). */
-export function CreateContractDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CreateContractDialog({ open, onOpenChange, preset }: { open: boolean; onOpenChange: (open: boolean) => void; preset?: ContractPreset }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">{open && <CreateContractForm onClose={() => onOpenChange(false)} />}</DialogContent>
+      <DialogContent className="max-h-[92svh] overflow-y-auto sm:max-w-2xl">{open && <CreateContractForm preset={preset} onClose={() => onOpenChange(false)} />}</DialogContent>
     </Dialog>
   );
 }
@@ -37,21 +50,24 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   );
 }
 
-function CreateContractForm({ onClose }: { onClose: () => void }) {
+function CreateContractForm({ preset, onClose }: { preset?: ContractPreset; onClose: () => void }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [type, setType] = useState<ContractType>("rental");
-  const [clientMode, setClientMode] = useState<"existing" | "new">("existing");
+  const [type, setType] = useState<ContractType>(preset?.type ?? "rental");
+  const [product, setProduct] = useState<ContractProduct>(preset?.product ?? "package");
+  const [endDate, setEndDate] = useState(preset?.endDate ?? "");
+  const linked = Boolean(preset?.orderId || preset?.invitationId);
+  const [clientMode, setClientMode] = useState<"existing" | "new">(preset?.client ? "new" : "existing");
   const [client, setClient] = useState<AdminClientRow | null>(null);
-  const [newClient, setNewClient] = useState({ name: "", email: "", phone: "", company: "" });
+  const [newClient, setNewClient] = useState({ name: preset?.client?.name ?? "", email: preset?.client?.email ?? "", phone: preset?.client?.phone ?? "", company: "" });
   const [packageId, setPackageId] = useState(NO_PACKAGE);
-  const [packageName, setPackageName] = useState("");
+  const [packageName, setPackageName] = useState((preset?.concept ?? "").slice(0, 160));
   const [startDate, setStartDate] = useState(todayInput());
-  const [monthly, setMonthly] = useState("");
+  const [monthly, setMonthly] = useState(preset?.type === "rental" ? centsToInput(preset.amountCents) : "");
   const [billingMonths, setBillingMonths] = useState<BillingMonths>(1);
   const [firstDueDate, setFirstDueDate] = useState("");
   const [termMonths, setTermMonths] = useState("0");
-  const [total, setTotal] = useState("");
+  const [total, setTotal] = useState(preset?.type === "purchase" ? centsToInput(preset.amountCents) : "");
   const [balanceDueDate, setBalanceDueDate] = useState("");
   const [remindersEnabled, setRemindersEnabled] = useState(true);
   const [notes, setNotes] = useState("");
@@ -67,7 +83,9 @@ function CreateContractForm({ onClose }: { onClose: () => void }) {
     clientMode === "existing" ? client !== null : newClient.name.trim().length >= 2 && /\S+@\S+\.\S+/.test(newClient.email.trim());
   const amountReady = rental ? monthlyCents !== null && monthlyCents > 0 : totalCents !== null && totalCents > 0;
   const termReady = !rental || (Number.isInteger(term) && term >= 0 && term <= 120);
-  const ready = clientReady && amountReady && termReady && packageName.trim().length >= 2 && startDate !== "";
+  const hasEnd = rental && product === "invitation";
+  const endReady = !hasEnd || (endDate !== "" && endDate >= startDate);
+  const ready = endReady && clientReady && amountReady && termReady && packageName.trim().length >= 2 && startDate !== "";
 
   const choosePackage = (id: string) => {
     setPackageId(id);
@@ -84,10 +102,14 @@ function CreateContractForm({ onClose }: { onClose: () => void }) {
       const optional = (value: string) => (value.trim() ? value.trim() : undefined);
       const body: CreateContractInput = {
         type,
+        product,
+        ...(preset?.orderId ? { orderId: preset.orderId } : {}),
+        ...(preset?.invitationId ? { invitationId: preset.invitationId } : {}),
+        ...(hasEnd ? { endDate } : {}),
         ...(clientMode === "existing"
           ? { clientId: client!.id }
           : { newClient: { name: newClient.name.trim(), email: newClient.email.trim(), phone: optional(newClient.phone), company: optional(newClient.company) } }),
-        ...(packageId !== NO_PACKAGE ? { packageId } : {}),
+        ...(product === "package" && packageId !== NO_PACKAGE ? { packageId } : {}),
         packageName: packageName.trim(),
         startDate,
         ...(rental
@@ -169,7 +191,17 @@ function CreateContractForm({ onClose }: { onClose: () => void }) {
       </fieldset>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field id="k-package" label="Paquete del catálogo (opcional)">
+        <Field id="k-product" label="Producto">
+          <Select value={product} disabled={linked} onValueChange={(v) => setProduct(v as ContractProduct)}>
+            <SelectTrigger id="k-product" className="w-full"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {Object.entries(contractProductLabels).map(([value, label]) => (
+                <SelectItem key={value} value={value}>{label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        {product === "package" && <Field id="k-package" label="Paquete del catálogo (opcional)">
           <Select value={packageId} onValueChange={choosePackage}>
             <SelectTrigger id="k-package" className="w-full"><SelectValue placeholder="Selecciona un paquete" /></SelectTrigger>
             <SelectContent>
@@ -179,7 +211,7 @@ function CreateContractForm({ onClose }: { onClose: () => void }) {
               ))}
             </SelectContent>
           </Select>
-        </Field>
+        </Field>}
         <Field id="k-name" label="Concepto" hint="Nombre que verá el cliente en los recordatorios.">
           <Input id="k-name" required minLength={2} maxLength={160} value={packageName} onChange={(e) => setPackageName(e.target.value)} />
         </Field>
@@ -206,6 +238,11 @@ function CreateContractForm({ onClose }: { onClose: () => void }) {
           <Field id="r-first" label="Primer cobro" hint="Si se deja vacío, el primer cobro es la fecha de inicio.">
             <Input id="r-first" type="date" value={firstDueDate} onChange={(e) => setFirstDueDate(e.target.value)} />
           </Field>
+          {hasEnd && (
+            <Field id="r-end" label="Fecha del evento" hint="La renta se cobra cada mes hasta ese día.">
+              <Input id="r-end" type="date" required min={startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} aria-invalid={!endReady} />
+            </Field>
+          )}
           <Field id="r-term" label="Plazo mínimo (meses)" hint="0 = sin plazo forzoso.">
             <Input id="r-term" type="number" min={0} max={120} inputMode="numeric" value={termMonths} onChange={(e) => setTermMonths(e.target.value)} />
           </Field>

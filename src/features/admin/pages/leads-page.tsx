@@ -11,7 +11,7 @@ import { useListParams } from "@/features/admin/use-list-params";
 import { formatMoney } from "@/lib/format";
 
 const ALL = "all";
-const sourceLabels = { contact_form: "Formulario de contacto", quote_builder: "Cotizador", digital_order: "Pedido digital" } as const;
+const sourceLabels = { contact_form: "Formulario de contacto", quote_builder: "Cotizador", digital_order: "Pedido digital", invitation: "Invitación" } as const;
 
 export function LeadsPage() {
   const { values, page, update } = useListParams(["status", "source"] as const);
@@ -90,7 +90,7 @@ export function LeadsPage() {
                             {" · "}
                             {lead.digitalOrder.unitPriceCents === null
                               ? "Por cotizar"
-                              : `${formatMoney(lead.digitalOrder.unitPriceCents * lead.digitalOrder.quantity)} MXN`}
+                              : `${formatMoney(lead.digitalOrder.unitPriceCents * lead.digitalOrder.quantity)} MXN${lead.digitalOrder.billing === "monthly" ? " al mes" : ""}`}
                           </span>
                         </p>
                         {lead.digitalOrder.fields.length > 0 && (

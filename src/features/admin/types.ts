@@ -272,7 +272,7 @@ export interface AdminLead {
   industry?: string;
   interest?: string;
   message: string;
-  source: "contact_form" | "quote_builder" | "digital_order";
+  source: "contact_form" | "quote_builder" | "digital_order" | "invitation";
   status: LeadStatus;
   quoteId: string | null;
   /** Pedido de un detalle digital o de tarjetas NFC. */
@@ -283,6 +283,7 @@ export interface AdminLead {
     demoUrl: string;
     quantity: number;
     unitPriceCents: number | null;
+    billing?: "monthly" | "once";
     fields: { label: string; value: string }[];
   } | null;
   createdAt: string;
@@ -367,6 +368,8 @@ export interface AdminDigitalOrder {
   leadStatus: LeadStatus;
   contact: { name: string; email: string; phone: string | null };
   message: string;
+  /** Renta o venta registrada en Cobranza. */
+  contract: ContractListItem | null;
   order: {
     kind: "digital_gift" | "nfc_card";
     slug: string;
@@ -374,6 +377,8 @@ export interface AdminDigitalOrder {
     demoUrl: string | null;
     quantity: number;
     unitPriceCents: number | null;
+    /** Renta mensual (tarjetas NFC) o pago único. */
+    billing: "monthly" | "once";
     fields: { key: string | null; label: string; value: string }[];
     photos: { fileId: string; contentType: string; size: number; slot?: string | null; path: string }[];
     /** Canción que subió el cliente (detalles que dibuja el sitio). */
@@ -462,6 +467,8 @@ export interface Dashboard {
 // ------------------------------------------------------------------ cobranza (rentas y compras)
 
 export type ContractType = "rental" | "purchase";
+/** De qué es la renta o la compra (los informes se separan por producto). */
+export type ContractProduct = "package" | "nfc_card" | "digital_gift" | "invitation";
 export type ContractStatus = "active" | "paused" | "cancelled" | "completed";
 export type PaymentMethod = "cash" | "transfer" | "card" | "other";
 export type BillingMonths = 1 | 6 | 12;
@@ -472,6 +479,7 @@ export interface ContractListItem {
   id: string;
   reference: string;
   type: ContractType;
+  product: ContractProduct;
   status: ContractStatus;
   client: { id: string; name: string; company?: string; email: string } | null;
   packageName: string;
@@ -487,6 +495,12 @@ export interface ContractListItem {
   /** Negativo = días de atraso. */
   daysUntilDue: number | null;
   startDate: string;
+  /** Renta con término (invitaciones: el día del evento). */
+  endDate: string | null;
+  /** Cobros que faltan hasta el término; null si no tiene. */
+  remainingCharges: number | null;
+  orderId: string | null;
+  invitationId: string | null;
   createdAt: string;
 }
 
@@ -519,6 +533,8 @@ export interface ContractReminder {
 
 export interface ContractDetail extends Omit<ContractListItem, "client"> {
   client: { id: string; name: string; company?: string; email: string; phone?: string } | null;
+  /** Página de lo que se renta o se vendió; path null = aún no se publica. */
+  content: { kind: Exclude<ContractProduct, "package">; path: string | null; live: boolean } | null;
   packageId: string | null;
   quoteId: string | null;
   termMonths: number;
@@ -532,6 +548,10 @@ export interface ContractDetail extends Omit<ContractListItem, "client"> {
 
 export interface CreateContractInput {
   type: ContractType;
+  product?: ContractProduct;
+  orderId?: string;
+  invitationId?: string;
+  endDate?: string;
   clientId?: string;
   newClient?: { name: string; email: string; phone?: string; company?: string };
   packageId?: string;
@@ -555,6 +575,7 @@ export interface UpdateContractInput {
   billingMonths?: BillingMonths;
   totalCents?: number;
   nextDueDate?: string | null;
+  endDate?: string | null;
   termMonths?: number;
   remindersEnabled?: boolean;
   notes?: string;
@@ -580,8 +601,34 @@ export interface BillingSummary {
   activePurchases: number;
   /** Del más antiguo al actual. */
   incomeByMonth: { month: string; rentalCents: number; purchaseCents: number }[];
+  expectedNext30DaysCents: number;
+  byProduct: { product: ContractProduct; active: number; monthlyRecurringCents: number; overdueCents: number; collectedThisMonthCents: number; collectedPeriodCents: number }[];
   overdueContracts: ContractListItem[];
   upcomingContracts: ContractListItem[];
+}
+
+/** Pagos cobrados entre dos fechas (sin los anulados). */
+export interface PaymentReport {
+  from: string;
+  to: string;
+  count: number;
+  totalCents: number;
+  byProduct: { key: ContractProduct; count: number; amountCents: number }[];
+  byMethod: { key: PaymentMethod; count: number; amountCents: number }[];
+  truncated: boolean;
+  items: {
+    id: string;
+    contractId: string;
+    reference: string;
+    concept: string;
+    client: string;
+    product: ContractProduct;
+    type: ContractType;
+    amountCents: number;
+    paidAt: string;
+    method: PaymentMethod;
+    paymentReference: string;
+  }[];
 }
 
 // ------------------------------------------------------------------ testimonios
@@ -654,6 +701,11 @@ export type AdminInvitation = InvitationData & {
   status: InvitationStatus;
   createdVia: "editor" | "admin";
   internalNote: string | null;
+  /** Quien la pidió en el sitio, su folio y la renta mensual publicada ese día. */
+  contact: { name: string; email: string; phone: string } | null;
+  reference: string | null;
+  monthlyCents: number | null;
+  contract: ContractListItem | null;
   responses: number;
   attendees: number;
   createdAt: string;

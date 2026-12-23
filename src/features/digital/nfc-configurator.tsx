@@ -298,15 +298,17 @@ export function NfcConfigurator({
                 <dt className="text-deep-muted">
                   {quantity === 50 ? "50 o más" : quantity} {quantity === 1 ? "tarjeta" : "tarjetas"} · diseño {design.name}
                 </dt>
-                <dd className="font-medium">{subtotal === null ? "Por cotizar" : `${formatMoney(subtotal)} MXN`}</dd>
+                <dd className="font-medium">{unit === null ? "Por cotizar" : `${formatMoney(unit)} MXN al mes${quantity > 1 ? " c/u" : ""}`}</dd>
               </div>
               <div className="flex justify-between gap-4">
                 <dt className="text-deep-muted">Página de contacto</dt>
                 <dd className="font-medium">Incluida</dd>
               </div>
               <div className="flex items-baseline justify-between gap-4 border-t border-paper-line pt-3">
-                <dt className="font-semibold">Total</dt>
-                <dd className="font-heading text-2xl font-semibold">{subtotal === null ? "Por cotizar" : `${formatMoney(subtotal)} MXN`}</dd>
+                <dt className="font-semibold">Renta mensual</dt>
+                <dd className="font-heading text-2xl font-semibold">{subtotal === null ? "Por cotizar" : `${formatMoney(subtotal)} MXN`}
+                  {subtotal !== null && <span className="ml-1.5 font-sans text-sm font-medium text-deep-muted">al mes</span>}
+                </dd>
               </div>
             </dl>
             {site ? (

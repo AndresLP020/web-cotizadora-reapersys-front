@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { apiAssetUrl, getDigitalTemplates, getNfcDesigns, getNfcPricing, lowestPrice } from "@/services/digital";
+import { getInvitationMonthlyCents } from "@/services/invitation-pricing";
 import { CountdownScreen, InvitationScreen, LinkPreviewCard } from "./gift-visuals";
 import { ContactScreen, NfcCardFace, NfcRings } from "./nfc-visuals";
 import { PhoneMockup } from "./phone-mockup";
@@ -21,10 +22,11 @@ interface HomeData {
   giftPreview: { image: string | null; title: string | null; domain: string | null } | null;
   nfcFrom: number | null;
   nfcDemoUrl: string | null;
+  invitationMonthly: number | null;
 }
 
 async function loadHomeData(): Promise<HomeData> {
-  const [templates, designs, pricing] = await Promise.all([getDigitalTemplates(), getNfcDesigns(), getNfcPricing()]);
+  const [templates, designs, pricing, invitationMonthly] = await Promise.all([getDigitalTemplates(), getNfcDesigns(), getNfcPricing(), getInvitationMonthlyCents()]);
   const items = templates.status === "ok" ? templates.data : [];
   const featured = items.find((t) => t.featured) ?? items[0] ?? null;
   return {
@@ -36,6 +38,7 @@ async function loadHomeData(): Promise<HomeData> {
       : null,
     nfcFrom: pricing.status === "ok" ? lowestPrice(pricing.data.filter((t) => !t.quoteOnly).map((t) => t.unitPriceCents)) : null,
     nfcDemoUrl: designs.status === "ok" ? (designs.data[0]?.demoUrl ?? null) : null,
+    invitationMonthly,
   };
 }
 
@@ -87,7 +90,7 @@ function Cards({ data }: { data: HomeData | null }) {
         <NfcHomeCard data={data} />
       </Reveal>
       <Reveal delay={0.12} className="flex min-w-0 flex-[1_1_100%]">
-        <InvitationsHomeCard />
+        <InvitationsHomeCard data={data} />
       </Reveal>
     </div>
   );
@@ -111,13 +114,14 @@ function Chips({ items, tone }: { items: string[]; tone: "gift" | "nfc" | "invit
   );
 }
 
-function PriceLine({ data, value, suffix }: { data: HomeData | null; value: number | null | undefined; suffix?: string }) {
+function PriceLine({ data, value, suffix, exact = false }: { data: HomeData | null; value: number | null | undefined; suffix?: string; exact?: boolean }) {
   if (!data) return <Skeleton className="h-6 w-32 bg-white/10" />;
   return (
     <p className="text-sm text-night-muted">
       {value != null ? (
         <>
-          Desde <span className="font-heading text-xl font-semibold text-night-text">{formatMoney(value)} MXN</span>
+          {exact ? "" : "Desde "}
+          <span className="font-heading text-xl font-semibold text-night-text">{formatMoney(value)} MXN</span>
           {suffix ? ` ${suffix}` : ""}
         </>
       ) : (
@@ -213,7 +217,7 @@ function NfcHomeCard({ data }: { data: HomeData | null }) {
         </p>
         <Chips tone="nfc" items={["Tarjeta NFC física", "Página de contacto incluida", "Guarda tu contacto en un toque"]} />
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
-          <PriceLine data={data} value={data?.nfcFrom} suffix="por tarjeta" />
+          <PriceLine data={data} value={data?.nfcFrom} suffix="al mes por tarjeta" />
           <div className="flex flex-wrap gap-3">
             {data?.nfcDemoUrl && (
               <a href={data.nfcDemoUrl} target="_blank" rel="noopener noreferrer" className={outlineBtn}>
@@ -237,7 +241,7 @@ function NfcHomeCard({ data }: { data: HomeData | null }) {
 }
 
 /** Invitaciones digitales animadas: su propio apartado (/invitaciones), distinto de los detalles digitales. */
-function InvitationsHomeCard() {
+function InvitationsHomeCard({ data }: { data: HomeData | null }) {
   return (
     <article className="grid w-full overflow-hidden rounded-[32px] border border-[rgba(196,181,253,0.2)] bg-[#120E24] lg:grid-cols-[1.1fr_1fr]">
       <div className={cn("relative h-[400px] overflow-hidden bg-[radial-gradient(ellipse_at_50%_45%,#2A1F52_0%,#120E24_70%)]", invitationFontsClassName)}>
@@ -255,7 +259,10 @@ function InvitationsHomeCard() {
           invitados confirman desde el mismo enlace.
         </p>
         <Chips tone="invite" items={["33 diseños animados", "Cuenta regresiva", "Confirmación de asistencia", "Lista de invitados para ti"]} />
-        <div className="mt-auto flex flex-wrap gap-3 pt-8">
+        <div className="mt-auto pt-8">
+          <PriceLine data={data} value={data?.invitationMonthly} suffix="al mes, hasta tu evento" exact />
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/invitaciones" className={outlineBtn}>
             Ver diseños
           </Link>

@@ -22,7 +22,7 @@ function useCopy() {
 }
 
 /** Después de guardar: enlace público, WhatsApp, copiar, QR y el enlace privado del panel del anfitrión. */
-export function SharePanel({ title, publicUrl, hostUrl }: { title: string; publicUrl: string; hostUrl: string | null }) {
+export function SharePanel({ title, publicUrl, hostUrl, pending = false }: { title: string; publicUrl: string; hostUrl: string | null; /** Aún no se activa: el enlace no abre todavía. */ pending?: boolean }) {
   const { copied, copy } = useCopy();
   const qrWrap = useRef<HTMLDivElement>(null);
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(`¡Estás invitado! ${title}\n${publicUrl}`)}`;
@@ -38,6 +38,9 @@ export function SharePanel({ title, publicUrl, hostUrl }: { title: string; publi
             {copied === "public" ? "¡Copiado!" : "Copiar enlace"}
           </Button>
         </div>
+        {pending ? (
+          <p className="text-sm text-foreground-secondary">Guárdalo: abrirá en cuanto activemos tu invitación.</p>
+        ) : (
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button asChild variant="brand" size="lg" className="bg-[#1DA851] hover:bg-[#178A43]">
             <a href={whatsapp} target="_blank" rel="noopener noreferrer">
@@ -50,6 +53,7 @@ export function SharePanel({ title, publicUrl, hostUrl }: { title: string; publi
             </a>
           </Button>
         </div>
+        )}
       </div>
 
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-mist p-6 sm:flex-row sm:items-start sm:gap-6">

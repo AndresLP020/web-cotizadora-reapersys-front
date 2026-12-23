@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import type { QuoteStatus } from "@/types/quote";
 import { SESSION_QUERY_KEY } from "./session";
-import type { BillingMonths, ContractStatus, ContractType, DueState, LeadStatus, PaymentMethod, Role, TestimonialStatus } from "./types";
+import type { BillingMonths, ContractProduct, ContractStatus, ContractType, DueState, LeadStatus, PaymentMethod, Role, TestimonialStatus } from "./types";
 
 // ------------------------------------------------------------------ etiquetas
 
@@ -35,6 +35,13 @@ export const contractStatusLabels: Record<ContractStatus, string> = {
   paused: "En pausa",
   cancelled: "Cancelado",
   completed: "Liquidado",
+};
+
+export const contractProductLabels: Record<ContractProduct, string> = {
+  package: "Paquetes",
+  nfc_card: "Tarjetas NFC",
+  digital_gift: "Detalles digitales",
+  invitation: "Invitaciones",
 };
 
 export const contractTypeLabels: Record<ContractType, string> = { rental: "Renta", purchase: "Compra" };

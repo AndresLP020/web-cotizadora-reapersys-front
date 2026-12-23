@@ -14,7 +14,7 @@ import type { ContractDetail, ContractListItem, PaymentMethod, RegisterPaymentIn
 import { centsToInput, ErrorState, formatCalendarDate, parsePesosInput, paymentMethodLabels, todayInput, useAdminMutation } from "@/features/admin/ui";
 import { formatMoney } from "@/lib/format";
 
-type PayableContract = Pick<ContractListItem, "id" | "reference" | "type" | "chargeCents" | "monthlyCents" | "billingMonths" | "balanceCents" | "nextDueDate"> & {
+type PayableContract = Pick<ContractListItem, "id" | "reference" | "type" | "chargeCents" | "monthlyCents" | "billingMonths" | "balanceCents" | "nextDueDate" | "remainingCharges"> & {
   client: { name: string } | null;
 };
 
@@ -49,7 +49,9 @@ function PaymentForm({ contract, onClose, onRegistered }: { contract: PayableCon
 
   const amountCents = parsePesosInput(amount);
   const periodCount = Number.parseInt(periods, 10);
-  const validPeriods = !rental || (Number.isInteger(periodCount) && periodCount >= 1 && periodCount <= 24);
+  // Rentas con término: no se cobra más allá del evento.
+  const maxPeriods = Math.min(contract.remainingCharges ?? 24, 24);
+  const validPeriods = !rental || (Number.isInteger(periodCount) && periodCount >= 1 && periodCount <= maxPeriods);
 
   const mutation = useAdminMutation({
     mutationFn: () => {
@@ -94,7 +96,7 @@ function PaymentForm({ contract, onClose, onRegistered }: { contract: PayableCon
             id="p-periods"
             type="number"
             min={1}
-            max={24}
+            max={maxPeriods}
             inputMode="numeric"
             value={periods}
             onChange={(e) => {
@@ -104,7 +106,7 @@ function PaymentForm({ contract, onClose, onRegistered }: { contract: PayableCon
               if (suggested !== null) setAmount(centsToInput(suggested));
             }}
           />
-          <p className="text-xs text-muted-foreground">El próximo cobro avanza {contract.billingMonths === 1 ? "un mes" : `${contract.billingMonths} meses`} por cada periodo.</p>
+          <p className="text-xs text-muted-foreground">El próximo cobro avanza {contract.billingMonths === 1 ? "un mes" : `${contract.billingMonths} meses`} por cada periodo.{contract.remainingCharges !== null && ` Faltan ${contract.remainingCharges} hasta el evento.`}</p>
         </div>
       )}
 

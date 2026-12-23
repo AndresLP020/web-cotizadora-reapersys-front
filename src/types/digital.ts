@@ -96,9 +96,9 @@ export type NfcQuantity = 1 | 10 | 25 | 50;
 
 export interface NfcPriceTier {
   quantity: NfcQuantity;
-  /** Precio por tarjeta; null = «Por cotizar». */
+  /** Renta mensual por tarjeta; null = «Por cotizar». */
   unitPriceCents: number | null;
-  /** Precio por tarjeta de los diseños Premium; null = «Por cotizar». */
+  /** Renta mensual por tarjeta de los diseños Premium; null = «Por cotizar». */
   premiumUnitPriceCents: number | null;
   quoteOnly: boolean;
 }

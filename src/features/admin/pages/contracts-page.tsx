@@ -14,6 +14,7 @@ import { useCan } from "@/features/admin/session";
 import type { ContractListItem, Paged } from "@/features/admin/types";
 import {
   billingPeriodLabels,
+  contractProductLabels,
   contractStatusLabels,
   contractTypeLabels,
   DuePill,
@@ -44,7 +45,7 @@ export function chargeSummary(c: Pick<ContractListItem, "type" | "chargeCents" |
 }
 
 export function ContractsPage() {
-  const { values, page, update } = useListParams(["type", "status", "due", "q"] as const);
+  const { values, page, update } = useListParams(["product", "type", "status", "due", "q"] as const);
   const [search, setSearch] = useState(values.q);
   const [createOpen, setCreateOpen] = useState(false);
   const canWrite = useCan("billing:write");
@@ -60,7 +61,7 @@ export function ContractsPage() {
     placeholderData: keepPreviousData,
   });
 
-  const filter = (key: "type" | "status" | "due", label: string, options: Record<string, string>, allLabel: string) => (
+  const filter = (key: "product" | "type" | "status" | "due", label: string, options: Record<string, string>, allLabel: string) => (
     <Select value={values[key] || ALL} onValueChange={(v) => update({ [key]: v === ALL ? "" : v })}>
       <SelectTrigger className="w-full data-[size=default]:h-10 sm:w-48" aria-label={label}>
         <SelectValue />
@@ -78,7 +79,7 @@ export function ContractsPage() {
     <>
       <PageHeader
         title="Rentas y compras"
-        description="Paquetes rentados y vendidos a cada cliente, con su próximo cobro y el historial de pagos."
+        description="Paquetes, tarjetas NFC, detalles e invitaciones rentados o vendidos a cada cliente, con su próximo cobro y el historial de pagos."
         actions={
           canWrite && (
             <Button variant="brand" onClick={() => setCreateOpen(true)}>
@@ -93,6 +94,7 @@ export function ContractsPage() {
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input type="search" placeholder="Referencia, cliente o paquete" aria-label="Buscar rentas y compras" className="h-10 pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
+          {filter("product", "Filtrar por producto", contractProductLabels, "Todos los productos")}
           {filter("type", "Filtrar por modalidad", contractTypeLabels, "Rentas y compras")}
           {filter("status", "Filtrar por estado", contractStatusLabels, "Todos los estados")}
           {filter("due", "Filtrar por vencimiento", dueFilterLabels, "Cualquier vencimiento")}
@@ -111,7 +113,7 @@ export function ContractsPage() {
                 <TableRow>
                   <TableHead>Referencia</TableHead>
                   <TableHead>Cliente</TableHead>
-                  <TableHead className="hidden lg:table-cell">Paquete</TableHead>
+                  <TableHead className="hidden lg:table-cell">Producto</TableHead>
                   <TableHead className="hidden sm:table-cell">Tipo</TableHead>
                   <TableHead className="text-right">Importe</TableHead>
                   <TableHead>Próximo cobro</TableHead>
@@ -130,7 +132,10 @@ export function ContractsPage() {
                         <span className="block truncate font-medium">{c.client?.name ?? "—"}</span>
                         {c.client?.company && <span className="block truncate text-xs text-muted-foreground">{c.client.company}</span>}
                       </TableCell>
-                      <TableCell className="hidden max-w-56 truncate lg:table-cell">{c.packageName}</TableCell>
+                      <TableCell className="hidden max-w-56 lg:table-cell">
+                        <span className="block truncate">{c.packageName}</span>
+                        <span className="block text-xs text-muted-foreground">{contractProductLabels[c.product]}</span>
+                      </TableCell>
                       <TableCell className="hidden sm:table-cell">{contractTypeLabels[c.type]}</TableCell>
                       <TableCell className="text-right">
                         <span className="block tabular-nums">{charge.amount}</span>
@@ -138,7 +143,7 @@ export function ContractsPage() {
                       </TableCell>
                       <TableCell>
                         <span className="block text-sm">{formatCalendarDate(c.nextDueDate)}</span>
-                        {c.status === "active" && <DuePill dueState={c.dueState} daysUntilDue={c.daysUntilDue} />}
+                        {c.status === "active" && (c.remainingCharges === 0 ? <StatusPill status="active" label="Pagada hasta el evento" /> : <DuePill dueState={c.dueState} daysUntilDue={c.daysUntilDue} />)}
                       </TableCell>
                       <TableCell className="hidden md:table-cell">
                         <StatusPill status={c.status} label={contractStatusLabels[c.status]} />
