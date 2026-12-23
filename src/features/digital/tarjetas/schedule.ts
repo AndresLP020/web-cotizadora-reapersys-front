@@ -95,6 +95,15 @@ export function statusText(schedule: WeekSchedule, now: Date, note = ""): { open
   return { open: false, text: `Cerrado · abre ${when}${at(state.time!)}` };
 }
 
+/** Aviso corto de los Premium: «hasta 22:00» / «cerrado · abre mañana 7:00». */
+export function shortStatus(schedule: WeekSchedule, now: Date, note = ""): { open: boolean; text: string } {
+  const state = openState(schedule, now);
+  if (!state) return { open: false, text: "" };
+  const day = state.inDays === 0 ? "" : state.inDays === 1 ? "mañana " : `el ${DAY_NAMES[state.day]} `;
+  const text = state.open ? (state.time === null ? "24 horas" : `hasta ${state.time}`) : `cerrado · abre ${day}${state.time}`;
+  return { open: state.open, text: note.trim() ? `${text} · ${note.trim()}` : text };
+}
+
 export const rangesText = (ranges: TimeRange[]): string => ranges.map((r) => `${shortTime(r.abre)} a ${shortTime(r.cierra)}`).join(" y ");
 
 /** Consultorio: «Consulta hoy de 9:00 a 14:00 y de 16:00 a 19:00» mientras está abierto; si no, cuándo abre. */

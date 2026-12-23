@@ -15,7 +15,7 @@
     "detalles:generar": "python3 -I scripts/detalles-digitales/generar.py",
     "detalles:comparar": "node scripts/detalles-digitales/comparar.mjs",
     "detalles:miniaturas": "node scripts/detalles-digitales/miniaturas.mjs",
-    "tarjetas:generar": "python3 -I scripts/tarjetas-nfc/generar-temas.py",
+    "tarjetas:generar": "python3 -I scripts/tarjetas-nfc/generar-temas.py && python3 -I scripts/tarjetas-nfc/generar-premium.py",
     "tarjetas:comparar": "node scripts/tarjetas-nfc/comparar.mjs",
     "tarjetas:miniaturas": "node scripts/tarjetas-nfc/miniaturas.mjs",
     "test:quality": "node e2e/quality.e2e.mjs"

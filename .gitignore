@@ -52,3 +52,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Python (scripts/tarjetas-nfc)
+__pycache__/

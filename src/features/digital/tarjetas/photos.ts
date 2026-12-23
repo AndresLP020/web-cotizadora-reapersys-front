@@ -24,3 +24,13 @@ export async function preparePhoto(file: File): Promise<Blob> {
   bitmap.close();
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No se pudo preparar la foto."))), "image/jpeg", 0.86));
 }
+
+const MAX_PDF_BYTES = 10_000_000;
+
+/** Presentación en PDF: se sube tal cual, después de comprobar que de verdad es un PDF. */
+export async function checkPresentation(file: File): Promise<Blob> {
+  const start = new TextDecoder("latin1").decode(await file.slice(0, 5).arrayBuffer());
+  if (start !== "%PDF-") throw new Error("La presentación debe ser un archivo PDF.");
+  if (file.size > MAX_PDF_BYTES) throw new Error("La presentación pesa más de 10 MB.");
+  return new Blob([file], { type: "application/pdf" });
+}

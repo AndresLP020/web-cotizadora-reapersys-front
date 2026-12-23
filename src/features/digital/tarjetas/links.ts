@@ -95,6 +95,8 @@ export function quickLinkUrl(link: QuickLink, c: CardContent): string | null {
       return to && !/[/.]/.test(to) ? `https://www.linkedin.com/in/${encodeURIComponent(to)}` : safeUrl(to);
     case "sitio":
       return safeUrl(to || c.sitioWeb);
+    case "compartir":
+      return "#compartir";
     case "horario":
       return c.horario.some((day) => day.length > 0) ? "#horario" : null;
     default:
@@ -127,6 +129,7 @@ export const LINK_LABELS: Record<LinkType, string> = {
   menu: "Menú",
   citas: "Citas",
   enlace: "Enlace",
+  compartir: "Compartir",
 };
 
 /** Qué se escribe en «destino» para cada tipo (y de dónde sale si se deja vacío). */
@@ -147,4 +150,5 @@ export const LINK_HINTS: Record<LinkType, string> = {
   menu: "Enlace de tu menú",
   citas: "Enlace de tu agenda",
   enlace: "Enlace que empiece con https://",
+  compartir: "Comparte el enlace de tu tarjeta",
 };

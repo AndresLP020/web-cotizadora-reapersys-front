@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode, SVGProps } from "react";
 
 /*
- * Los 16 diseños se aprobaron como archivos HTML con estilos en línea sobre un lienzo de px fijos. Aquí se conservan
+ * Los diseños se aprobaron como archivos HTML con estilos en línea sobre un lienzo de px fijos. Aquí se conservan
  * esos mismos estilos, textuales, y solo cambia la unidad: cada px del diseño es var(--u), que tarjetas.css calcula del
  * ancho disponible (390 px de diseño = ancho del celular). Así la página ocupa el ancho real del celular, la tarjeta se
  * puede pintar a cualquier tamaño —también a 300 dpi— y las proporciones no cambian.
@@ -30,6 +30,26 @@ const FONTS: Record<string, string> = {
   "Russo One": "--tnf-russo",
   Caveat: "--tnf-caveat",
   Teko: "--tnf-teko",
+  /* Premium */
+  Sora: "--tnf-sora",
+  Syncopate: "--tnf-syncopate",
+  Unbounded: "--tnf-unbounded",
+  "IBM Plex Sans": "--tnf-plex",
+  Italiana: "--tnf-italiana",
+  "Tenor Sans": "--tnf-tenor",
+  Bellefair: "--tnf-bellefair",
+  Cinzel: "--tnf-cinzel",
+  Outfit: "--tnf-outfit",
+  "DM Serif Display": "--tnf-dm-serif",
+  "Young Serif": "--tnf-young",
+  Anton: "--tnf-anton",
+  "Playfair Display": "--tnf-playfair",
+  Gloock: "--tnf-gloock",
+  "Bricolage Grotesque": "--tnf-bricolage",
+  "Instrument Serif": "--tnf-instrument",
+  "Big Shoulders Display": "--tnf-big-shoulders",
+  "Libre Caslon Text": "--tnf-caslon",
+  "Saira Extra Condensed": "--tnf-saira",
 };
 
 /** «'Lilita One', sans-serif» → «var(--tnf-lilita), sans-serif». */
@@ -56,7 +76,8 @@ function parse(text: string, scale: boolean): CSSProperties {
     if (colon < 0) continue;
     const property = declaration.slice(0, colon).trim();
     const value = declaration.slice(colon + 1).trim();
-    const key = property.replace(/^-(webkit|moz)-/, (_, vendor: string) => `${vendor[0]!.toUpperCase()}${vendor.slice(1)}-`).replace(/-([a-z])/gi, (_, c: string) => c.toUpperCase());
+    // Las variables propias (--x de una partícula) conservan su nombre.
+    const key = property.startsWith("--") ? property : property.replace(/^-(webkit|moz)-/, (_, vendor: string) => `${vendor[0]!.toUpperCase()}${vendor.slice(1)}-`).replace(/-([a-z])/gi, (_, c: string) => c.toUpperCase());
     style[key] = property === "font-family" ? fontStack(value) : scale ? value.replace(/(-?\d*\.?\d+)px\b/g, "calc(var(--u) * $1)") : value;
   }
   cache.set(text, style as CSSProperties);

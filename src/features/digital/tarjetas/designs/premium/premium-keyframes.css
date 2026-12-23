@@ -1,0 +1,123 @@
+/* Archivo generado por scripts/tarjetas-nfc/generar-premium.py: @keyframes de los 19 diseños Premium, con prefijo por diseño. */
+@keyframes tn-zoomin {from{transform:scale(1.12)}}
+
+/* 17-corporativo-circuito */
+@keyframes tn17-packet {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes tn17-float {0%,100%{transform:perspective(calc(var(--u) * 800)) rotateX(14deg) rotateY(-10deg) translateY(0)}50%{transform:perspective(calc(var(--u) * 800)) rotateX(8deg) rotateY(8deg) translateY(calc(var(--u) * -10))}}
+@keyframes tn17-scan {from{top:0}to{top:100%}}
+@keyframes tn17-reveal {from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes tn17-glow {0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes tn17-typing {from{width:0}}
+
+/* 18-corporativo-titanio */
+@keyframes tn18-spin3d {0%{transform:perspective(calc(var(--u) * 900)) rotateY(-28deg) rotateX(10deg)}50%{transform:perspective(calc(var(--u) * 900)) rotateY(28deg) rotateX(-6deg)}100%{transform:perspective(calc(var(--u) * 900)) rotateY(-28deg) rotateX(10deg)}}
+@keyframes tn18-sheen {0%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes tn18-doorL {0%,45%{transform:translateX(0)}100%{transform:translateX(-101%)}}
+@keyframes tn18-doorR {0%,45%{transform:translateX(0)}100%{transform:translateX(101%)}}
+@keyframes tn18-stamp {0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes tn18-line {from{transform:scaleX(0)}}
+
+/* 19-corporativo-red-de-datos */
+@keyframes tn19-node {0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.6);opacity:1}}
+@keyframes tn19-dot {0%{transform:scale(1);opacity:1}60%{transform:scale(1.8);opacity:.8}100%{transform:scale(0);opacity:0}}
+@keyframes tn19-ring {to{transform:rotate(360deg)}}
+@keyframes tn19-mesh {0%,100%{transform:translate(0,0)}50%{transform:translate(calc(var(--u) * -30),calc(var(--u) * 20))}}
+
+/* 20-floreria */
+@keyframes tn20-wipe {0%,55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 100% 0)}}
+@keyframes tn20-zoom {from{transform:scale(1.12)}}
+@keyframes tn20-sway {0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@keyframes tn20-petalfill {from{fill-opacity:0}}
+
+/* 21-decoracion-de-eventos */
+@keyframes tn21-pop {from{transform:scale(0)}}
+@keyframes tn21-float {0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(calc(var(--u) * -8)) rotate(1deg)}}
+@keyframes tn21-foil {0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),calc(var(--u) * 900)) rotate(var(--r));opacity:.9}}
+@keyframes tn21-veil {0%,50%{opacity:1}100%{opacity:0}}
+
+/* 22-servicio-de-meseros */
+@keyframes tn22-clinkL {0%,20%{transform:rotate(-4deg)}45%,65%{transform:translateX(calc(var(--u) * 14)) rotate(14deg)}100%{transform:rotate(-4deg)}}
+@keyframes tn22-clinkR {0%,20%{transform:rotate(4deg)}45%,65%{transform:translateX(calc(var(--u) * -14)) rotate(-14deg)}100%{transform:rotate(4deg)}}
+@keyframes tn22-spark {0%,40%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.4)}}
+@keyframes tn22-bub {0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(calc(var(--u) * -60));opacity:0}}
+@keyframes tn22-spot {from{width:0;height:0;margin:0}}
+@keyframes tn22-spotout {to{opacity:0}}
+
+/* 23-inmobiliaria-de-lujo */
+@keyframes tn23-lit {from{fill-opacity:0}}
+@keyframes tn23-bp {0%,55%{opacity:1}100%{opacity:0}}
+@keyframes tn23-photo {from{opacity:0;transform:scale(1.08)}}
+@keyframes tn23-slide {from{opacity:0;transform:translateX(calc(var(--u) * 24))}}
+
+/* 24-spa-y-bienestar */
+@keyframes tn24-ripple {0%{transform:scale(.2);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@keyframes tn24-breathe {0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+@keyframes tn24-inhale {0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes tn24-exhale {0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+@keyframes tn24-waterIn {from{clip-path:circle(0 at 50% 45%);filter:blur(calc(var(--u) * 8))}to{clip-path:circle(120% at 50% 45%);filter:blur(0)}}
+@keyframes tn24-drop {0%{transform:translateY(calc(var(--u) * -200));opacity:0}30%{opacity:1}60%,100%{transform:translateY(0);opacity:0}}
+
+/* 25-joyeria */
+@keyframes tn25-twinkle {0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@keyframes tn25-gem {0%,100%{transform:perspective(calc(var(--u) * 600)) rotateY(-40deg)}50%{transform:perspective(calc(var(--u) * 600)) rotateY(40deg)}}
+@keyframes tn25-prism {0%,100%{opacity:.25}50%{opacity:.7}}
+@keyframes tn25-lidopen {0%,20%{transform:perspective(calc(var(--u) * 900)) rotateX(0)}100%{transform:perspective(calc(var(--u) * 900)) rotateX(-110deg)}}
+@keyframes tn25-boxout {0%,70%{opacity:1}100%{opacity:0}}
+@keyframes tn25-burst {0%,30%{transform:scale(0);opacity:0}60%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* 26-taqueria */
+@keyframes tn26-twinkle {0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1)}}
+@keyframes tn26-coal {0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes tn26-turn {0%,100%{transform:perspective(calc(var(--u) * 500)) rotateY(-25deg)}50%{transform:perspective(calc(var(--u) * 500)) rotateY(25deg)}}
+@keyframes tn26-flip {to{transform:perspective(calc(var(--u) * 400)) rotateY(90deg);opacity:0}}
+
+/* 27-abarrotes */
+@keyframes tn27-unroll {from{transform:scaleY(0)}}
+@keyframes tn27-ring {0%,40%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-12deg)}30%{transform:rotate(6deg)}}
+@keyframes tn27-swing {0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes tn27-ticket {0%{transform:translateY(-100%)}45%,60%{transform:translateY(0)}100%{transform:translateY(110%)}}
+
+/* 28-polleria */
+@keyframes tn28-ember {0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),calc(var(--u) * -260));opacity:0}}
+@keyframes tn28-glow {0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes tn28-lick {0%,100%{transform:scale(1,1)}50%{transform:scale(.94,1.06)}}
+@keyframes tn28-flare {0%{transform:translateY(100%)}40%,55%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+
+/* 29-carniceria */
+@keyframes tn29-flapL {0%,30%{transform:perspective(calc(var(--u) * 900)) rotateY(0)}100%{transform:perspective(calc(var(--u) * 900)) rotateY(-100deg)}}
+@keyframes tn29-flapR {0%,30%{transform:perspective(calc(var(--u) * 900)) rotateY(0)}100%{transform:perspective(calc(var(--u) * 900)) rotateY(100deg)}}
+
+/* 30-panaderia */
+@keyframes tn30-dust {0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(calc(var(--u) * 320));opacity:0}}
+@keyframes tn30-rise {0%,100%{transform:scale(.96,.92)}50%{transform:scale(1,1)}}
+@keyframes tn30-puff {0%{transform:scale(.3);opacity:1}60%{opacity:1}100%{transform:scale(1.6);opacity:0}}
+
+/* 31-tortilleria */
+@keyframes tn31-steam {0%{transform:translateY(calc(var(--u) * 20));opacity:0}40%{opacity:.8}100%{transform:translateY(calc(var(--u) * -40));opacity:0}}
+@keyframes tn31-inflate {0%,60%,100%{transform:scaleY(1) translateY(0)}75%{transform:scaleY(1.9) translateY(calc(var(--u) * -10))}}
+@keyframes tn31-pressT {0%{transform:translateY(-100%)}35%,55%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes tn31-pressB {0%{transform:translateY(100%)}35%,55%{transform:translateY(0)}100%{transform:translateY(100%)}}
+
+/* 32-fruteria */
+@keyframes tn32-spin {to{transform:rotate(360deg)}}
+@keyframes tn32-drip {0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(calc(var(--u) * 110));opacity:0}}
+@keyframes tn32-cutL {0%,30%{transform:translateX(0)}100%{transform:translateX(-110%) rotate(-12deg)}}
+@keyframes tn32-cutR {0%,30%{transform:translateX(0)}100%{transform:translateX(110%) rotate(12deg)}}
+
+/* 33-ferreteria */
+@keyframes tn33-screw {0%{transform:translateY(calc(var(--u) * -40)) rotate(0)}60%,100%{transform:translateY(0) rotate(540deg)}}
+@keyframes tn33-spark {0%{transform:rotate(var(--a)) translateY(0);opacity:1}100%{transform:rotate(var(--a)) translateY(var(--d));opacity:0}}
+@keyframes tn33-weld {0%{opacity:0}10%{opacity:1}20%{opacity:.3}30%{opacity:1}100%{opacity:0}}
+@keyframes tn33-plate {0%,40%{transform:translateY(0)}100%{transform:translateY(102%)}}
+
+/* 34-papeleria */
+@keyframes tn34-feed {0%{transform:translateY(-100%)}60%,100%{transform:translateY(0)}}
+@keyframes tn34-plC {0%,30%{transform:translate(0,0)}100%{transform:translate(-110%,-20%)}}
+@keyframes tn34-plM {0%,30%{transform:translate(0,0)}100%{transform:translate(110%,10%)}}
+@keyframes tn34-plY {0%,30%{transform:translate(0,0)}100%{transform:translate(0,110%)}}
+
+/* 35-taller-mecanico */
+@keyframes tn35-beam {0%,15%{opacity:0}30%,80%{opacity:1}100%{opacity:0}}
+@keyframes tn35-hl {0%,15%{opacity:.2}30%,80%{opacity:1}100%{opacity:.2}}
+@keyframes tn35-highbeam {0%{opacity:0}20%{opacity:1}35%{opacity:.4}50%{opacity:1}100%{opacity:0}}
+@keyframes tn35-stripe {from{transform:translateX(calc(var(--u) * -220)) skewX(-20deg)}to{transform:translateX(calc(var(--u) * 620)) skewX(-20deg)}}

@@ -1,5 +1,8 @@
+import { ALL, items, link, MON_FRI, MON_SAT } from "./registry-helpers";
+import { PREMIUM_DEFINITIONS } from "./registry-premium";
 import { week } from "./schedule";
-import type { CardCategory, CardContent, CardSlug, LinkType, PhotoSlot, QuickLink, SectionKind } from "./types";
+import type { CardCategory, CardContent, CardLevel, CardSlug, PhotoSlot, PymeSlug, SectionKind } from "./types";
+import type { TextKey } from "./validate";
 
 /*
  * Tarjetas NFC que dibuja el propio sitio, por slug del diseño en el catálogo. Los diseños que no están aquí (Ejecutivo,
@@ -11,13 +14,18 @@ import type { CardCategory, CardContent, CardSlug, LinkType, PhotoSlot, QuickLin
 
 /** Campos que solo usan algunos diseños; el resto (nombre, teléfono, botón principal…) los usan todos. */
 export type OptionalField =
-  | "siglas" | "descripcion" | "direccionCorta" | "notaDireccion" | "leyendaReverso" | "notaHorario" | "etiquetas" | "galeria" | "cedulaProfesional" | "telefonoUrgencias" | "seccionNota";
+  | "siglas" | "descripcion" | "direccionCorta" | "notaDireccion" | "leyendaReverso" | "notaHorario" | "etiquetas" | "galeria" | "cedulaProfesional" | "telefonoUrgencias" | "seccionNota"
+  /* Premium */
+  | "nombreTarjeta" | "cargoTarjeta" | "subtituloPortada" | "seccionAviso" | "enlace" | "incluye" | "propiedades" | "presentacion" | "duracion" | "galeriaUrl";
 
 export interface CardDesignInfo {
   slug: CardSlug;
   name: string;
+  nivel: CardLevel;
   category: CardCategory;
-  /** Material sugerido de la tarjeta física (sale en el editor y en el lienzo). */
+  /** Versión estándar del mismo giro (Premium 26 a 35): en el catálogo se anuncian juntas. */
+  estandar?: PymeSlug;
+  /** Material sugerido (materialSugerido) de la tarjeta física (sale en el editor y en el lienzo). */
   material: string;
   /** Archivo aprobado (scripts/tarjetas-nfc/referencias). */
   reference: string;
@@ -26,20 +34,28 @@ export interface CardDesignInfo {
   usesSchedule: boolean;
   optional: OptionalField[];
   photos: { slot: PhotoSlot; label: string }[];
+  /** Fotos de los elementos de la sección (Florería y Joyería): hay tantos elementos como espacios. */
+  itemPhotos?: PhotoSlot[];
+  /** El diseño no lleva la fila de accesos rápidos. */
+  noLinks?: boolean;
+  /** Rótulos del editor que cambian en este diseño. */
+  labels?: Partial<Record<TextKey, string>>;
+  /** Qué es el segundo dato de cada elemento, si no es «Precio» o «Detalle». */
+  detailLabel?: string;
   defaults: CardContent;
   /** Aviso de horario tal como está escrito en el archivo (solo para compararlo con la referencia). */
   referenceStatus: string | null;
 }
 
-export const CATEGORY_LABELS: Record<CardCategory, string> = { profesionales: "Profesionales", pymes: "Negocios / PyMEs" };
+export const CATEGORY_LABELS: Record<CardCategory, string> = {
+  profesionales: "Profesionales",
+  pymes: "Negocios / PyMEs",
+  corporativo: "Corporativo",
+  eventos: "Eventos y servicios",
+  exclusivos: "Exclusivos",
+};
 
-const MON_FRI = [0, 1, 2, 3, 4];
-const MON_SAT = [0, 1, 2, 3, 4, 5];
-const ALL = [0, 1, 2, 3, 4, 5, 6];
 const SPECS = "85.6 × 54 mm";
-
-const link = (tipo: LinkType, etiqueta: string, destino = ""): QuickLink => ({ tipo, etiqueta, destino });
-const items = (...list: ([string, string] | string)[]) => list.map((i) => (typeof i === "string" ? { nombre: i, detalle: "" } : { nombre: i[0], detalle: i[1] }));
 
 const EMPTY: CardContent = {
   nombreNegocio: "",
@@ -74,9 +90,18 @@ const EMPTY: CardContent = {
   galeriaUrl: "",
   cedulaProfesional: "",
   telefonoUrgencias: "",
+  nombreTarjeta: "",
+  cargoTarjeta: "",
+  subtituloPortada: "",
+  seccionAviso: "",
+  enlaceTexto: "",
+  enlaceUrl: "",
+  incluye: [],
+  propiedades: [],
 };
 
-type Definition = Omit<CardDesignInfo, "defaults"> & { defaults: Partial<CardContent> };
+export type CardDefinition = Omit<CardDesignInfo, "defaults"> & { defaults: Partial<CardContent> };
+type Definition = Omit<CardDefinition, "nivel">;
 
 const pyme = (d: Omit<Definition, "category" | "sections" | "usesSchedule" | "optional" | "photos">): Definition => ({
   category: "pymes",
@@ -503,13 +528,24 @@ const DEFINITIONS: Definition[] = [
   }),
 ];
 
-export const CARD_DESIGNS: CardDesignInfo[] = DEFINITIONS.map((d) => ({ ...d, defaults: { ...EMPTY, ...d.defaults } }));
+export const CARD_DESIGNS: CardDesignInfo[] = [...DEFINITIONS.map((d): CardDefinition => ({ ...d, nivel: "estandar" })), ...PREMIUM_DEFINITIONS].map((d) => ({
+  ...d,
+  defaults: { ...EMPTY, ...d.defaults },
+}));
 
 const BY_SLUG = new Map<string, CardDesignInfo>(CARD_DESIGNS.map((d) => [d.slug, d]));
 
 /** Diseño que dibuja el sitio, o null si es uno de los de siempre. */
 export function getCardDesign(slug: string | null | undefined): CardDesignInfo | null {
   return slug ? (BY_SLUG.get(slug) ?? null) : null;
+}
+
+/** Para quién suele ser: los corporativos y profesionales son de una persona; el resto, de un negocio. */
+export const defaultAudience = (design: CardDesignInfo): "person" | "business" => (design.category === "profesionales" || design.category === "corporativo" ? "person" : "business");
+
+/** Versión Premium de un giro estándar, o null si no la tiene. */
+export function premiumOf(slug: string): CardDesignInfo | null {
+  return CARD_DESIGNS.find((d) => d.estandar === slug) ?? null;
 }
 
 /** Contenido completo a partir de lo guardado: las claves que falten quedan vacías. */

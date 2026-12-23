@@ -14,7 +14,8 @@ import { ContactFields, type ContactValues, describeOrderError, emptyContact, va
 import { CardEditor } from "./card-editor";
 import { CardPreview } from "./card-preview";
 import { appendPhotos } from "./cards-client";
-import { getCardDesign } from "./registry";
+import { unitPrice } from "./pricing";
+import { defaultAudience, getCardDesign } from "./registry";
 import type { CardSlug } from "./types";
 import { focusFirstError, useCardForm } from "./use-card-form";
 import { clearSamples, validateCard } from "./validate";
@@ -29,12 +30,11 @@ export function CardOrder({ slug, tiers, privacyNoticeAvailable }: { slug: CardS
   const wantedQuantity = Number(params.get("cantidad")) as NfcQuantity;
   const [quantity, setQuantity] = useState<NfcQuantity>(QUANTITIES.includes(wantedQuantity) ? wantedQuantity : 1);
   const audienceParam = params.get("para");
-  const audience: NfcAudience = audienceParam && audienceParam in AUDIENCE_LABELS ? (audienceParam as NfcAudience) : design.category === "pymes" ? "business" : "person";
+  const audience: NfcAudience = audienceParam && audienceParam in AUDIENCE_LABELS ? (audienceParam as NfcAudience) : defaultAudience(design);
   const form = useCardForm(design.defaults);
   const [contact, setContact] = useState<ContactValues>(emptyContact);
 
-  const tier = tiers.find((t) => t.quantity === quantity);
-  const unit = quantity === 50 || tier?.quoteOnly ? null : (tier?.unitPriceCents ?? null);
+  const unit = unitPrice(tiers, quantity, design.nivel);
   const total = unit === null ? "Por cotizar" : `${formatMoney(unit * quantity)} MXN`;
 
   const order = useMutation({

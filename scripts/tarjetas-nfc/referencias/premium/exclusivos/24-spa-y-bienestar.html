@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta NFC · Spa y bienestar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&amp;family=Jost:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#lienzo{position:absolute;left:50%;top:50%;width:970px;height:844px;margin:-422px 0 0 -485px;transform-origin:center}
+[aria-hidden="true"]{pointer-events:none}
+button,a{font:inherit;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes toast{from{opacity:0;transform:translateY(-30px)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wave{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes ripple{0%{transform:scale(.2);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+@keyframes breathe{0%,100%{transform:scale(.72)}50%{transform:scale(1)}}
+@keyframes inhale{0%,45%{opacity:1}50%,95%{opacity:0}100%{opacity:1}}
+@keyframes exhale{0%,45%{opacity:0}50%,95%{opacity:1}100%{opacity:0}}
+@keyframes waterIn{from{clip-path:circle(0 at 50% 45%);filter:blur(8px)}to{clip-path:circle(120% at 50% 45%);filter:blur(0)}}
+@keyframes drop{0%{transform:translateY(-200px);opacity:0}30%{opacity:1}60%,100%{transform:translateY(0);opacity:0}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lienzo">
+<div style="width: 970px; height: 844px; display: flex; background: #E9E3D9; font-family: 'Jost', sans-serif">
+  <div style="width: 560px; position: relative; flex-shrink: 0">
+    <p style="position: absolute; left: 50px; top: 52px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B675C">FRENTE</p>
+    <div style="position: absolute; left: 50px; top: 80px; width: 460px; height: 290px; box-sizing: border-box; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); background: radial-gradient(circle at 75% 50%, #F5F0E8 0 10%, transparent 11%), #EDE6DC; display: flex; align-items: center">
+      <div aria-hidden="true" style="position: absolute; right: 18px; top: 50%; width: 180px; height: 180px; margin-top: -90px"><span style="position: absolute; inset: 0px; border-radius: 50%; border: 1px solid rgba(59,64,50,0.12)"></span><span style="position: absolute; inset: 18px; border-radius: 50%; border: 1px solid rgba(59,64,50,0.18)"></span><span style="position: absolute; inset: 36px; border-radius: 50%; border: 1px solid rgba(59,64,50,0.24)"></span><span style="position: absolute; inset: 54px; border-radius: 50%; border: 1px solid rgba(59,64,50,0.30)"></span><span style="position: absolute; inset: 72px; border-radius: 50%; border: 1px solid rgba(59,64,50,0.36)"></span></div>
+      <div style="position: relative; padding-left: 40px"><svg aria-hidden="true" width="84" height="50" viewBox="0 0 100 60" fill="none" stroke="#3B4032" stroke-width="1.3" stroke-linejoin="round"><path d="M50 52 C40 40 40 20 50 6 C60 20 60 40 50 52z"/><path d="M50 52 C34 48 24 34 24 18 C38 22 48 36 50 52z"/><path d="M50 52 C66 48 76 34 76 18 C62 22 52 36 50 52z"/><path d="M50 54 C30 56 14 48 6 36 C22 34 40 42 50 54z"/><path d="M50 54 C70 56 86 48 94 36 C78 34 60 42 50 54z"/></svg><p style="margin: 10px 0 0; font-family: 'Bellefair', serif; font-size: 48px; letter-spacing: 0.18em; line-height: 1; color: #3B4032">AUREA</p><p style="margin: 10px 0 0; font-size: 10px; letter-spacing: 0.44em; color: #6B675C">SPA &amp; WELLNESS</p></div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 412px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B675C">REVERSO</p>
+    <div style="position: absolute; left: 50px; top: 440px; width: 460px; height: 290px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); box-sizing: border-box; background: #3B4032; padding: 40px 44px; color: #EDE6DC">
+      <p style="margin: 0; font-family: 'Bellefair', serif; font-size: 32px">Mariel Fuentes</p>
+      <p style="margin: 10px 0 0; font-size: 10px; letter-spacing: 0.36em; color: #D7C39A">DIRECTORA DE BIENESTAR</p>
+      <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 300; color: #DAD6CB"><span>+52 998 300 4400</span><span>reservas@aureaspa.mx</span><span>Puerto Cancún, Quintana Roo</span></div>
+      <div style="position: absolute; right: 40px; bottom: 32px; opacity: .8"><svg aria-hidden="true" width="64" height="38" viewBox="0 0 100 60" fill="none" stroke="#D7C39A" stroke-width="1.6" stroke-linejoin="round"><path d="M50 52 C40 40 40 20 50 6 C60 20 60 40 50 52z"/><path d="M50 52 C34 48 24 34 24 18 C38 22 48 36 50 52z"/><path d="M50 52 C66 48 76 34 76 18 C62 22 52 36 50 52z"/><path d="M50 54 C30 56 14 48 6 36 C22 34 40 42 50 54z"/><path d="M50 54 C70 56 86 48 94 36 C78 34 60 42 50 54z"/></svg></div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 770px; margin: 0; font-size: 12px; color: #6B675C">Papel de algodón texturizado con letterpress oliva y foil dorado · 85.6 × 54 mm · NFC</p>
+  </div>
+  <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #EDE6DC; color: #3B4032">
+    <template data-if="cover">
+      <div style="position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 38%, #F6F1EA, #EDE6DC 70%); display: flex; flex-direction: column; align-items: center; padding: 120px 30px 56px; box-sizing: border-box; text-align: center; color: #3B4032">
+        <div style="position: relative; width: 220px; height: 220px; display: flex; align-items: center; justify-content: center">
+          <span aria-hidden="true" style="position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 1px solid #8E9A84; animation: ripple 4s ease-out 0.00s infinite"></span><span aria-hidden="true" style="position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 1px solid #8E9A84; animation: ripple 4s ease-out 1.33s infinite"></span><span aria-hidden="true" style="position: absolute; width: 100px; height: 100px; border-radius: 50%; border: 1px solid #8E9A84; animation: ripple 4s ease-out 2.66s infinite"></span>
+          <div aria-hidden="true" style="width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF, #DCE3D6); animation: breathe 8s ease-in-out infinite"></div>
+          <p style="position: absolute; margin: 0; font-family: 'Bellefair', serif; font-size: 20px; letter-spacing: 0.2em; animation: inhale 8s linear infinite">INHALA</p>
+          <p style="position: absolute; margin: 0; font-family: 'Bellefair', serif; font-size: 20px; letter-spacing: 0.2em; animation: exhale 8s linear infinite">EXHALA</p>
+        </div>
+        <div style="margin-top: 50px"><svg aria-hidden="true" width="70" height="42" viewBox="0 0 100 60" fill="none" stroke="#3B4032" stroke-width="1.3" stroke-linejoin="round"><path d="M50 52 C40 40 40 20 50 6 C60 20 60 40 50 52z"/><path d="M50 52 C34 48 24 34 24 18 C38 22 48 36 50 52z"/><path d="M50 52 C66 48 76 34 76 18 C62 22 52 36 50 52z"/><path d="M50 54 C30 56 14 48 6 36 C22 34 40 42 50 54z"/><path d="M50 54 C70 56 86 48 94 36 C78 34 60 42 50 54z"/></svg></div>
+        <p style="margin: 10px 0 0; font-family: 'Bellefair', serif; font-size: 34px; letter-spacing: 0.18em">AUREA</p>
+        <p style="margin: 10px 0 0; font-size: 14px; font-weight: 300; color: #6B675C">Acerca la tarjeta y regálate una pausa</p>
+        <div style="flex-grow: 1"></div>
+        <button data-on="open" style="height: 52px; padding: 0 30px; border: none; border-radius: 999px; background: #3B4032; color: #EDE6DC; font-size: 12px; font-weight: 500; letter-spacing: 0.3em">SIMULAR TOQUE NFC</button>
+      </div>
+    </template>
+    <template data-if="page">
+      <div aria-hidden="true" style="position: absolute; left: 192px; top: 330px; width: 6px; height: 10px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #8E9A84; animation: drop .6s ease-in both"></div>
+      <div style="position: absolute; inset: 0; background: #EDE6DC; color: #3B4032; display: flex; flex-direction: column; animation: waterIn 1.3s cubic-bezier(.5,0,.3,1) .45s both">
+        <div style="position: relative; height: 270px; flex-shrink: 0">
+          <div data-picture-slot style="position: absolute; inset: 0; background: linear-gradient(160deg, #B9C2AE, #7C8870); color: #F5F0E8; display: flex; align-items: center; justify-content: center; font-size: 12px">Foto de cabina o alberca</div>
+          <div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(59,64,50,0) 40%, rgba(59,64,50,.8))"></div>
+          <div style="position: absolute; left: 24px; bottom: 18px; color: #EDE6DC; animation: up .7s ease-out 1.5s both"><p style="margin: 0; font-family: 'Bellefair', serif; font-size: 40px; letter-spacing: 0.18em; line-height: 1">AUREA</p><p style="margin: 6px 0 0; font-size: 10px; letter-spacing: 0.44em">SPA &amp; WELLNESS · CANCÚN</p></div>
+        </div>
+        <div style="padding: 16px 22px 0; display: flex; flex-direction: column; flex-grow: 1">
+          <div style="display: flex; justify-content: space-between; animation: up .6s ease-out 1.6s both"><a href="https://wa.me/529983004400" style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 74px; text-decoration: none; color: #3B4032; font-size: 12px; font-weight: 500"><span style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #CFC5B5; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B4032" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg></span>WhatsApp</a><a href="tel:+529983004400" style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 74px; text-decoration: none; color: #3B4032; font-size: 12px; font-weight: 500"><span style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #CFC5B5; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B4032" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>Llamar</a><a href="https://instagram.com" style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 74px; text-decoration: none; color: #3B4032; font-size: 12px; font-weight: 500"><span style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #CFC5B5; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B4032" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8"/></svg></span>Instagram</a><a href="https://maps.google.com" style="display: flex; flex-direction: column; align-items: center; gap: 7px; width: 74px; text-decoration: none; color: #3B4032; font-size: 12px; font-weight: 500"><span style="width: 48px; height: 48px; border-radius: 50%; border: 1px solid #CFC5B5; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B4032" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>Llegar</a></div>
+          <div style="margin-top: 14px; display: flex; gap: 10px; animation: up .6s ease-out 1.7s both">
+            <a href="https://aureaspa.mx/reservar" style="flex-grow: 1; height: 50px; border-radius: 999px; background: #3B4032; color: #EDE6DC; text-decoration: none; font-size: 13px; font-weight: 500; letter-spacing: 0.16em; display: flex; align-items: center; justify-content: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDE6DC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>RESERVAR UN RITUAL</a>
+            <button data-on="save" aria-label="Guardar contacto" style="width: 50px; height: 50px; border: 1px solid #CFC5B5; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B4032" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg></button>
+          </div>
+          <div style="margin-top: 18px; display: flex; align-items: baseline; justify-content: space-between; animation: fade .6s ease-out 1.8s both"><p style="margin: 0; font-family: 'Bellefair', serif; font-size: 24px">Rituales</p><a href="https://aureaspa.mx/regalo" style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: #6E5A2E"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E5A2E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="12" rx="1"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>Regala una experiencia</a></div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDD3C5; animation: up .5s ease-out 1.90s both"><div><p style="margin: 0; font-size: 15px; color: #3B4032">Masaje de piedras calientes</p><p style="margin: 2px 0 0; font-size: 12px; color: #7D7A6E">80 min</p></div><span style="font-family: 'Bellefair', serif; font-size: 20px; color: #3B4032">$1,650</span></div><div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDD3C5; animation: up .5s ease-out 1.98s both"><div><p style="margin: 0; font-size: 15px; color: #3B4032">Facial de hidratación profunda</p><p style="margin: 2px 0 0; font-size: 12px; color: #7D7A6E">60 min</p></div><span style="font-family: 'Bellefair', serif; font-size: 20px; color: #3B4032">$1,200</span></div><div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #DDD3C5; animation: up .5s ease-out 2.06s both"><div><p style="margin: 0; font-size: 15px; color: #3B4032">Circuito de hidroterapia</p><p style="margin: 2px 0 0; font-size: 12px; color: #7D7A6E">90 min</p></div><span style="font-family: 'Bellefair', serif; font-size: 20px; color: #3B4032">$1,400</span></div>
+          <p style="margin: 16px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #6B675C"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B675C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Puerto Cancún · abierto de 9:00 a 21:00</p>
+          <div style="flex-grow: 1"></div>
+          <div style="padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center"><button data-on="reset" style="height: 34px; padding: 0 14px; border: 1px solid #CFC5B5; border-radius: 999px; background: transparent; color: #6B675C; font-size: 12px">Ver de nuevo</button><span style="font-size: 11px; color: #6B675C">Tarjeta NFC · ReaperSys</span></div>
+        </div>
+      </div>
+    </template>
+    <template data-if="saved">
+      <div role="status" style="position: absolute; left: 20px; right: 20px; top: 18px; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toast .4s ease-out both; background: #3B4032; color: #EDE6DC"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D7C39A" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10" pathLength="1" stroke-dasharray="1" style="animation: draw .5s ease-out .2s both"/></svg>Contacto guardado en tu agenda</div>
+    </template>
+  </div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(){this.state={}}setState(s){Object.assign(this.state,s);render()}}
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const s = this.state || {};
+    return {
+      cover: !s.t, page: !!s.t, saved: !!s.saved,
+      open: () => this.setState({ t: true }),
+      save: () => { clearTimeout(this.tt); this.setState({ saved: true }); this.tt = setTimeout(() => this.setState({ saved: false }), 2400); },
+      reset: () => { clearTimeout(this.tt); this.setState({ t: false, saved: false }); }
+    };
+  }
+}
+
+const comp=new Component();
+const get=(v,p)=>p.split('.').reduce((o,k)=>o==null?o:o[k],v);
+function render(){
+  const v=comp.renderVals();
+  document.querySelectorAll('template[data-if]').forEach(t=>{
+    const on=!!v[t.dataset.if];
+    if(on&&!t._nodes){const f=t.content.cloneNode(true);t._nodes=[...f.childNodes];t.after(f)}
+    else if(!on&&t._nodes){t._nodes.forEach(n=>n.remove());t._nodes=null}
+  });
+  document.querySelectorAll('template[data-for]').forEach(t=>{
+    (t._nodes||[]).forEach(n=>n.remove());
+    const as=t.dataset.as, list=get(v,t.dataset.for)||[], box=document.createElement('div');
+    box.innerHTML=list.map(it=>t.innerHTML.replace(new RegExp('\\{\\{\\s*'+as+'\\.([\\w.]+)\\s*\\}\\}','g'),(m,k)=>get(it,k))).join('');
+    t._nodes=[...box.childNodes];t.after(...t._nodes);
+  });
+  document.querySelectorAll('[data-on]').forEach(b=>{b.onclick=()=>get(v,b.dataset.on)()});
+  document.querySelectorAll('[data-t]').forEach(s=>{s.textContent=get(v,s.dataset.t)});
+}
+function fit(){const s=Math.min(innerWidth/970,innerHeight/844);document.getElementById('lienzo').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

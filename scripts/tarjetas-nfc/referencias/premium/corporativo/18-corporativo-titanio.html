@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta NFC · Corporativo titanio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#lienzo{position:absolute;left:50%;top:50%;width:970px;height:844px;margin:-422px 0 0 -485px;transform-origin:center}
+[aria-hidden="true"]{pointer-events:none}
+button,a{font:inherit;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes toast{from{opacity:0;transform:translateY(-30px)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wave{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes spin3d{0%{transform:perspective(900px) rotateY(-28deg) rotateX(10deg)}50%{transform:perspective(900px) rotateY(28deg) rotateX(-6deg)}100%{transform:perspective(900px) rotateY(-28deg) rotateX(10deg)}}
+@keyframes sheen{0%{transform:translateX(-160%) skewX(-20deg)}100%{transform:translateX(260%) skewX(-20deg)}}
+@keyframes doorL{0%,45%{transform:translateX(0)}100%{transform:translateX(-101%)}}
+@keyframes doorR{0%,45%{transform:translateX(0)}100%{transform:translateX(101%)}}
+@keyframes stamp{0%{transform:scale(1.8);opacity:0}40%{transform:scale(1);opacity:1}70%{opacity:1}100%{opacity:0}}
+@keyframes line{from{transform:scaleX(0)}}
+.ab{display:flex;flex-direction:column;align-items:center;gap:7px;width:76px;text-decoration:none;color:#C9CED6;font-size:12px}
+.ab span{width:50px;height:50px;border-radius:50%;background:#171B22;border:1px solid #3A414C;display:flex;align-items:center;justify-content:center}
+.of{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-bottom:1px solid #262B33;font-size:14px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lienzo">
+<div style="width: 970px; height: 844px; display: flex; background: #2A2F37; font-family: 'Manrope', sans-serif">
+  <div style="width: 560px; position: relative; flex-shrink: 0">
+    <p style="position: absolute; left: 50px; top: 52px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #AEB4BD">FRENTE</p>
+    <div style="position: absolute; left: 50px; top: 80px; width: 460px; height: 290px; box-sizing: border-box; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.04) 1px 2px), linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+      <div aria-hidden="true" style="position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), inset 0 -20px 40px rgba(0,0,0,.12); border-radius: 18px"></div>
+      <svg aria-hidden="true" width="70" height="70" viewBox="0 0 60 60" fill="none" stroke="#2A2F37" stroke-width="2.2"><path d="M30 4 L56 52 H4z"/><path d="M30 20 L44 46 H16z"/></svg>
+      <p style="margin: 0; font-family: 'Syncopate', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0.34em; color: #22272E">VÉRTICE</p>
+      <p style="margin: -8px 0 0; font-size: 10px; font-weight: 600; letter-spacing: 0.5em; color: #4A525D">GRUPO INDUSTRIAL</p>
+    </div>
+    <p style="position: absolute; left: 50px; top: 412px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #AEB4BD">REVERSO</p>
+    <div style="position: absolute; left: 50px; top: 440px; width: 460px; height: 290px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); box-sizing: border-box; background: #0E1116; padding: 36px 40px; color: #F1F3F5">
+      <p style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.01em">Lic. Mariana Treviño</p>
+      <p style="margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.28em; color: #AEB4BD">DIRECTORA GENERAL</p>
+      <div aria-hidden="true" style="margin-top: 20px; width: 60px; height: 2px; background: linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%)"></div>
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #AEB4BD"><span>+52 81 8000 4500</span><span>m.trevino@vertice.com.mx</span><span>vertice.com.mx</span></div>
+      <div style="position: absolute; right: 36px; bottom: 32px"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 40 40" fill="none" stroke="#C9CED6" stroke-width="2.4" stroke-linecap="round"><path d="M14 12a12 12 0 0 1 0 16"/><path d="M20 8a18 18 0 0 1 0 24"/><path d="M26 4a24 24 0 0 1 0 32"/><circle cx="9" cy="20" r="2.5" fill="#C9CED6" stroke="none"/></svg></div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 770px; margin: 0; font-size: 12px; color: #AEB4BD">Tarjeta metálica de acero cepillado con grabado láser · 85.6 × 54 mm · NFC</p>
+  </div>
+  <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0E1116; color: #F1F3F5">
+    <template data-if="cover">
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 130px 28px 56px; box-sizing: border-box; text-align: center; background: radial-gradient(ellipse at 50% 30%, #222831, #0E1116 70%)">
+        <div style="position: relative; width: 300px; height: 189px; border-radius: 14px; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.04) 1px 2px), linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 40px 70px rgba(0,0,0,.6); animation: spin3d 6s ease-in-out infinite">
+          <svg aria-hidden="true" width="48" height="48" viewBox="0 0 60 60" fill="none" stroke="#2A2F37" stroke-width="2.2"><path d="M30 4 L56 52 H4z"/><path d="M30 20 L44 46 H16z"/></svg><p style="margin: 0; font-family: 'Syncopate', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.34em; color: #22272E">VÉRTICE</p>
+          <div aria-hidden="true" style="position: absolute; top: -40px; bottom: -40px; left: 0; width: 70px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); animation: sheen 3s ease-in-out infinite"></div>
+        </div>
+        <p style="margin: 64px 0 0; font-size: 26px; font-weight: 600; line-height: 1.2">Acerca la tarjeta a tu celular</p>
+        <p style="margin: 10px 0 0; font-size: 14px; color: #8C939D">Tarjeta metálica con chip NFC</p>
+        <div style="flex-grow: 1"></div>
+        <button data-on="open" style="height: 54px; padding: 0 32px; border: none; border-radius: 999px; background: linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); color: #0E1116; font-size: 13px; font-weight: 700; letter-spacing: 0.2em">SIMULAR TOQUE NFC</button>
+      </div>
+    </template>
+    <template data-if="page">
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 70px 26px 22px; box-sizing: border-box; background: #0E1116">
+        <div style="display: flex; align-items: center; gap: 12px; animation: up .6s ease-out 1.3s both"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 60 60" fill="none" stroke="#C9CED6" stroke-width="2.2"><path d="M30 4 L56 52 H4z"/><path d="M30 20 L44 46 H16z"/></svg><p style="margin: 0; font-family: 'Syncopate', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.34em">VÉRTICE</p></div>
+        <div aria-hidden="true" style="margin-top: 22px; height: 1px; background: linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); transform-origin: 0 50%; animation: line .9s ease-out 1.4s both"></div>
+        <div style="margin-top: 24px; display: flex; gap: 18px; align-items: center; animation: up .6s ease-out 1.5s both">
+          <div data-picture-slot style="width: 88px; height: 108px; flex-shrink: 0; border-radius: 6px; background: #1C2129; border: 1px solid #3A414C; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #8C939D">Foto</div>
+          <div><h1 style="margin: 0; font-size: 28px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em">Lic. Mariana Treviño</h1><p style="margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.26em; color: #AEB4BD">DIRECTORA GENERAL</p></div>
+        </div>
+        <div style="margin-top: 24px; display: flex; justify-content: space-between; animation: up .6s ease-out 1.6s both"><a class="ab" href="tel:+528180004500"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E3E6EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>Llamar</a><a class="ab" href="mailto:m.trevino@vertice.com.mx"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E3E6EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>Correo</a><a class="ab" href="https://linkedin.com"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E3E6EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></span>LinkedIn</a><a class="ab" href="https://vertice.com.mx"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E3E6EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>Sitio web</a></div>
+        <button data-on="save" style="margin-top: 20px; height: 54px; border: none; border-radius: 999px; background: linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); color: #0E1116; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; display: flex; align-items: center; justify-content: center; gap: 8px; animation: up .6s ease-out 1.7s both"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E1116" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>Guardar contacto</button>
+        <p style="margin: 24px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.26em; color: #8C939D; animation: fade .5s ease-out 1.8s both">OFICINAS</p>
+        <div class="of" style="animation: up .5s ease-out 1.85s both"><span>Monterrey · Corporativo</span><span style="color: #8C939D; font-size: 13px">Valle Oriente</span></div>
+        <div class="of" style="animation: up .5s ease-out 1.95s both"><span>Ciudad de México</span><span style="color: #8C939D; font-size: 13px">Santa Fe</span></div>
+        <div class="of" style="animation: up .5s ease-out 2.05s both"><span>Querétaro · Planta</span><span style="color: #8C939D; font-size: 13px">Parque Industrial</span></div>
+        <a href="https://vertice.com.mx/brochure.pdf" style="margin-top: 16px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #E3E6EA; animation: fade .5s ease-out 2.15s both"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E3E6EA" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>Descargar presentación corporativa</a>
+        <div style="flex-grow: 1"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center"><button data-on="reset" style="height: 36px; padding: 0 14px; border: 1px solid #3A414C; border-radius: 999px; background: transparent; color: #AEB4BD; font-size: 12px">Ver de nuevo</button><span style="font-size: 11px; color: #8C939D">Tarjeta NFC · ReaperSys</span></div>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.04) 1px 2px), linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); border-right: 1px solid #5B636E; animation: doorL 1.3s cubic-bezier(.7,0,.3,1) both"></div>
+      <div aria-hidden="true" style="position: absolute; right: 0; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.04) 1px 2px), linear-gradient(115deg, #8E959F 0%, #D9DEE4 18%, #A7AEB7 34%, #EEF1F4 50%, #9AA1AA 66%, #DCE0E5 82%, #8E959F 100%); border-left: 1px solid #F6F7F8; animation: doorR 1.3s cubic-bezier(.7,0,.3,1) both"></div>
+      <div aria-hidden="true" style="position: absolute; left: 155px; top: 382px; animation: stamp 1s ease-out both"><svg aria-hidden="true" width="80" height="80" viewBox="0 0 60 60" fill="none" stroke="#22272E" stroke-width="2.2"><path d="M30 4 L56 52 H4z"/><path d="M30 20 L44 46 H16z"/></svg></div>
+    </template>
+    <template data-if="saved">
+      <div role="status" style="position: absolute; left: 20px; right: 20px; top: 18px; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toast .4s ease-out both; background: #E3E6EA; color: #0E1116"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E1116" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10" pathLength="1" stroke-dasharray="1" style="animation: draw .5s ease-out .2s both"/></svg>Contacto guardado en tu agenda</div>
+    </template>
+  </div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(){this.state={}}setState(s){Object.assign(this.state,s);render()}}
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const s = this.state || {};
+    return {
+      cover: !s.t, page: !!s.t, saved: !!s.saved,
+      open: () => this.setState({ t: true }),
+      save: () => { clearTimeout(this.tt); this.setState({ saved: true }); this.tt = setTimeout(() => this.setState({ saved: false }), 2400); },
+      reset: () => { clearTimeout(this.tt); this.setState({ t: false, saved: false }); }
+    };
+  }
+}
+
+const comp=new Component();
+const get=(v,p)=>p.split('.').reduce((o,k)=>o==null?o:o[k],v);
+function render(){
+  const v=comp.renderVals();
+  document.querySelectorAll('template[data-if]').forEach(t=>{
+    const on=!!v[t.dataset.if];
+    if(on&&!t._nodes){const f=t.content.cloneNode(true);t._nodes=[...f.childNodes];t.after(f)}
+    else if(!on&&t._nodes){t._nodes.forEach(n=>n.remove());t._nodes=null}
+  });
+  document.querySelectorAll('template[data-for]').forEach(t=>{
+    (t._nodes||[]).forEach(n=>n.remove());
+    const as=t.dataset.as, list=get(v,t.dataset.for)||[], box=document.createElement('div');
+    box.innerHTML=list.map(it=>t.innerHTML.replace(new RegExp('\\{\\{\\s*'+as+'\\.([\\w.]+)\\s*\\}\\}','g'),(m,k)=>get(it,k))).join('');
+    t._nodes=[...box.childNodes];t.after(...t._nodes);
+  });
+  document.querySelectorAll('[data-on]').forEach(b=>{b.onclick=()=>get(v,b.dataset.on)()});
+  document.querySelectorAll('[data-t]').forEach(s=>{s.textContent=get(v,s.dataset.t)});
+}
+function fit(){const s=Math.min(innerWidth/970,innerHeight/844);document.getElementById('lienzo').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

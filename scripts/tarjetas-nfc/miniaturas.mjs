@@ -18,6 +18,10 @@ const CHROME =
 
 // «07-taqueria.html» → «taqueria»
 const all = ["profesionales", "pymes"].flatMap((dir) => readdirSync(join(HERE, "referencias", dir)).map((f) => f.replace(/^\d+-|\.html$/g, "")));
+// «premium/negocios/26-taqueria.html» → «taqueria-premium»: los giros de negocio también existen en estándar.
+for (const dir of readdirSync(join(HERE, "referencias", "premium"))) {
+  for (const file of readdirSync(join(HERE, "referencias", "premium", dir))) all.push(file.replace(/^\d+-|\.html$/g, "") + (dir === "negocios" ? "-premium" : ""));
+}
 const wanted = process.argv.slice(2);
 mkdirSync(OUT, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--font-render-hinting=none"] });
@@ -28,7 +32,7 @@ try {
     await page.goto(`${BASE}/tarjetas-nfc/demo/${slug}?textos=referencia`, { waitUntil: "load", timeout: 60_000 });
     await page.waitForSelector(".tn-canvas .tn-card");
     // Sin esquinas redondeadas: el catálogo las recorta.
-    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .tn-canvas .tn-card { border-radius: 0 !important; box-shadow: none !important; }" });
+    await page.addStyleTag({ content: "nextjs-portal { display: none !important; } .tn-canvas .tn-card { border-radius: 0 !important; box-shadow: none !important; } .tn-card * { animation: none !important; }" });
     await page.evaluate(() => document.fonts.ready);
     await new Promise((r) => setTimeout(r, 300));
     const box = await page.$eval(".tn-canvas .tn-card", (el) => {

@@ -201,6 +201,15 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
             <ul className="flex flex-wrap gap-2 pt-1">
               {o.photos.map((photo, index) => {
                 const src = apiAssetUrl(photo.path)!;
+                if (photo.contentType === "application/pdf") {
+                  return (
+                    <li key={photo.fileId} className="self-center">
+                      <a href={src} className="inline-flex min-h-11 items-center font-medium text-electric hover:underline">
+                        Descargar la presentación (PDF)
+                      </a>
+                    </li>
+                  );
+                }
                 return (
                   <li key={photo.fileId}>
                     <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Abrir foto ${index + 1}`}>

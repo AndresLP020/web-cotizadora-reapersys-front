@@ -17,9 +17,11 @@ import { ContactScreen, NfcCardFace } from "./nfc-visuals";
 import { ContactFields, type ContactValues, describeOrderError, emptyContact, type FieldErrors, validateContact } from "./order-contact";
 import { PhoneMockup } from "./phone-mockup";
 import { SAMPLE_NFC } from "./sample-content";
-import { type CardFilter, NfcGallery } from "./tarjetas/card-gallery";
+import { NfcGallery, parseFilter } from "./tarjetas/card-gallery";
 import { cardFontsClassName } from "./tarjetas/fonts";
-import { getCardDesign } from "./tarjetas/registry";
+import { PremiumBadge } from "./tarjetas/premium-badge";
+import { unitPrice } from "./tarjetas/pricing";
+import { defaultAudience, getCardDesign } from "./tarjetas/registry";
 import { downloadPreviewVCard } from "./tarjetas/save-contact";
 import { CardFace, CardPage } from "./tarjetas/views";
 
@@ -78,11 +80,10 @@ export function NfcConfigurator({
   const design = designs.find((d) => d.slug === params.get("diseno")) ?? designs[0]!;
   // Diseños que dibuja el sitio: vista previa real y editor propio (/tarjetas-nfc/personalizar/[slug]).
   const site = getCardDesign(design.slug);
-  const filterParam = params.get("tipo");
-  const filter: CardFilter = filterParam === "profesionales" || filterParam === "pymes" ? filterParam : "todos";
+  const filter = parseFilter(params.get("tipo"));
   const stage = useRef<HTMLDivElement>(null);
   const audienceParam = params.get("para") as NfcAudience | null;
-  const audience: NfcAudience = audienceParam && AUDIENCES.includes(audienceParam) ? audienceParam : site?.category === "pymes" ? "business" : "person";
+  const audience: NfcAudience = audienceParam && AUDIENCES.includes(audienceParam) ? audienceParam : site ? defaultAudience(site) : "person";
   const quantityParam = Number(params.get("cantidad"));
   const quantity: NfcQuantity = QUANTITIES.includes(quantityParam as NfcQuantity) ? (quantityParam as NfcQuantity) : 1;
   const [includes, setIncludes] = useState<NfcInclude[]>(DEFAULT_INCLUDES);
@@ -97,8 +98,7 @@ export function NfcConfigurator({
     window.history.replaceState(null, "", `${window.location.pathname}?${next.toString()}${window.location.hash}`);
   };
 
-  const tier = tiers.find((t) => t.quantity === quantity);
-  const unit = quantity === 50 || tier?.quoteOnly ? null : (tier?.unitPriceCents ?? null);
+  const unit = unitPrice(tiers, quantity, design.nivel ?? "estandar");
   const subtotal = unit === null ? null : unit * quantity;
   const qrValue = design.demoUrl || `${publicEnv.NEXT_PUBLIC_SITE_URL}/tarjetas-nfc`;
   const domain = design.preview.domain ?? (design.demoUrl ? new URL(design.demoUrl).hostname.replace(/^www\./, "") : SAMPLE_NFC.demoDomain);
@@ -239,7 +239,10 @@ export function NfcConfigurator({
           <div className="rounded-[28px] border border-paper-line bg-white p-6 text-deep sm:p-8">
             <div>
               <p className="text-sm font-semibold">Diseño</p>
-              <p className="mt-2 text-lg font-semibold">{design.name}</p>
+              <p className="mt-2 flex flex-wrap items-center gap-2.5 text-lg font-semibold">
+                {design.name}
+                {design.nivel === "premium" && <PremiumBadge />}
+              </p>
               {site && <p className="mt-1 text-sm text-deep-muted">{site.material}</p>}
             </div>
 

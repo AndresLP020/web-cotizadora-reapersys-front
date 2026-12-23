@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Container } from "@/components/layout/container";
 import { CardOrder } from "@/features/digital/tarjetas/card-order";
+import { PremiumBadge } from "@/features/digital/tarjetas/premium-badge";
 import { CARD_DESIGNS, getCardDesign } from "@/features/digital/tarjetas/registry";
 import { getNfcPricing } from "@/services/digital";
 import { getPublicSettings } from "@/services/public-settings";
@@ -50,7 +51,7 @@ async function Personalize({ params }: { params: PageProps<"/tarjetas-nfc/person
       </a>
       <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Personaliza tu tarjeta</h1>
       <p className="mt-3 max-w-2xl text-deep-muted">
-        Diseño <strong className="font-semibold text-deep">{design.name}</strong> · {design.material}
+        Diseño <strong className="font-semibold text-deep">{design.name}</strong> {design.nivel === "premium" && <PremiumBadge className="mx-1 align-middle" />} · {design.material}
       </p>
       <Suspense fallback={<div className="mt-10 h-[600px] animate-pulse rounded-[28px] bg-white" />}>
         <CardOrder slug={design.slug} tiers={pricing.status === "ok" ? pricing.data : []} privacyNoticeAvailable={settings.privacyNotice.published} />

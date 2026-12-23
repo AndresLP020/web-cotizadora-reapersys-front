@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils";
 import { apiAssetUrl } from "@/services/digital";
 import type { PublicNfcDesign } from "@/types/digital";
 import { NfcCardFace } from "../nfc-visuals";
-import { CATEGORY_LABELS, demoPath, getCardDesign, thumbnailPath } from "./registry";
+import { PremiumBadge } from "./premium-badge";
+import { CATEGORY_LABELS, demoPath, getCardDesign, premiumOf, thumbnailPath } from "./registry";
 import type { CardCategory } from "./types";
 
-export type CardFilter = "todos" | CardCategory;
-const FILTERS: [CardFilter, string][] = [["todos", "Todos"], ["profesionales", CATEGORY_LABELS.profesionales], ["pymes", CATEGORY_LABELS.pymes]];
+export type CardFilter = "todos" | "premium" | CardCategory;
+const FILTERS: [CardFilter, string][] = [["todos", "Todos"], ["premium", "Premium"], ...(Object.entries(CATEGORY_LABELS) as [CardCategory, string][])];
+/** Filtro de la URL (?tipo=); uno desconocido muestra todos. */
+export const parseFilter = (value: string | null): CardFilter => FILTERS.find(([key]) => key === value)?.[0] ?? "todos";
 
 /** Catálogo de tarjetas NFC: miniatura de la tarjeta y demo de la página, con filtro por tipo. */
 export function NfcGallery({
@@ -25,13 +28,13 @@ export function NfcGallery({
   onFilter: (filter: CardFilter) => void;
   onSelect: (slug: string) => void;
 }) {
-  const shown = designs.filter((d) => filter === "todos" || getCardDesign(d.slug)?.category === filter);
+  const shown = designs.filter((d) => filter === "todos" || (filter === "premium" ? d.nivel === "premium" : getCardDesign(d.slug)?.category === filter));
   const hasSite = designs.some((d) => getCardDesign(d.slug));
   return (
     <div className="mt-8">
       {hasSite && (
         <div role="group" aria-label="Filtrar diseños" className="flex flex-wrap gap-2">
-          {FILTERS.map(([value, label]) => (
+          {FILTERS.filter(([value]) => value !== "premium" || designs.some((d) => d.nivel === "premium")).map(([value, label]) => (
             <button
               key={value}
               type="button"
@@ -51,6 +54,7 @@ export function NfcGallery({
         {shown.map((d) => {
           const site = getCardDesign(d.slug);
           const active = d.slug === selected;
+          const premium = site && designs.find((other) => other.slug === premiumOf(site.slug)?.slug);
           const demo = site ? demoPath(site.slug) : d.demoUrl;
           return (
             <li key={d.slug} className="min-w-0">
@@ -58,7 +62,7 @@ export function NfcGallery({
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelect(d.slug)}
-                className={cn("block w-full overflow-hidden rounded-[14px] text-left outline-offset-4 transition-transform hover:-translate-y-0.5 motion-reduce:transform-none", active && "ring-2 ring-deep ring-offset-4 ring-offset-paper")}
+                className={cn("relative block w-full overflow-hidden rounded-[14px] text-left outline-offset-4 transition-transform hover:-translate-y-0.5 motion-reduce:transform-none", active && "ring-2 ring-deep ring-offset-4 ring-offset-paper")}
               >
                 {site ? (
                   // eslint-disable-next-line @next/next/no-img-element -- miniatura ya optimizada (scripts/tarjetas-nfc/miniaturas.mjs)
@@ -66,6 +70,7 @@ export function NfcGallery({
                 ) : (
                   <Fitted design={d} />
                 )}
+                {d.nivel === "premium" && <PremiumBadge className="absolute top-2.5 left-2.5" />}
                 <span className="sr-only">Elegir el diseño {d.name}</span>
               </button>
               <div className="mt-2.5 flex min-h-11 items-center justify-between gap-2">
@@ -80,6 +85,12 @@ export function NfcGallery({
                   </a>
                 )}
               </div>
+              {premium && (
+                <button type="button" onClick={() => onSelect(premium.slug)} className="-mt-1 inline-flex min-h-11 items-center text-left text-xs font-medium text-deep-muted underline-offset-4 hover:text-deep hover:underline">
+                  También disponible en Premium
+                  <span className="sr-only">: {premium.name}</span>
+                </button>
+              )}
             </li>
           );
         })}

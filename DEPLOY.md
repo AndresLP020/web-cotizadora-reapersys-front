@@ -65,6 +65,9 @@ Los perfiles de las tarjetas se leen solo con `getProfile`, para poder moverlos 
 
 ### Tarjetas NFC que dibuja el sitio
 
-Los 16 diseños aparecen en `/tarjetas-nfc` después de correr `npm run seed` en la API (no toca los que ya existen). Cada
+Los 35 diseños (16 estándar y 19 Premium) aparecen en `/tarjetas-nfc` después de correr `npm run seed` en la API (no toca los que ya existen). Cada
 pedido se publica desde **Pedidos de detalles y NFC**: ahí salen la dirección para grabar en el chip (`/t/nombre?nfc`), el
 enlace privado para que el cliente edite su página y el archivo de impresión.
+
+El precio de los Premium se captura aparte, en **Diseños NFC → Precio por tarjeta**. Mientras esté vacío, el sitio muestra
+«Por cotizar». Al actualizar, publica primero la API y después el sitio.

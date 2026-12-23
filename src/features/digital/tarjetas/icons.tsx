@@ -81,6 +81,66 @@ const PATHS = {
       <path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" />
     </>
   ),
+  /* Solo en los Premium */
+  linkedin: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M8 10v7M8 7v.5M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" />
+    </>
+  ),
+  escudo: (
+    <>
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </>
+  ),
+  red: (
+    <>
+      <circle cx="6" cy="12" r="2.5" />
+      <circle cx="18" cy="6" r="2.5" />
+      <circle cx="18" cy="18" r="2.5" />
+      <path d="M8.2 11l7.6-3.8M8.2 13l7.6 3.8" />
+    </>
+  ),
+  edificio: (
+    <>
+      <path d="M4 21V5l8-2v18M12 9h8v12" />
+      <path d="M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2" />
+    </>
+  ),
+  regalo: (
+    <>
+      <rect x="3" y="9" width="18" height="12" rx="1" />
+      <path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z" />
+    </>
+  ),
+  gema: (
+    <>
+      <path d="M6 3h12l4 6-10 12L2 9z" />
+      <path d="M2 9h20M9 3l3 6 3-6M12 21L9 9M12 21l3-12" />
+    </>
+  ),
+  cama: (
+    <>
+      <path d="M3 18V8M3 14h18v4M21 18v-4a3 3 0 0 0-3-3H10v3" />
+      <circle cx="6.5" cy="11" r="1.5" />
+    </>
+  ),
+  bano: (
+    <>
+      <path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" />
+      <path d="M6 12V6a2 2 0 0 1 4 0" />
+    </>
+  ),
+  superficie: (
+    <>
+      <path d="M4 4h16v16H4z" />
+      <path d="M4 9h5V4M20 15h-5v5" />
+    </>
+  ),
+  anterior: <path d="M15 5l-7 7 7 7" />,
+  siguiente: <path d="M9 5l7 7-7 7" />,
+  palomita: <path d="M5 12l4 4 10-10" />,
   guardar: (
     <>
       <circle cx="9" cy="8" r="4" />
@@ -108,6 +168,7 @@ export const LINK_ICONS: Record<LinkType, IconName> = {
   menu: "menu",
   citas: "calendario",
   enlace: "enlace",
+  compartir: "red",
 };
 
 export function Icon({ name, stroke, size = 20, width = 1.7, cap = true }: { name: IconName; stroke: string; size?: number; width?: number; cap?: boolean }) {

@@ -21,19 +21,20 @@ import {
   Space_Grotesk,
   Teko,
 } from "next/font/google";
+import { premiumFontsClassName } from "./fonts-premium";
 
 /*
  * Tipografías de las tarjetas NFC: las mismas familias y pesos que carga cada archivo de referencia, servidas desde el
  * propio sitio (la CSP no permite Google Fonts). No se precargan: el navegador solo baja las del diseño que se muestra.
  */
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], variable: "--tnf-cormorant", preload: false });
-const manrope = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--tnf-manrope", preload: false });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--tnf-cormorant", preload: false });
+const manrope = Manrope({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--tnf-manrope", preload: false });
 const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--tnf-bebas", preload: false });
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--tnf-inter", preload: false });
-const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], variable: "--tnf-fraunces", preload: false });
+const inter = Inter({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--tnf-inter", preload: false });
+const fraunces = Fraunces({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--tnf-fraunces", preload: false });
 const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--tnf-dm-sans", preload: false });
 const bodoni = Bodoni_Moda({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--tnf-bodoni", preload: false });
-const jost = Jost({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--tnf-jost", preload: false });
+const jost = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--tnf-jost", preload: false });
 const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--tnf-space-grotesk", preload: false });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--tnf-jakarta", preload: false });
 const lilita = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--tnf-lilita", preload: false });
@@ -54,4 +55,5 @@ export const cardFontsClassName = [
   nunito, fredoka, baloo, archivo, pacifico, oswald, sniglet, russo, caveat, teko,
 ]
   .map((f) => f.variable)
+  .concat(premiumFontsClassName)
   .join(" ");

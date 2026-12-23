@@ -1,15 +1,15 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Copy, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { PHOTO_TYPES } from "../labels";
 import { describedBy, Field, type FieldErrors, inputClass } from "../order-contact";
 import { LINK_HINTS, LINK_LABELS } from "./links";
+import { PdfInput, PhotoInput } from "./photo-input";
 import type { CardDesignInfo, OptionalField } from "./registry";
 import { DAY_NAMES } from "./schedule";
-import { type CardContent, type CardPhotos, LINK_TYPES, type LinkType, type PhotoSlot, type SectionKind, type TimeRange } from "./types";
-import { MAX, MAX_ITEMS, MAX_LINKS, MAX_RANGES, MIN_ITEMS, requiredKeys, type TextKey } from "./validate";
+import { type CardContent, type CardPhotos, LINK_TYPES, type LinkType, type PhotoSlot, type Property, PROPERTY_SLOTS, type SectionKind, type TimeRange } from "./types";
+import { emptyProperty, MAX, MAX_LINKS, MAX_PREMIUM_ITEMS, MAX_RANGES, maxItems, MIN_ITEMS, PROPERTY_MAX, requiredKeys, type TextKey } from "./validate";
 
 const LABELS: Record<TextKey, string> = {
   nombreNegocio: "Nombre del negocio",
@@ -39,6 +39,12 @@ const LABELS: Record<TextKey, string> = {
   galeriaUrl: "Enlace de «Ver todo»",
   cedulaProfesional: "Cédula profesional",
   telefonoUrgencias: "Teléfono de urgencias",
+  nombreTarjeta: "Nombre en el reverso",
+  cargoTarjeta: "Texto bajo tu nombre en el reverso",
+  subtituloPortada: "Texto bajo tu marca en la página",
+  seccionAviso: "Aviso junto al título",
+  enlaceTexto: "Texto del segundo enlace",
+  enlaceUrl: "Destino del segundo enlace",
 };
 const HINTS: Partial<Record<TextKey, string>> = {
   descripcion: "Vacío = tu cargo.",
@@ -52,7 +58,13 @@ const HINTS: Partial<Record<TextKey, string>> = {
   ctaMensaje: "Lo que aparece ya escrito cuando te contactan.",
   galeriaUrl: "Vacío = tu sitio web.",
   telefonoUrgencias: "Para el botón «Urgencias: llamar ahora».",
+  nombreTarjeta: "Vacío = el nombre de la persona.",
+  cargoTarjeta: "Vacío = tu cargo.",
+  subtituloPortada: "Vacío = tu eslogan.",
+  enlaceUrl: "Vacío = tu sitio web.",
 };
+const PROPERTY_LABELS: Record<Exclude<keyof Property, "foto">, string> = { nombre: "Nombre", zona: "Zona", precio: "Precio", recamaras: "Recámaras", banos: "Baños", metros: "Superficie", etiqueta: "Etiqueta" };
+const PROPERTY_EXAMPLES: Partial<Record<keyof Property, string>> = { precio: "$5.2 MDP", metros: "320 m²", etiqueta: "En venta, Nuevo…" };
 const INPUT: Partial<Record<TextKey, { type?: string; inputMode?: "tel" | "email" | "url" | "numeric" }>> = {
   telefono: { type: "tel" },
   whatsapp: { type: "tel" },
@@ -63,6 +75,7 @@ const INPUT: Partial<Record<TextKey, { type?: string; inputMode?: "tel" | "email
   mapsUrl: { inputMode: "url" },
   ctaUrl: { inputMode: "url" },
   galeriaUrl: { inputMode: "url" },
+  enlaceUrl: { inputMode: "url" },
   cedulaProfesional: { inputMode: "numeric" },
 };
 const KIND_LABELS: Record<SectionKind, string> = { lista: "Lista con precio", cuadricula: "Cuadrícula", etiquetas: "Etiquetas" };
@@ -117,7 +130,7 @@ export function CardEditor({
   const id = (name: string) => `${idPrefix}-${name}`;
 
   const text = (key: TextKey) => (
-    <Field key={key} id={id(key)} label={LABELS[key]} error={errors[key]} hint={HINTS[key]} tone="light" required={required.includes(key)}>
+    <Field key={key} id={id(key)} label={design.labels?.[key] ?? LABELS[key]} error={errors[key]} hint={HINTS[key]} tone="light" required={required.includes(key)}>
       <input
         id={id(key)}
         className={inputClass("light")}
@@ -141,12 +154,21 @@ export function CardEditor({
     list.splice(index + delta, 0, item!);
     onChange({ seccionItems: list });
   };
+  const removeItem = (index: number) => {
+    const { foto } = content.seccionItems[index]!;
+    if (foto) onPhoto(foto, null);
+    onChange({ seccionItems: content.seccionItems.filter((_, j) => j !== index) });
+  };
+  const freeSlot = <S extends PhotoSlot>(slots: readonly S[], used: (PhotoSlot | undefined)[]): S | undefined => slots.find((slot) => !used.includes(slot));
+  const setProperty = (index: number, patch: Partial<Property>) => onChange({ propiedades: content.propiedades.map((p, i) => (i === index ? { ...p, ...patch } : p)) });
   const withDetail = content.seccionTipo !== "etiquetas";
+  const detail = design.detailLabel ?? (content.seccionTipo === "lista" ? "Precio" : "Detalle");
+  const max = maxItems(design);
 
   return (
     <div className="space-y-8">
       <Group title="Tu negocio">
-        {pair("nombreNegocio", "eslogan", "nombrePersona", "cargo", uses("descripcion") && "descripcion", uses("siglas") && "siglas", uses("cedulaProfesional") && "cedulaProfesional")}
+        {pair("nombreNegocio", "eslogan", "nombrePersona", "cargo", uses("descripcion") && "descripcion", uses("siglas") && "siglas", uses("cedulaProfesional") && "cedulaProfesional", uses("subtituloPortada") && "subtituloPortada")}
         {design.photos.length > 0 && (
           <div className="flex flex-wrap gap-4">
             {design.photos.map(({ slot, label }) => {
@@ -154,37 +176,7 @@ export function CardEditor({
               return (
                 <div key={slot} className="w-28 space-y-1.5">
                   <span className="block text-sm font-medium text-deep">{label}</span>
-                  <div className="relative">
-                    <label
-                      htmlFor={id(key)}
-                      className="grid size-28 cursor-pointer place-items-center overflow-hidden rounded-xl border border-dashed border-deep/30 bg-white text-deep-muted focus-within:border-nfc-deep hover:border-nfc-deep hover:text-nfc-deep"
-                    >
-                      {photos[slot] ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- foto elegida en el navegador o servida por la API
-                        <img src={photos[slot]} alt={`${label} elegida`} className="size-full object-cover" />
-                      ) : (
-                        <ImagePlus className="size-6" aria-hidden />
-                      )}
-                      <span className="sr-only">{photos[slot] ? `Cambiar ${label}` : `Subir ${label}`}</span>
-                      <input
-                        id={id(key)}
-                        type="file"
-                        accept={PHOTO_TYPES.join(",")}
-                        className="sr-only"
-                        aria-describedby={errors[key] ? `${id(key)}-error` : undefined}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) onPhoto(slot, file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
-                    {photos[slot] && (
-                      <button type="button" onClick={() => onPhoto(slot, null)} aria-label={`Quitar ${label}`} className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full bg-deep text-white">
-                        <X className="size-4" aria-hidden />
-                      </button>
-                    )}
-                  </div>
+                  <PhotoInput id={id(key)} label={label} src={photos[slot]} error={errors[key]} onPick={(file) => onPhoto(slot, file)} />
                   <Problem id={id(key)}>{errors[key]}</Problem>
                 </div>
               );
@@ -192,6 +184,12 @@ export function CardEditor({
           </div>
         )}
         {uses("galeria") && pair("galeriaTitulo", "galeriaUrl")}
+        {uses("presentacion") && (
+          <div>
+            <PdfInput id={id("foto-presentacion")} src={photos.presentacion} error={errors["foto-presentacion"]} onPick={(file) => onPhoto("presentacion", file)} />
+            <Problem id={id("foto-presentacion")}>{errors["foto-presentacion"]}</Problem>
+          </div>
+        )}
       </Group>
 
       <Group title="Contacto">
@@ -257,6 +255,7 @@ export function CardEditor({
         </Group>
       )}
 
+      {!design.noLinks && (
       <Group title="Accesos rápidos" hint="Los botones redondos de tu página. Si dejas el destino vacío, usan tus datos de contacto.">
         <ul className="space-y-4">
           {content.accesos.map((link, i) => {
@@ -273,7 +272,7 @@ export function CardEditor({
                       setLink(i, { tipo, destino: "", etiqueta: LINK_LABELS[tipo] });
                     }}
                   >
-                    {LINK_TYPES.map((tipo) => (
+                    {LINK_TYPES.filter((tipo) => tipo !== "compartir" || design.nivel === "premium").map((tipo) => (
                       <option key={tipo} value={tipo}>
                         {LINK_LABELS[tipo]}
                       </option>
@@ -295,7 +294,7 @@ export function CardEditor({
                     maxLength={500}
                     placeholder={LINK_HINTS[link.tipo]}
                     title={LINK_HINTS[link.tipo]}
-                    disabled={link.tipo === "horario"}
+                    disabled={link.tipo === "horario" || link.tipo === "compartir"}
                     value={link.destino}
                     onChange={(e) => setLink(i, { destino: e.target.value })}
                   />
@@ -315,17 +314,73 @@ export function CardEditor({
           </button>
         )}
       </Group>
+      )}
 
       {design.defaults.ctaTexto && (
         <Group title="Botón principal">
           {pair("ctaTexto", "ctaUrl")}
           {text("ctaMensaje")}
+          {uses("enlace") && pair("enlaceTexto", "enlaceUrl")}
+        </Group>
+      )}
+
+      {uses("propiedades") && (
+        <Group title="Propiedades" hint={`Las del carrusel de tu página, hasta ${MAX_PREMIUM_ITEMS}. Cámbialas cuando quieras sin reimprimir tu tarjeta.`}>
+          <ul className="space-y-4" id={id("propiedades")} tabIndex={-1}>
+            {content.propiedades.map((property, i) => (
+              <li key={property.foto} className="space-y-3 rounded-2xl border border-paper-line p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-deep">Propiedad {i + 1}</p>
+                  <button
+                    type="button"
+                    className={iconButton}
+                    aria-label={`Quitar la propiedad ${i + 1}`}
+                    disabled={content.propiedades.length === 1}
+                    onClick={() => {
+                      onPhoto(property.foto, null);
+                      onChange({ propiedades: content.propiedades.filter((_, j) => j !== i) });
+                    }}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-4">
+                  <div className="w-28">
+                    <PhotoInput id={id(`foto-${property.foto}`)} label={`Foto de la propiedad ${i + 1}`} src={photos[property.foto]} error={errors[`foto-${property.foto}`]} onPick={(file) => onPhoto(property.foto, file)} />
+                    <Problem id={id(`foto-${property.foto}`)}>{errors[`foto-${property.foto}`]}</Problem>
+                  </div>
+                  <div className="grid min-w-52 flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
+                    {(Object.keys(PROPERTY_LABELS) as (keyof typeof PROPERTY_LABELS)[]).map((key) => (
+                      <label key={key} className={cn("space-y-1 text-xs text-deep-muted", (key === "nombre" || key === "zona") && "col-span-2 sm:col-span-3")}>
+                        {PROPERTY_LABELS[key]}
+                        <input className={cn(small, "w-full")} maxLength={PROPERTY_MAX[key]} placeholder={PROPERTY_EXAMPLES[key]} value={property[key]} onChange={(e) => setProperty(i, { [key]: e.target.value })} />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <Problem id={id("propiedades")}>{errors.propiedades}</Problem>
+          {content.propiedades.length < MAX_PREMIUM_ITEMS && (
+            <button
+              type="button"
+              className={smallButton}
+              onClick={() => {
+                const slot = freeSlot(PROPERTY_SLOTS, content.propiedades.map((p) => p.foto));
+                if (slot) onChange({ propiedades: [...content.propiedades, emptyProperty(slot)] });
+              }}
+            >
+              <Plus className="size-4" aria-hidden />
+              Agregar propiedad
+            </button>
+          )}
         </Group>
       )}
 
       {design.sections && (
         <Group title="Contenido de tu página" hint="Precios, ofertas o servicios. Los puedes cambiar cuando quieras sin reimprimir tu tarjeta.">
-          {text("seccionTitulo")}
+          {uses("seccionAviso") ? pair("seccionTitulo", "seccionAviso") : text("seccionTitulo")}
           {design.sections.length > 1 && (
             <div role="group" aria-label="Cómo se muestra" className="flex flex-wrap gap-2">
               {design.sections.map((kind) => (
@@ -343,12 +398,17 @@ export function CardEditor({
           )}
           <ul className="space-y-2" id={id("seccion")} tabIndex={-1}>
             {content.seccionItems.map((item, i) => (
-              <li key={i} className="flex items-center gap-1.5">
+              <li key={i} className="space-y-1">
+                <div className="flex items-center gap-1.5">
+                {item.foto && <PhotoInput compact id={id(`foto-${item.foto}`)} label={`Foto de ${item.nombre || `el elemento ${i + 1}`}`} src={photos[item.foto]} error={errors[`foto-${item.foto}`]} onPick={(file) => onPhoto(item.foto!, file)} />}
                 <input aria-label={`Elemento ${i + 1}: nombre`} className={cn(small, "flex-[1.6]")} maxLength={40} value={item.nombre} onChange={(e) => setItem(i, { nombre: e.target.value })} />
+                {uses("duracion") && (
+                  <input aria-label={`Elemento ${i + 1}: duración`} placeholder="Duración" className={cn(small, "flex-[0.7]")} maxLength={16} value={item.nota ?? ""} onChange={(e) => setItem(i, { nota: e.target.value })} />
+                )}
                 {withDetail && (
                   <input
-                    aria-label={`Elemento ${i + 1}: ${content.seccionTipo === "lista" ? "precio" : "detalle"}`}
-                    placeholder={content.seccionTipo === "lista" ? "Precio" : "Detalle"}
+                    aria-label={`Elemento ${i + 1}: ${detail.toLowerCase()}`}
+                    placeholder={detail}
                     className={cn(small, "flex-1")}
                     maxLength={30}
                     value={item.detalle}
@@ -366,21 +426,32 @@ export function CardEditor({
                   className={iconButton}
                   aria-label={`Quitar el elemento ${i + 1}`}
                   disabled={content.seccionItems.length <= MIN_ITEMS}
-                  onClick={() => onChange({ seccionItems: content.seccionItems.filter((_, j) => j !== i) })}
+                  onClick={() => removeItem(i)}
                 >
                   <Trash2 className="size-4" aria-hidden />
                 </button>
+                </div>
+                {item.foto && <Problem id={id(`foto-${item.foto}`)}>{errors[`foto-${item.foto}`]}</Problem>}
               </li>
             ))}
           </ul>
           <Problem id={id("seccion")}>{errors.seccion}</Problem>
-          {content.seccionItems.length < MAX_ITEMS && (
-            <button type="button" className={smallButton} onClick={() => onChange({ seccionItems: [...content.seccionItems, { nombre: "", detalle: "" }] })}>
+          {content.seccionItems.length < max && (
+            <button
+              type="button"
+              className={smallButton}
+              onClick={() => {
+                const foto = design.itemPhotos && freeSlot(design.itemPhotos, content.seccionItems.map((item) => item.foto));
+                onChange({ seccionItems: [...content.seccionItems, { nombre: "", detalle: "", ...(foto ? { foto } : {}) }] });
+              }}
+            >
               <Plus className="size-4" aria-hidden />
               Agregar elemento
             </button>
           )}
           {uses("seccionNota") && content.seccionTipo === "etiquetas" && text("seccionNota")}
+          {uses("galeriaUrl") && text("galeriaUrl")}
+          {uses("incluye") && <Includes id={id("incluye")} value={content.incluye} error={errors.incluye} onChange={(incluye) => onChange({ incluye })} />}
           {uses("etiquetas") && (
             <Field id={id("etiquetas")} label="Etiquetas bajo tu nombre" hint="Separadas por comas, hasta 6." tone="light">
               <TagsInput id={id("etiquetas")} value={content.etiquetas} onChange={(etiquetas) => onChange({ etiquetas })} />
@@ -390,8 +461,35 @@ export function CardEditor({
       )}
 
       <Group title="Detalles de la tarjeta impresa" hint="El frente y el reverso toman los datos de arriba. Esto sí queda impreso.">
-        {pair(uses("leyendaReverso") && "leyendaReverso", "textoChip")}
+        {/* Los reversos Premium no llevan texto junto al símbolo NFC. */}
+        {pair(uses("nombreTarjeta") && "nombreTarjeta", uses("cargoTarjeta") && "cargoTarjeta", uses("leyendaReverso") && "leyendaReverso", design.nivel === "estandar" && "textoChip")}
       </Group>
+    </div>
+  );
+}
+
+/** Meseros: renglones con palomita de lo que incluye el servicio. */
+function Includes({ id, value, error, onChange }: { id: string; value: string[]; error: string | undefined; onChange: (value: string[]) => void }) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium text-deep">Lo que incluye</p>
+      <ul className="space-y-2" id={id} tabIndex={-1}>
+        {value.map((text, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            <input aria-label={`Incluye ${i + 1}`} className={cn(small, "flex-1")} maxLength={30} value={text} onChange={(e) => onChange(value.map((t, j) => (j === i ? e.target.value : t)))} />
+            <button type="button" className={iconButton} aria-label={`Quitar «${text || `incluye ${i + 1}`}»`} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              <Trash2 className="size-4" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Problem id={id}>{error}</Problem>
+      {value.length < MAX_PREMIUM_ITEMS && (
+        <button type="button" className={smallButton} onClick={() => onChange([...value, ""])}>
+          <Plus className="size-4" aria-hidden />
+          Agregar
+        </button>
+      )}
     </div>
   );
 }

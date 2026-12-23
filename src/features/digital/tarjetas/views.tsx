@@ -5,8 +5,9 @@ import { use, useEffect, useRef, useState, useSyncExternalStore, type CSSPropert
 import { cn } from "@/lib/utils";
 import { css, fontStack, rawCss, Svg } from "./css";
 import { getCardDesign } from "./registry";
-import { consultationText, DAY_NAMES, rangesText, statusText } from "./schedule";
-import type { CardContent, CardDesign, CardPhotos, CardSlug, PymeSlug } from "./types";
+import { consultationText, DAY_NAMES, rangesText, shortStatus, statusText } from "./schedule";
+import type { PremiumPieces, PremiumTheme } from "./designs/premium/tipos";
+import type { CardContent, CardDesign, CardPhotos, CardSlug, PageStatus, PremiumBusinessSlug, PymeSlug } from "./types";
 
 /* Vistas de una tarjeta NFC: sus dos caras, su página de contacto y el lienzo completo del archivo aprobado. */
 
@@ -17,7 +18,32 @@ const own = {
   boutique: () => import("./designs/boutique"),
   "creativo-holografico": () => import("./designs/creativo"),
   "consultorio-medico": () => import("./designs/consultorio"),
-} satisfies Record<Exclude<CardSlug, PymeSlug>, () => Promise<{ default: CardDesign }>>;
+  "corporativo-circuito": () => import("./designs/premium/circuito"),
+  "corporativo-titanio": () => import("./designs/premium/titanio"),
+  "corporativo-red-de-datos": () => import("./designs/premium/red-de-datos"),
+  floreria: () => import("./designs/premium/floreria"),
+  "decoracion-de-eventos": () => import("./designs/premium/decoracion"),
+  "servicio-de-meseros": () => import("./designs/premium/meseros"),
+  "inmobiliaria-de-lujo": () => import("./designs/premium/inmobiliaria"),
+  "spa-y-bienestar": () => import("./designs/premium/spa"),
+  joyeria: () => import("./designs/premium/joyeria"),
+} satisfies Record<Exclude<CardSlug, PymeSlug | PremiumBusinessSlug>, () => Promise<{ default: CardDesign }>>;
+
+/** Los negocios Premium comparten página (PaginaPremiumNegocio): cada giro trae sus piezas y su tema. */
+const premiumBusiness: Record<PremiumBusinessSlug, () => Promise<{ piezas: PremiumPieces; tema: PremiumTheme }>> = {
+  "taqueria-premium": () => import("./designs/premium/piezas/taqueria-premium"),
+  "abarrotes-premium": () => import("./designs/premium/piezas/abarrotes-premium"),
+  "polleria-premium": () => import("./designs/premium/piezas/polleria-premium"),
+  "carniceria-premium": () => import("./designs/premium/piezas/carniceria-premium"),
+  "panaderia-premium": () => import("./designs/premium/piezas/panaderia-premium"),
+  "tortilleria-premium": () => import("./designs/premium/piezas/tortilleria-premium"),
+  "fruteria-premium": () => import("./designs/premium/piezas/fruteria-premium"),
+  "ferreteria-premium": () => import("./designs/premium/piezas/ferreteria-premium"),
+  "papeleria-premium": () => import("./designs/premium/piezas/papeleria-premium"),
+  "taller-mecanico-premium": () => import("./designs/premium/piezas/taller-mecanico-premium"),
+};
+/** Los que escriben el horario junto a la dirección y no bajo la marca. */
+const HOURS_BY_ADDRESS: CardSlug[] = ["ferreteria-premium", "papeleria-premium"];
 
 const loaded = new Map<CardSlug, Promise<CardDesign>>();
 
@@ -28,6 +54,8 @@ export function loadDesign(slug: CardSlug): Promise<CardDesign> {
     design =
       slug in own
         ? own[slug as keyof typeof own]().then((m) => m.default)
+        : slug in premiumBusiness
+          ? Promise.all([import("./designs/premium/negocio"), premiumBusiness[slug as PremiumBusinessSlug]()]).then(([{ negocioPremium }, pieces]) => negocioPremium(pieces, HOURS_BY_ADDRESS.includes(slug)))
         : Promise.all([import("./designs/pyme"), import("./designs/pyme-themes")]).then(([{ pymeDesign }, { PYME_THEMES }]) => pymeDesign(PYME_THEMES[slug as PymeSlug]));
     design.catch(() => loaded.delete(slug));
     loaded.set(slug, design);
@@ -122,10 +150,11 @@ function PageView({ design, slug, content, photos = {}, cover = false, sample = 
 
   const now = useNow();
   const info = getCardDesign(slug);
-  const text = slug === "consultorio-medico" ? consultationText : (schedule: CardContent["horario"], at: Date) => statusText(schedule, at, content.notaHorario);
+  const premium = info?.nivel === "premium";
+  const text = slug === "consultorio-medico" ? consultationText : premium ? (schedule: CardContent["horario"], at: Date) => shortStatus(schedule, at, content.notaHorario) : (schedule: CardContent["horario"], at: Date) => statusText(schedule, at, content.notaHorario);
   const hasHours = Boolean(info?.usesSchedule) && content.horario.some((day) => day.length > 0);
   // Antes de saber la hora se reserva el espacio del aviso (aparece con la animación, después de montarse).
-  const status = statusOverride ? { open: true, text: statusOverride } : !hasHours ? { open: false, text: "" } : now ? text(content.horario, now) : { open: false, text: "\u00a0" };
+  const status: PageStatus = statusOverride ? { open: true, text: statusOverride, literal: true } : !hasHours ? { open: false, text: "" } : now ? text(content.horario, now) : { open: false, text: "\u00a0" };
 
   const save = () => {
     onSave();
@@ -165,7 +194,7 @@ function PageView({ design, slug, content, photos = {}, cover = false, sample = 
         <div key={run} data-page="">
           <design.Page content={content} photos={photos} status={status} sample={sample} onSave={save} onReset={reset} onHours={() => setHours(true)} />
           <div className="tn-entrance" aria-hidden="true">
-            <design.Entrance />
+            <design.Entrance content={content} />
           </div>
         </div>
       )}

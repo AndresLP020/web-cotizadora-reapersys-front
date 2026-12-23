@@ -14,6 +14,7 @@ import type { AdminNfcDesign, ProductPage } from "@/features/admin/types";
 import { centsToInput, EmptyState, ErrorState, PageHeader, Panel, parsePesosInput, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
 import { ContactScreen, DEFAULT_NFC_COLORS, NfcCardFace } from "@/features/digital/nfc-visuals";
 import { PhoneMockup } from "@/features/digital/phone-mockup";
+import { PremiumBadge } from "@/features/digital/tarjetas/premium-badge";
 import { getCardDesign, thumbnailPath } from "@/features/digital/tarjetas/registry";
 import { cn } from "@/lib/utils";
 import { apiAssetUrl } from "@/services/digital";
@@ -119,8 +120,9 @@ export function NfcDesignsPage() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{d.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{d.demoUrl || "Sin demo"}</span>
-                        <span className="mt-1 block">
+                        <span className="mt-1 flex items-center gap-2">
                           <StatusPill status={d.status} label={d.status === "published" ? "Publicado" : "Borrador"} />
+                          {d.nivel === "premium" && <PremiumBadge />}
                         </span>
                       </span>
                     </button>
@@ -365,49 +367,60 @@ function PricingPanel({ canWrite }: { canWrite: boolean }) {
   );
 }
 
+/** Un renglón por nivel: los Premium tienen su propio precio, independiente del estándar. */
+const PRICE_ROWS = [
+  { key: "unitPriceCents", label: "Estándar" },
+  { key: "premiumUnitPriceCents", label: "Premium" },
+] as const;
+type PriceKey = (typeof PRICE_ROWS)[number]["key"];
+type PriceBody = { quantity: number } & Record<PriceKey, number | null>;
+const PRICED = [1, 10, 25];
+
 function PricingForm({ tiers, canWrite }: { tiers: NfcPriceTier[]; canWrite: boolean }) {
   const uid = useId();
   const queryClient = useQueryClient();
-  const [values, setValues] = useState<Record<number, string>>(() => Object.fromEntries(tiers.map((t) => [t.quantity, centsToInput(t.unitPriceCents)])));
+  const [values, setValues] = useState<Record<string, string>>(() =>
+    Object.fromEntries(tiers.flatMap((t) => PRICE_ROWS.map(({ key }) => [`${key}-${t.quantity}`, centsToInput(t[key] ?? null)]))),
+  );
   const [problem, setProblem] = useState<string | null>(null);
   const save = useAdminMutation({
-    mutationFn: (list: { quantity: number; unitPriceCents: number | null }[]) => adminApi.send("PUT", "/admin/nfc-pricing", { tiers: list }),
+    mutationFn: (list: PriceBody[]) => adminApi.send("PUT", "/admin/nfc-pricing", { tiers: list }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ["admin", "nfc-pricing"] }),
   });
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     setProblem(null);
-    const parsed = [1, 10, 25].map((quantity) => {
-      const raw = (values[quantity] ?? "").trim();
-      return { quantity, unitPriceCents: raw === "" ? null : parsePesosInput(raw), raw };
-    });
-    if (parsed.some((t) => t.raw !== "" && t.unitPriceCents === null)) return setProblem("Revisa los precios.");
-    save.mutate(parsed.map(({ quantity, unitPriceCents }) => ({ quantity, unitPriceCents })));
+    const read = (key: PriceKey, quantity: number) => (values[`${key}-${quantity}`] ?? "").trim();
+    const cents = (raw: string) => (raw === "" ? null : parsePesosInput(raw));
+    if (PRICED.some((q) => PRICE_ROWS.some(({ key }) => read(key, q) !== "" && cents(read(key, q)) === null))) return setProblem("Revisa los precios.");
+    save.mutate(PRICED.map((quantity) => ({ quantity, unitPriceCents: cents(read("unitPriceCents", quantity)), premiumUnitPriceCents: cents(read("premiumUnitPriceCents", quantity)) })));
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4 p-5">
-      <fieldset disabled={!canWrite} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[1, 10, 25].map((quantity) => (
-          <div key={quantity} className="space-y-1.5">
-            <Label htmlFor={`${uid}-${quantity}`}>
-              {quantity} {quantity === 1 ? "tarjeta" : "tarjetas"}
-            </Label>
-            <Input
-              id={`${uid}-${quantity}`}
-              inputMode="decimal"
-              placeholder="Por cotizar"
-              value={values[quantity] ?? ""}
-              onChange={(e) => setValues((v) => ({ ...v, [quantity]: e.target.value }))}
-            />
+    <form onSubmit={submit} className="space-y-5 p-5">
+      {PRICE_ROWS.map(({ key, label }) => (
+        <fieldset key={key} disabled={!canWrite}>
+          <legend className="mb-2 text-sm font-semibold">{label}</legend>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {PRICED.map((quantity) => {
+              const field = `${key}-${quantity}`;
+              return (
+                <div key={quantity} className="space-y-1.5">
+                  <Label htmlFor={`${uid}-${field}`}>
+                    {quantity} {quantity === 1 ? "tarjeta" : "tarjetas"}
+                  </Label>
+                  <Input id={`${uid}-${field}`} inputMode="decimal" placeholder="Por cotizar" value={values[field] ?? ""} onChange={(e) => setValues((v) => ({ ...v, [field]: e.target.value }))} />
+                </div>
+              );
+            })}
+            <div className="space-y-1.5">
+              <p className="text-sm font-medium">50 o más</p>
+              <p className="flex h-9 items-center text-sm text-muted-foreground">Se cotiza</p>
+            </div>
           </div>
-        ))}
-        <div className="space-y-1.5">
-          <Label>50 o más</Label>
-          <p className="flex h-9 items-center text-sm text-muted-foreground">Se cotiza</p>
-        </div>
-      </fieldset>
+        </fieldset>
+      ))}
       <p className="text-xs text-muted-foreground">Precio por tarjeta en MXN. Vacío = «Por cotizar».</p>
       {(problem || save.error) && (problem ? <p role="alert" className="text-sm text-magenta">{problem}</p> : <ErrorState error={save.error} />)}
       {canWrite && (

@@ -20,7 +20,7 @@ export interface NewPhoto {
 
 /** Agrega las fotos al formulario; el orden coincide con `photoSlots` del JSON. */
 export function appendPhotos(form: FormData, photos: NewPhoto[]) {
-  for (const { slot, file } of photos) form.append("photos", file, `${slot}.jpg`);
+  for (const { slot, file } of photos) form.append("photos", file, slot === "presentacion" ? "presentacion.pdf" : `${slot}.jpg`);
 }
 
 export function saveCard(slug: string, key: string, data: { content: CardContent; keep: PhotoSlot[]; photos: NewPhoto[]; share: Blob | null }) {

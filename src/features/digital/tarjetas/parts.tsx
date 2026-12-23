@@ -1,8 +1,8 @@
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { type CSSProperties, type MouseEvent, type ReactNode, useState } from "react";
 import { css } from "./css";
-import { Icon, LINK_ICONS } from "./icons";
+import { Icon, type IconName, LINK_ICONS } from "./icons";
 import { quickLinkUrl } from "./links";
-import type { CardContent, QuickLink } from "./types";
+import type { CardContent, LinkType, QuickLink } from "./types";
 
 /* Piezas que comparten las páginas de los diseños. */
 
@@ -39,6 +39,8 @@ export function QuickLinks({
   stroke,
   strokeWidth,
   cap,
+  size,
+  icons = LINK_ICONS,
 }: {
   content: CardContent;
   sample: boolean;
@@ -49,10 +51,34 @@ export function QuickLinks({
   stroke: string;
   strokeWidth?: number;
   cap?: boolean;
+  size?: number;
+  icons?: Record<LinkType, IconName>;
 }) {
+  const [copied, setCopied] = useState(false);
+  // Hoja para compartir del celular; donde no existe (computadora), copia el enlace.
+  const share = async () => {
+    const url = window.location.origin + window.location.pathname;
+    try {
+      if (navigator.share) return await navigator.share({ title: content.nombreNegocio, url });
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // La persona cerró la hoja de compartir o el navegador no dio permiso: no hay nada que avisar.
+    }
+  };
   const links = content.accesos.map((link) => ({ link, href: quickLinkUrl(link, content) })).filter(({ href }) => sample || href !== null);
   if (links.length === 0) return null;
-  const open = (link: QuickLink) => (link.tipo === "horario" ? { onClick: (e: MouseEvent) => (e.preventDefault(), onHours()) } : {});
+  const open = (link: QuickLink) =>
+    link.tipo === "horario" || link.tipo === "compartir"
+      ? {
+          onClick: (e: MouseEvent) => {
+            e.preventDefault();
+            if (link.tipo === "horario") onHours();
+            else void share();
+          },
+        }
+      : {};
   return (
     <div style={css(row)}>
       {links.map(({ link, href }, index) => {
@@ -60,9 +86,9 @@ export function QuickLinks({
         return (
           <a key={index} href={href ?? undefined} style={css(item)} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...open(link)}>
             <span style={css(icon)}>
-              <Icon name={LINK_ICONS[link.tipo]} stroke={stroke} width={strokeWidth} cap={cap} />
+              <Icon name={icons[link.tipo]} stroke={stroke} width={strokeWidth} cap={cap} size={size} />
             </span>
-            {link.etiqueta}
+            {copied && link.tipo === "compartir" ? "Copiado" : link.etiqueta}
           </a>
         );
       })}

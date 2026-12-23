@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { FieldErrors } from "../order-contact";
 import type { NewPhoto } from "./cards-client";
-import { preparePhoto } from "./photos";
+import { checkPresentation, preparePhoto } from "./photos";
 import type { CardContent, CardPhotos, PhotoSlot } from "./types";
 
 /** Estado del editor: contenido, fotos (guardadas o recién elegidas) y problemas por campo. */
@@ -34,14 +34,14 @@ export function useCardForm(initial: CardContent, saved: CardPhotos = {}) {
       return;
     }
     try {
-      const blob = await preparePhoto(file);
+      const blob = slot === "presentacion" ? await checkPresentation(file) : await preparePhoto(file);
       const url = URL.createObjectURL(blob);
       urls.current.push(url);
       setPhotos((p) => ({ ...p, [slot]: url }));
       setFiles((f) => ({ ...f, [slot]: blob }));
       setErrors((e) => ({ ...e, [key]: undefined }));
     } catch (error) {
-      setErrors((e) => ({ ...e, [key]: error instanceof Error ? error.message : "No se pudo leer la foto." }));
+      setErrors((e) => ({ ...e, [key]: error instanceof Error ? error.message : "No se pudo leer el archivo." }));
     }
   };
   const newPhotos = (): NewPhoto[] => (Object.entries(files) as [PhotoSlot, Blob | undefined][]).flatMap(([slot, file]) => (file ? [{ slot, file }] : []));

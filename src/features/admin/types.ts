@@ -336,6 +336,7 @@ export interface AdminNfcDesign {
   id: string;
   slug: string;
   name: string;
+  nivel: "estandar" | "premium";
   demoUrl: string;
   colors: NfcColors;
   frontImagePath: string | null;

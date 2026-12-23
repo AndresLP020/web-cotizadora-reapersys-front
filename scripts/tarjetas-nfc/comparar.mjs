@@ -1,5 +1,5 @@
 /**
- * Compara los 16 diseños de tarjetas NFC con sus archivos aprobados, píxel por píxel, sobre el lienzo de 970×844 (frente,
+ * Compara los 35 diseños (16 estándar y 19 Premium) de tarjetas NFC con sus archivos aprobados, píxel por píxel, sobre el lienzo de 970×844 (frente,
  * reverso y página) y en varios momentos: portada, animación de entrada, página terminada, aviso de contacto guardado y
  * «Ver de nuevo». Para que ambos lados muestren el mismo instante se pausan todas las animaciones y se llevan al mismo
  * tiempo (Web Animations API).
@@ -42,6 +42,25 @@ const DESIGNS = [
   ["ferreteria", "pymes/14-ferreteria.html"],
   ["papeleria", "pymes/15-papeleria.html"],
   ["taller-mecanico", "pymes/16-taller-mecanico.html"],
+  ["corporativo-circuito", "premium/corporativo/17-corporativo-circuito.html"],
+  ["corporativo-titanio", "premium/corporativo/18-corporativo-titanio.html"],
+  ["corporativo-red-de-datos", "premium/corporativo/19-corporativo-red-de-datos.html"],
+  ["floreria", "premium/eventos-y-servicios/20-floreria.html"],
+  ["decoracion-de-eventos", "premium/eventos-y-servicios/21-decoracion-de-eventos.html"],
+  ["servicio-de-meseros", "premium/eventos-y-servicios/22-servicio-de-meseros.html"],
+  ["inmobiliaria-de-lujo", "premium/exclusivos/23-inmobiliaria-de-lujo.html"],
+  ["spa-y-bienestar", "premium/exclusivos/24-spa-y-bienestar.html"],
+  ["joyeria", "premium/exclusivos/25-joyeria.html"],
+  ["taqueria-premium", "premium/negocios/26-taqueria.html"],
+  ["abarrotes-premium", "premium/negocios/27-abarrotes.html"],
+  ["polleria-premium", "premium/negocios/28-polleria.html"],
+  ["carniceria-premium", "premium/negocios/29-carniceria.html"],
+  ["panaderia-premium", "premium/negocios/30-panaderia.html"],
+  ["tortilleria-premium", "premium/negocios/31-tortilleria.html"],
+  ["fruteria-premium", "premium/negocios/32-fruteria.html"],
+  ["ferreteria-premium", "premium/negocios/33-ferreteria.html"],
+  ["papeleria-premium", "premium/negocios/34-papeleria.html"],
+  ["taller-mecanico-premium", "premium/negocios/35-taller-mecanico.html"],
 ];
 const wanted = process.argv.slice(2);
 const queue = DESIGNS.filter(([slug]) => wanted.length === 0 || wanted.includes(slug));
@@ -68,10 +87,14 @@ const launch = () =>
   });
 
 const freezeAt = (page, ms) =>
-  page.evaluate((t) => {
-    for (const a of document.getAnimations()) {
-      a.pause();
-      a.currentTime = t;
+  page.evaluate(async (t) => {
+    // Dos veces y con cuadros de por medio: que el compositor suelte la animación en curso y pinte el instante pausado.
+    for (let pass = 0; pass < 2; pass++) {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = t + 1 - pass;
+      }
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     }
   }, ms);
 const tap = async (page, text) => {
@@ -102,6 +125,8 @@ async function moments(page) {
   const shots = [];
   const shot = async (name) => shots.push({ name, png: await page.screenshot({ encoding: "base64" }) });
   await freezeAt(page, 900);
+  // La primera captura puede traer un cuadro anterior a la pausa: se descarta.
+  await page.screenshot({ encoding: "base64" });
   await shot("portada");
   await tap(page, "simular toque nfc");
   // Los textos de la página pueden estrenar un peso de la tipografía.

@@ -83,6 +83,8 @@ export interface NfcColors {
 export interface PublicNfcDesign {
   slug: string;
   name: string;
+  /** Los Premium llevan insignia, filtro y precio propios. */
+  nivel?: "estandar" | "premium";
   demoUrl: string;
   colors: NfcColors;
   frontImagePath: string | null;
@@ -96,6 +98,8 @@ export interface NfcPriceTier {
   quantity: NfcQuantity;
   /** Precio por tarjeta; null = «Por cotizar». */
   unitPriceCents: number | null;
+  /** Precio por tarjeta de los diseños Premium; null = «Por cotizar». */
+  premiumUnitPriceCents: number | null;
   quoteOnly: boolean;
 }
 
