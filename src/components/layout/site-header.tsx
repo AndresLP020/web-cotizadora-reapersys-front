@@ -4,7 +4,7 @@ import { ArrowRight, LockKeyhole, Menu, Store } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -33,8 +33,16 @@ export function SiteHeader() {
   );
 }
 
+const noopSubscribe = () => () => {};
+
+/**
+ * El enlace activo se marca ya hidratado: al regenerar el inicio, Vercel no reporta la ruta "/"
+ * y el HTML del servidor no coincidiría con el del navegador (error 418 de React).
+ */
 function SiteHeaderWithPath() {
-  return <SiteHeaderView pathname={usePathname()} />;
+  const pathname = usePathname();
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  return <SiteHeaderView pathname={hydrated ? pathname : null} />;
 }
 
 function SiteHeaderView({ pathname }: { pathname: string | null }) {
