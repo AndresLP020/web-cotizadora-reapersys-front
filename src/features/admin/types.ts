@@ -1,3 +1,4 @@
+import type { CardContent } from "@/features/digital/tarjetas/types";
 import type { NfcAudience, NfcColors, NfcInclude, TemplateColors, TemplateField } from "@/types/digital";
 /** Contratos de la API administrativa. Los importes son centavos calculados por el backend. */
 import type { PackageCategory } from "@/types/catalog";
@@ -373,13 +374,26 @@ export interface AdminDigitalOrder {
     quantity: number;
     unitPriceCents: number | null;
     fields: { key: string | null; label: string; value: string }[];
-    photos: { fileId: string; contentType: string; size: number; path: string }[];
+    photos: { fileId: string; contentType: string; size: number; slot?: string | null; path: string }[];
     /** Canción que subió el cliente (detalles que dibuja el sitio). */
     audio?: { contentType: string; size: number; path: string } | null;
     /** Detalle publicado en el sitio (/d/[slug]). */
     gift?: { slug: string; url: string } | null;
     /** La plantilla la dibuja el sitio: se entrega publicando su detalle. */
     siteRendered?: boolean;
+    /** Tarjeta NFC que dibuja el sitio: los datos del pedido. */
+    card?: Partial<CardContent> | null;
+    /** Su página publicada (/t/[slug]) con lo último que guardó el cliente. */
+    publishedCard?: {
+      slug: string;
+      url: string;
+      /** Dirección que se graba en el chip (cuenta los toques aparte). */
+      chipUrl: string;
+      status: "published" | "paused";
+      visits: { nfc: number; link: number; lastAt: string | null };
+      content: Partial<CardContent>;
+      updatedAt: string;
+    } | null;
     audience: NfcAudience | null;
     includes: NfcInclude[];
     fulfillment: FulfillmentStatus;

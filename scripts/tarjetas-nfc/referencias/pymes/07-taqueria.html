@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta NFC · Taquería</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#lienzo{position:absolute;left:50%;top:50%;width:970px;height:844px;margin:-422px 0 0 -485px;transform-origin:center}
+[aria-hidden="true"]{pointer-events:none}
+button,a{font:inherit;cursor:pointer}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes toast{from{opacity:0;transform:translateY(-30px)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wave{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes trompo{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes drop{from{transform:translateY(-90px)}}
+@keyframes burst{0%{transform:scale(0)}70%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lienzo">
+<div style="width: 970px; height: 844px; display: flex; background: #F3E9D6; font-family: 'Nunito', sans-serif">
+  <div style="width: 560px; position: relative; flex-shrink: 0">
+    <p style="position: absolute; left: 50px; top: 52px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B5A44">FRENTE</p>
+    <div style="position: absolute; left: 50px; top: 80px; width: 460px; height: 290px; box-sizing: border-box; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); background: #231A12; display: flex; align-items: center; gap: 24px; padding: 0 40px">
+      <div style="flex-shrink: 0"><svg aria-hidden="true" width="130" height="130" viewBox="0 0 100 100"><path d="M10 70 A40 40 0 0 1 90 70 Z" fill="#F4C04E"/><path d="M18 64 A32 32 0 0 1 82 64" fill="none" stroke="#2E9E4F" stroke-width="9" stroke-linecap="round"/><circle cx="34" cy="52" r="6" fill="#D62828"/><circle cx="52" cy="46" r="6" fill="#D62828"/><circle cx="68" cy="54" r="6" fill="#D62828"/><circle cx="44" cy="58" r="3" fill="#FFF"/><circle cx="60" cy="58" r="3" fill="#FFF"/><path d="M10 70 A40 40 0 0 1 90 70" fill="none" stroke="#C88A1E" stroke-width="4"/></svg></div>
+      <div><p style="margin: 0; font-family: 'Lilita One', sans-serif; font-size: 40px; line-height: .98; color: #FFC72C">Tacos El Güero</p><p style="margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.22em; color: #F28B82">AL PASTOR DESDE 1998</p></div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 412px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B5A44">REVERSO</p>
+    <div style="position: absolute; left: 50px; top: 440px; width: 460px; height: 290px; border-radius: 18px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.3); box-sizing: border-box; background: #FFC72C; padding: 34px 36px; color: #231A12">
+      <p style="margin: 0; font-family: 'Lilita One', sans-serif; font-size: 34px; line-height: 1">Don Ramiro</p>
+      <p style="margin: 8px 0 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; color: #B3261E">TAQUERO</p>
+      <div style="margin-top: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 13px"><span>+52 33 1111 2222</span><span>Av. Juárez 45, Guadalajara</span><span>@tacoselguero</span></div>
+      <div style="position: absolute; right: 30px; bottom: 26px; display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"><path d="M14 12a12 12 0 0 1 0 16"/><path d="M20 8a18 18 0 0 1 0 24"/><path d="M26 4a24 24 0 0 1 0 32"/><circle cx="9" cy="20" r="2.5" fill="#B3261E" stroke="none"/></svg><span style="font-size: 9px; font-weight: 700; letter-spacing: 0.16em; color: #B3261E">ACERCA TU CELULAR</span></div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 770px; margin: 0; font-size: 12px; color: #6B5A44">PVC con impresión a color, acabado mate · 85.6 × 54 mm · chip NFC</p>
+  </div>
+  <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #FFF8E8; color: #231A12">
+    <template data-if="cover">
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 110px 30px 56px; box-sizing: border-box; text-align: center; background: radial-gradient(ellipse at 50% 40%, #3A2A1A, #160F09 75%)">
+        <div style="height: 280px; display: flex; align-items: center; justify-content: center"><div style="perspective: 600px"><div style="position: relative; width: 150px; height: 250px; transform-style: preserve-3d; animation: trompo 2.4s linear infinite"><div style="position: absolute; left: 40.0px; top: 40px; width: 70px; height: 24px; border-radius: 12px; background: #C2410C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 27.0px; top: 62px; width: 96px; height: 24px; border-radius: 12px; background: #B91C1C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 17.0px; top: 84px; width: 116px; height: 24px; border-radius: 12px; background: #C2410C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 12.0px; top: 106px; width: 126px; height: 24px; border-radius: 12px; background: #9A3412; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 15.0px; top: 128px; width: 120px; height: 24px; border-radius: 12px; background: #B91C1C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 23.0px; top: 150px; width: 104px; height: 24px; border-radius: 12px; background: #C2410C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 32.0px; top: 172px; width: 86px; height: 24px; border-radius: 12px; background: #9A3412; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 44.0px; top: 194px; width: 62px; height: 24px; border-radius: 12px; background: #B91C1C; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2)"></div><div style="position: absolute; left: 50px; top: 0; width: 50px; height: 44px; border-radius: 50% 50% 40% 40%; background: #FACC15; box-shadow: inset 0 -6px 0 #CA8A04"></div><div style="position: absolute; left: 72px; top: 0; width: 6px; height: 250px; background: #9CA3AF; transform: translateZ(-1px)"></div></div></div><div aria-hidden="true" style="position: absolute; margin-top: 230px; width: 160px; height: 40px; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,120,0,.5), transparent 70%)"></div></div>
+        <p style="margin: 36px 0 0; font-family: 'Lilita One', sans-serif; font-size: 32px; line-height: 1.1; color: #FFC72C">Acerca la tarjeta y pide tus tacos</p>
+        <p style="margin: 10px 0 0; font-size: 14px; color: #D9C39A">Sin descargar apps: se abre al tocar tu celular.</p>
+        <div style="flex-grow: 1"></div>
+        <button data-on="open" style="height: 54px; padding: 0 30px; border: none; border-radius: 14px; background: #D62828; color: #FFF; font-size: 15px; font-weight: 800">Simular toque NFC</button>
+      </div>
+    </template>
+    <template data-if="page">
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; padding: 0 0 20px; box-sizing: border-box; background: #FFF8E8">
+        <div style="height: 186px; padding: 0 22px; background: #231A12; display: flex; align-items: center; gap: 16px; animation: fade .4s ease-out 1.30s both">
+          <div style="flex-shrink: 0; animation: up .6s cubic-bezier(.3,1.5,.5,1) 1.40s both"><svg aria-hidden="true" width="92" height="92" viewBox="0 0 100 100"><path d="M10 70 A40 40 0 0 1 90 70 Z" fill="#F4C04E"/><path d="M18 64 A32 32 0 0 1 82 64" fill="none" stroke="#2E9E4F" stroke-width="9" stroke-linecap="round"/><circle cx="34" cy="52" r="6" fill="#D62828"/><circle cx="52" cy="46" r="6" fill="#D62828"/><circle cx="68" cy="54" r="6" fill="#D62828"/><circle cx="44" cy="58" r="3" fill="#FFF"/><circle cx="60" cy="58" r="3" fill="#FFF"/><path d="M10 70 A40 40 0 0 1 90 70" fill="none" stroke="#C88A1E" stroke-width="4"/></svg></div>
+          <div style="animation: up .6s ease-out 1.45s both"><h1 style="margin: 0; font-family: 'Lilita One', sans-serif; font-weight: 400; font-size: 34px; line-height: 1; color: #FFC72C">Tacos El Güero</h1><p style="margin: 8px 0 0; font-size: 13px; font-weight: 600; color: #F3DDB0">Don Ramiro · Taquero</p></div>
+        </div>
+        <div style="padding: 0 22px">
+          <div style="margin: -19px auto 0; width: max-content; max-width: 100%; box-sizing: border-box; padding: 9px 16px; border-radius: 999px; background: #FFFFFF; color: #1F2937; box-shadow: 0 6px 16px rgba(0,0,0,.14); display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; animation: up .5s ease-out 1.55s both"><span style="width: 9px; height: 9px; border-radius: 50%; background: #16A34A"></span>Abierto hoy hasta las 2:00 a. m.</div>
+          <div style="margin-top: 16px; display: flex; justify-content: space-between; animation: up .5s ease-out 1.60s both"><a href="tel:+523311112222" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; text-decoration: none; color: #231A12; font-size: 12px; font-weight: 700"><span style="width: 50px; height: 50px; border-radius: 14px; background: #FCE7B8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#231A12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>Llamar</a><a href="https://wa.me/523311112222" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; text-decoration: none; color: #231A12; font-size: 12px; font-weight: 700"><span style="width: 50px; height: 50px; border-radius: 14px; background: #FCE7B8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#231A12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg></span>WhatsApp</a><a href="https://maps.google.com" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; text-decoration: none; color: #231A12; font-size: 12px; font-weight: 700"><span style="width: 50px; height: 50px; border-radius: 14px; background: #FCE7B8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#231A12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>Llegar</a><a href="https://instagram.com" style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px; text-decoration: none; color: #231A12; font-size: 12px; font-weight: 700"><span style="width: 50px; height: 50px; border-radius: 14px; background: #FCE7B8; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#231A12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8"/></svg></span>Instagram</a></div>
+          <a href="https://wa.me/523311112222" style="margin-top: 14px; height: 54px; border-radius: 14px; background: #D62828; color: #FFF; text-decoration: none; font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; animation: up .5s ease-out 1.68s both"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg>Pedir por WhatsApp</a>
+          <p style="margin: 18px 0 6px; font-family: 'Lilita One', sans-serif; font-size: 20px; color: #231A12; animation: fade .5s ease-out 1.75s both">El menú</p>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px dashed #E5CF9E; font-size: 15px; animation: up .5s ease-out 1.80s both"><span>Taco al pastor</span><span style="font-family: 'Lilita One', sans-serif; font-size: 20px; color: #D62828">$20</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px dashed #E5CF9E; font-size: 15px; animation: up .5s ease-out 1.88s both"><span>Taco de suadero</span><span style="font-family: 'Lilita One', sans-serif; font-size: 20px; color: #D62828">$22</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px dashed #E5CF9E; font-size: 15px; animation: up .5s ease-out 1.96s both"><span>Gringa</span><span style="font-family: 'Lilita One', sans-serif; font-size: 20px; color: #D62828">$55</span></div><div style="display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0; border-bottom: 1px dashed #E5CF9E; font-size: 15px; animation: up .5s ease-out 2.04s both"><span>Orden de 5 + refresco</span><span style="font-family: 'Lilita One', sans-serif; font-size: 20px; color: #D62828">$110</span></div>
+          <button data-on="save" style="margin-top: 14px; width: 100%; height: 48px; border: 1.5px solid #231A12; border-radius: 14px; background: transparent; color: #231A12; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; animation: up .5s ease-out 2.20s both"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#231A12" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>Guardar contacto</button>
+          <p style="margin: 14px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: #6B5A44; animation: fade .5s ease-out 2.30s both"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B5A44" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Av. Juárez 45, Guadalajara</p>
+        </div>
+        <div style="flex-grow: 1"></div>
+        <div style="padding: 0 22px; display: flex; justify-content: space-between; align-items: center"><button data-on="reset" style="height: 36px; padding: 0 14px; border: 1px solid #E5CF9E; border-radius: 999px; background: transparent; color: #6B5A44; font-size: 12px">Ver de nuevo</button><span style="font-size: 11px; color: #6B5A44">Tarjeta NFC · ReaperSys</span></div>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; display: flex; gap: 4px; padding: 0 4px; animation: fade .3s ease-out 1.1s reverse both"><div style="flex: 1; height: 70px; background: #D62828; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.00s both"></div><div style="flex: 1; height: 70px; background: #FFC72C; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.06s both"></div><div style="flex: 1; height: 70px; background: #2E9E4F; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.12s both"></div><div style="flex: 1; height: 70px; background: #E040A0; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.18s both"></div><div style="flex: 1; height: 70px; background: #3B82F6; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.24s both"></div><div style="flex: 1; height: 70px; background: #D62828; clip-path: polygon(0 0,100% 0,100% 70%,50% 100%,0 70%); animation: drop .5s cubic-bezier(.3,1.5,.5,1) 0.30s both"></div></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: #D62828; animation: burst 1s ease-out .1s both"></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: #FFC72C; animation: burst 1s ease-out .3s both"></div>
+      <div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: #2E9E4F; animation: burst 1s ease-out .5s both"></div>
+    </template>
+    <template data-if="saved">
+      <div role="status" style="position: absolute; left: 20px; right: 20px; top: 18px; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toast .4s ease-out both; background: #231A12; color: #FFF8E8"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC72C" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10" pathLength="1" stroke-dasharray="1" style="animation: draw .5s ease-out .2s both"/></svg>Contacto guardado en tu agenda</div>
+    </template>
+  </div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(){this.state={}}setState(s){Object.assign(this.state,s);render()}}
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const s = this.state || {};
+    return {
+      cover: !s.t, page: !!s.t, saved: !!s.saved,
+      open: () => this.setState({ t: true }),
+      save: () => { clearTimeout(this.tt); this.setState({ saved: true }); this.tt = setTimeout(() => this.setState({ saved: false }), 2400); },
+      reset: () => { clearTimeout(this.tt); this.setState({ t: false, saved: false }); }
+    };
+  }
+}
+
+const comp=new Component();
+function render(){
+  const v=comp.renderVals();
+  document.querySelectorAll('template[data-if]').forEach(t=>{
+    const on=!!v[t.dataset.if];
+    if(on&&!t._nodes){const f=t.content.cloneNode(true);t._nodes=[...f.childNodes];t.after(f)}
+    else if(!on&&t._nodes){t._nodes.forEach(n=>n.remove());t._nodes=null}
+  });
+  document.querySelectorAll('[data-on]').forEach(b=>{b.onclick=()=>v[b.dataset.on]()});
+  document.querySelectorAll('[data-t]').forEach(s=>{s.textContent=v[s.dataset.t]});
+  const r=document.getElementById('lienzo');Object.keys(v).forEach(k=>{if(typeof v[k]==='number')r.style.setProperty('--'+k,v[k])});
+}
+function fit(){const s=Math.min(innerWidth/970,innerHeight/844);document.getElementById('lienzo').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

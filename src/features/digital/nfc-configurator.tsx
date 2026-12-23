@@ -2,8 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { Suspense, useEffect, useId, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch } from "@/lib/api-client";
 import { publicEnv } from "@/lib/env";
@@ -16,8 +17,13 @@ import { ContactScreen, NfcCardFace } from "./nfc-visuals";
 import { ContactFields, type ContactValues, describeOrderError, emptyContact, type FieldErrors, validateContact } from "./order-contact";
 import { PhoneMockup } from "./phone-mockup";
 import { SAMPLE_NFC } from "./sample-content";
+import { type CardFilter, NfcGallery } from "./tarjetas/card-gallery";
+import { cardFontsClassName } from "./tarjetas/fonts";
+import { getCardDesign } from "./tarjetas/registry";
+import { downloadPreviewVCard } from "./tarjetas/save-contact";
+import { CardFace, CardPage } from "./tarjetas/views";
 
-/** Diseños base (los mismos del seed) mientras no haya diseños publicados con su demo. */
+/** Diseños base (los mismos del seed) mientras no haya otros publicados con su demo, además de los que dibuja el sitio. */
 export const FALLBACK_DESIGNS: PublicNfcDesign[] = [
   { slug: "ejecutivo", name: "Ejecutivo", card: "#0A0D16", line: "#1E2433", ink: "#F5F7FB", muted: "#A9B1C6", accent: "#7DD3FC", onAccent: "#06212F", btn: "#0A0F1E" },
   { slug: "minimal", name: "Minimal", card: "#F4F3EF", line: "#DDDAD2", ink: "#111111", muted: "#555555", accent: "#111111", onAccent: "#F4F3EF", btn: "#111111" },
@@ -67,11 +73,16 @@ export function NfcConfigurator({
   tiers: NfcPriceTier[];
   privacyNoticeAvailable: boolean;
 }) {
-  const designs = published.length > 0 ? published : FALLBACK_DESIGNS;
+  const designs = published.some((d) => !getCardDesign(d.slug)) ? published : [...published, ...FALLBACK_DESIGNS];
   const params = useSearchParams();
   const design = designs.find((d) => d.slug === params.get("diseno")) ?? designs[0]!;
+  // Diseños que dibuja el sitio: vista previa real y editor propio (/tarjetas-nfc/personalizar/[slug]).
+  const site = getCardDesign(design.slug);
+  const filterParam = params.get("tipo");
+  const filter: CardFilter = filterParam === "profesionales" || filterParam === "pymes" ? filterParam : "todos";
+  const stage = useRef<HTMLDivElement>(null);
   const audienceParam = params.get("para") as NfcAudience | null;
-  const audience: NfcAudience = audienceParam && AUDIENCES.includes(audienceParam) ? audienceParam : "person";
+  const audience: NfcAudience = audienceParam && AUDIENCES.includes(audienceParam) ? audienceParam : site?.category === "pymes" ? "business" : "person";
   const quantityParam = Number(params.get("cantidad"));
   const quantity: NfcQuantity = QUANTITIES.includes(quantityParam as NfcQuantity) ? (quantityParam as NfcQuantity) : 1;
   const [includes, setIncludes] = useState<NfcInclude[]>(DEFAULT_INCLUDES);
@@ -81,7 +92,8 @@ export function NfcConfigurator({
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString());
-    next.set(key, value);
+    if (value) next.set(key, value);
+    else next.delete(key);
     window.history.replaceState(null, "", `${window.location.pathname}?${next.toString()}${window.location.hash}`);
   };
 
@@ -101,7 +113,18 @@ export function NfcConfigurator({
           Elige un diseño y mira el resultado
         </h2>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <NfcGallery
+          designs={designs}
+          selected={design.slug}
+          filter={filter}
+          onFilter={(value) => setParam("tipo", value === "todos" ? "" : value)}
+          onSelect={(slug) => {
+            setParam("diseno", slug);
+            stage.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+          }}
+        />
+
+        <div ref={stage} className="mt-10 grid scroll-mt-24 gap-6 lg:grid-cols-[1.2fr_1fr]">
           {/* Escenario */}
           <div className="min-w-0 rounded-[28px] bg-nfc-panel p-5 text-night-text sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -129,30 +152,56 @@ export function NfcConfigurator({
                   className="relative transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
                   style={{ transform: side === "back" ? "rotateY(180deg)" : "none", width: stageWidth, aspectRatio: "85.6 / 54" }}
                 >
-                  <NfcCardFace
-                    width={stageWidth}
-                    colors={design.colors}
-                    side="front"
-                    frontImage={apiAssetUrl(design.frontImagePath)}
-                    className="absolute inset-0 [backface-visibility:hidden]"
-                  />
-                  <NfcCardFace
-                    width={stageWidth}
-                    colors={design.colors}
-                    side="back"
-                    qrValue={qrValue}
-                    backImage={apiAssetUrl(design.backImagePath)}
-                    className="absolute inset-0 [backface-visibility:hidden]"
-                    style={{ transform: "rotateY(180deg)" }}
-                  />
+                  {site ? (
+                    <Suspense>
+                      {(["front", "back"] as const).map((face) => (
+                        <div
+                          key={face}
+                          className={cn(cardFontsClassName, "absolute inset-0 [backface-visibility:hidden]")}
+                          style={face === "back" ? { transform: "rotateY(180deg)" } : undefined}
+                        >
+                          <CardFace slug={site.slug} content={site.defaults} side={face} shadow />
+                        </div>
+                      ))}
+                    </Suspense>
+                  ) : (
+                    <>
+                      <NfcCardFace
+                        width={stageWidth}
+                        colors={design.colors}
+                        side="front"
+                        frontImage={apiAssetUrl(design.frontImagePath)}
+                        className="absolute inset-0 [backface-visibility:hidden]"
+                      />
+                      <NfcCardFace
+                        width={stageWidth}
+                        colors={design.colors}
+                        side="back"
+                        qrValue={qrValue}
+                        backImage={apiAssetUrl(design.backImagePath)}
+                        className="absolute inset-0 [backface-visibility:hidden]"
+                        style={{ transform: "rotateY(180deg)" }}
+                      />
+                    </>
+                  )}
                 </div>
                 <p className="sr-only" aria-live="polite">
-                  {side === "front" ? `Frente de la tarjeta, diseño ${design.name}` : `Reverso de la tarjeta con un código QR que abre ${qrValue}`}
+                  {side === "front" ? `Frente de la tarjeta, diseño ${design.name}` : site ? `Reverso de la tarjeta, diseño ${design.name}` : `Reverso de la tarjeta con un código QR que abre ${qrValue}`}
                 </p>
               </div>
-              <PhoneMockup width={170} label={`Página de contacto en el diseño ${design.name}`}>
-                <ContactScreen colors={design.colors} variant="full" scale={0.78} />
-              </PhoneMockup>
+              {site ? (
+                <PhoneMockup width={250} interactive label={`Página de contacto de ejemplo en el diseño ${design.name}`}>
+                  <div key={site.slug} className={cn(cardFontsClassName, "h-full overflow-y-auto overscroll-contain [scrollbar-width:none]")}>
+                    <Suspense>
+                      <CardPage slug={site.slug} content={site.defaults} cover sample onSave={() => void downloadPreviewVCard(site.defaults)} />
+                    </Suspense>
+                  </div>
+                </PhoneMockup>
+              ) : (
+                <PhoneMockup width={170} label={`Página de contacto en el diseño ${design.name}`}>
+                  <ContactScreen colors={design.colors} variant="full" scale={0.78} />
+                </PhoneMockup>
+              )}
             </div>
 
             <div className="mt-8 flex items-center gap-3 rounded-2xl bg-white/6 p-3">
@@ -165,7 +214,7 @@ export function NfcConfigurator({
                 </span>
               )}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold">{design.preview.title ?? `${SAMPLE_NFC.name} · ${SAMPLE_NFC.company}`}</span>
+                <span className="block truncate text-sm font-semibold">{design.preview.title ?? (site ? site.defaults.nombreNegocio : `${SAMPLE_NFC.name} · ${SAMPLE_NFC.company}`)}</span>
                 <span className="block truncate text-xs text-night-muted">
                   {domain}
                   {design.preview.path !== "/" ? design.preview.path : ""}
@@ -188,31 +237,11 @@ export function NfcConfigurator({
 
           {/* Panel de opciones */}
           <div className="rounded-[28px] border border-paper-line bg-white p-6 text-deep sm:p-8">
-            <fieldset>
-              <legend className="text-sm font-semibold">Diseño</legend>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                {designs.map((d) => {
-                  const active = d.slug === design.slug;
-                  return (
-                    <button
-                      key={d.slug}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setParam("diseno", d.slug)}
-                      className={cn(
-                        "flex min-h-14 items-center gap-3 rounded-2xl border bg-white p-3 text-left text-sm font-medium transition-colors",
-                        active ? "border-2 border-deep" : "border-paper-line hover:border-deep/40",
-                      )}
-                    >
-                      <span aria-hidden className="relative grid h-8 w-12 shrink-0 place-items-end rounded-md p-1" style={{ background: d.colors.card, border: `1px solid ${d.colors.line}` }}>
-                        <span className="size-2.5 rounded-full" style={{ background: d.colors.accent }} />
-                      </span>
-                      {d.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            <div>
+              <p className="text-sm font-semibold">Diseño</p>
+              <p className="mt-2 text-lg font-semibold">{design.name}</p>
+              {site && <p className="mt-1 text-sm text-deep-muted">{site.material}</p>}
+            </div>
 
             <fieldset className="mt-7">
               <legend className="text-sm font-semibold">La tarjeta es para</legend>
@@ -225,28 +254,30 @@ export function NfcConfigurator({
               </div>
             </fieldset>
 
-            <fieldset className="mt-7">
-              <legend className="text-sm font-semibold">Tu página lleva</legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {INCLUDE_ORDER.map((value) => {
-                  const active = includes.includes(value);
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setIncludes((list) => (active ? list.filter((v) => v !== value) : INCLUDE_ORDER.filter((v) => list.includes(v) || v === value)))}
-                      className={cn(
-                        "h-11 rounded-full border px-4 text-sm font-medium transition-colors",
-                        active ? "border-nfc-deep bg-[rgba(3,105,161,0.08)] text-nfc-deep" : "border-paper-line text-deep-muted hover:border-deep/40",
-                      )}
-                    >
-                      {INCLUDE_LABELS[value]}
-                    </button>
-                  );
-                })}
-              </div>
-            </fieldset>
+            {!site && (
+              <fieldset className="mt-7">
+                <legend className="text-sm font-semibold">Tu página lleva</legend>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {INCLUDE_ORDER.map((value) => {
+                    const active = includes.includes(value);
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setIncludes((list) => (active ? list.filter((v) => v !== value) : INCLUDE_ORDER.filter((v) => list.includes(v) || v === value)))}
+                        className={cn(
+                          "h-11 rounded-full border px-4 text-sm font-medium transition-colors",
+                          active ? "border-nfc-deep bg-[rgba(3,105,161,0.08)] text-nfc-deep" : "border-paper-line text-deep-muted hover:border-deep/40",
+                        )}
+                      >
+                        {INCLUDE_LABELS[value]}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
 
             <fieldset className="mt-7">
               <legend className="text-sm font-semibold">Cantidad de tarjetas</legend>
@@ -275,14 +306,28 @@ export function NfcConfigurator({
                 <dd className="font-heading text-2xl font-semibold">{subtotal === null ? "Por cotizar" : `${formatMoney(subtotal)} MXN`}</dd>
               </div>
             </dl>
-            <button
-              type="button"
-              onClick={() => setOrdering(true)}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep text-sm font-semibold text-white hover:opacity-90"
-            >
-              Pedir mis tarjetas
-            </button>
-            <p className="mt-3 text-center text-xs text-deep-muted">Después te pedimos los datos y el logo de cada tarjeta.</p>
+            {site ? (
+              <>
+                <Link
+                  href={`/tarjetas-nfc/personalizar/${site.slug}?cantidad=${quantity}&para=${audience}`}
+                  className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep text-sm font-semibold text-white hover:opacity-90"
+                >
+                  Personalizar y pedir
+                </Link>
+                <p className="mt-3 text-center text-xs text-deep-muted">Escribes tus datos y ves tu tarjeta y tu página al momento.</p>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setOrdering(true)}
+                  className="mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-deep text-sm font-semibold text-white hover:opacity-90"
+                >
+                  Pedir mis tarjetas
+                </button>
+                <p className="mt-3 text-center text-xs text-deep-muted">Después te pedimos los datos y el logo de cada tarjeta.</p>
+              </>
+            )}
           </div>
         </div>
       </div>

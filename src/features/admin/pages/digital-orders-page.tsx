@@ -13,9 +13,11 @@ import type { AdminDigitalOrder, DigitalOrdersPage as OrdersPage, FulfillmentSta
 import { EmptyState, ErrorState, formatDateTime, PageHeader, Pagination, Panel, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
 import { useListParams } from "@/features/admin/use-list-params";
 import { AUDIENCE_LABELS, INCLUDE_LABELS } from "@/features/digital/labels";
+import { getCardDesign } from "@/features/digital/tarjetas/registry";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { apiAssetUrl } from "@/services/digital";
+import { CardPublisher, CardSummary } from "./card-publisher";
 
 const FULFILLMENT_LABELS: Record<FulfillmentStatus, string> = { new: "Nuevo", in_progress: "En proceso", delivered: "Entregado" };
 const FULFILLMENT_TONE: Record<FulfillmentStatus, string> = { new: "new", in_progress: "pending", delivered: "approved" };
@@ -168,10 +170,14 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
                   <dd>{AUDIENCE_LABELS[o.audience]}</dd>
                 </div>
               )}
-              <div className="flex gap-2">
-                <dt className="text-muted-foreground">Su página lleva:</dt>
-                <dd>{o.includes.map((i) => INCLUDE_LABELS[i]).join(", ") || "—"}</dd>
-              </div>
+              {o.card ? (
+                <CardSummary card={o.card} />
+              ) : (
+                <div className="flex gap-2">
+                  <dt className="text-muted-foreground">Su página lleva:</dt>
+                  <dd>{o.includes.map((i) => INCLUDE_LABELS[i]).join(", ") || "—"}</dd>
+                </div>
+              )}
             </dl>
           ) : (
             <dl className="space-y-1.5">
@@ -265,6 +271,7 @@ function OrderCard({ order }: { order: AdminDigitalOrder }) {
           </form>
           {save.error && <ErrorState error={save.error} />}
           {o.siteRendered && <GiftPublisher order={order} canWrite={canWrite} onPublished={(url) => setDeliveredUrl(url)} />}
+          {o.card && getCardDesign(o.slug) && <CardPublisher order={order} canWrite={canWrite} onPublished={(url) => setDeliveredUrl(url)} />}
         </div>
       </div>
     </Panel>

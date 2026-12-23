@@ -62,3 +62,9 @@ Forman parte de este mismo sitio (`src/features/presentaciones`, rutas en `src/a
   - No requiere variables de entorno nuevas. `/i/` y `/panel/` nunca se indexan.
 
 Los perfiles de las tarjetas se leen solo con `getProfile`, para poder moverlos después a la API sin tocar las páginas.
+
+### Tarjetas NFC que dibuja el sitio
+
+Los 16 diseños aparecen en `/tarjetas-nfc` después de correr `npm run seed` en la API (no toca los que ya existen). Cada
+pedido se publica desde **Pedidos de detalles y NFC**: ahí salen la dirección para grabar en el chip (`/t/nombre?nfc`), el
+enlace privado para que el cliente edite su página y el archivo de impresión.

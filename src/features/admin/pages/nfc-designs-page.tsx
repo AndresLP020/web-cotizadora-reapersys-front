@@ -14,6 +14,7 @@ import type { AdminNfcDesign, ProductPage } from "@/features/admin/types";
 import { centsToInput, EmptyState, ErrorState, PageHeader, Panel, parsePesosInput, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
 import { ContactScreen, DEFAULT_NFC_COLORS, NfcCardFace } from "@/features/digital/nfc-visuals";
 import { PhoneMockup } from "@/features/digital/phone-mockup";
+import { getCardDesign, thumbnailPath } from "@/features/digital/tarjetas/registry";
 import { cn } from "@/lib/utils";
 import { apiAssetUrl } from "@/services/digital";
 import type { NfcColors, NfcPriceTier } from "@/types/digital";
@@ -40,6 +41,12 @@ interface FormState {
 const emptyForm = (): FormState => ({ name: "", demoUrl: "", colors: { ...DEFAULT_NFC_COLORS }, published: false });
 const formOf = (d: AdminNfcDesign): FormState => ({ name: d.name, demoUrl: d.demoUrl, colors: { ...d.colors }, published: d.status === "published" });
 const validColors = (c: NfcColors) => Object.values(c).every((v) => /^#[0-9a-f]{6}$/i.test(v));
+
+/** Miniatura de los diseños que dibuja el propio sitio; null para los demás. */
+function siteThumbnail(slug: string | undefined): string | null {
+  const site = getCardDesign(slug);
+  return site ? thumbnailPath(site.slug) : null;
+}
 
 /** Diseños de tarjeta NFC (colores, demo de la página de contacto e imágenes) y precios por cantidad. */
 export function NfcDesignsPage() {
@@ -108,7 +115,7 @@ export function NfcDesignsPage() {
                       />
                     )}
                     <button type="button" onClick={() => setEditing({ id: d.id, form: formOf(d) })} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                      <NfcCardFace width={88} colors={d.colors} frontImage={apiAssetUrl(d.frontImagePath)} className="shrink-0 shadow-sm" />
+                      <NfcCardFace width={88} colors={d.colors} frontImage={siteThumbnail(d.slug) ?? apiAssetUrl(d.frontImagePath)} className="shrink-0 shadow-sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{d.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">{d.demoUrl || "Sin demo"}</span>
@@ -234,44 +241,56 @@ function DesignForm({
             }
           />
 
-          <fieldset>
-            <legend className="text-sm font-medium">Colores de la tarjeta y su página</legend>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {(Object.keys(COLOR_LABELS) as (keyof NfcColors)[]).map((key) => (
-                <ColorField key={key} id={`${uid}-${key}`} label={COLOR_LABELS[key]} value={form.colors[key]} onChange={(value) => set({ colors: { ...form.colors, [key]: value } })} />
-              ))}
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-5 rounded-xl bg-nfc-panel p-5">
-              <div className="space-y-3">
-                <NfcCardFace width={220} colors={colors} frontImage={apiAssetUrl(current?.frontImagePath)} />
-                <NfcCardFace width={220} colors={colors} side="back" qrValue={form.demoUrl || "https://reapersys.com"} backImage={apiAssetUrl(current?.backImagePath)} />
-              </div>
-              <PhoneMockup width={130}>
-                <ContactScreen colors={colors} variant="full" scale={0.58} />
-              </PhoneMockup>
-            </div>
-          </fieldset>
-
-          {id ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              {(["front", "back"] as const).map((which) => {
-                const path = which === "front" ? current?.frontImagePath : current?.backImagePath;
-                return (
-                  <div key={which} className="space-y-2 rounded-xl border border-border p-3">
-                    <p className="text-sm font-medium">{which === "front" ? "Imagen del frente" : "Imagen del reverso"} (opcional)</p>
-                    <p className="text-xs text-muted-foreground">Reemplaza al diseño dibujado. Proporción 85.6 × 54.</p>
-                    <ImageUploadButton
-                      label={path ? "Cambiar" : "Subir"}
-                      pending={image.isPending}
-                      onUpload={(file) => image.mutate({ which, file })}
-                      onRemove={path ? () => image.mutate({ which, file: null }) : undefined}
-                    />
-                  </div>
-                );
-              })}
+          {siteThumbnail(current?.slug) ? (
+            <div className="flex flex-wrap items-center gap-4 rounded-xl bg-mist/60 p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del sitio ya optimizada */}
+              <img src={siteThumbnail(current?.slug)!} alt="" width={220} height={139} className="rounded-lg shadow-sm" />
+              <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+                Este diseño lo dibuja el sitio: sus colores, tarjeta y página no se cambian aquí. Puedes cambiar su nombre, su orden y si se muestra en el catálogo.
+              </p>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">Guarda el diseño para subir las imágenes del frente, el reverso o la portada del link.</p>
+            <>
+              <fieldset>
+                <legend className="text-sm font-medium">Colores de la tarjeta y su página</legend>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {(Object.keys(COLOR_LABELS) as (keyof NfcColors)[]).map((key) => (
+                    <ColorField key={key} id={`${uid}-${key}`} label={COLOR_LABELS[key]} value={form.colors[key]} onChange={(value) => set({ colors: { ...form.colors, [key]: value } })} />
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-5 rounded-xl bg-nfc-panel p-5">
+                  <div className="space-y-3">
+                    <NfcCardFace width={220} colors={colors} frontImage={apiAssetUrl(current?.frontImagePath)} />
+                    <NfcCardFace width={220} colors={colors} side="back" qrValue={form.demoUrl || "https://reapersys.com"} backImage={apiAssetUrl(current?.backImagePath)} />
+                  </div>
+                  <PhoneMockup width={130}>
+                    <ContactScreen colors={colors} variant="full" scale={0.58} />
+                  </PhoneMockup>
+                </div>
+              </fieldset>
+
+              {id ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {(["front", "back"] as const).map((which) => {
+                    const path = which === "front" ? current?.frontImagePath : current?.backImagePath;
+                    return (
+                      <div key={which} className="space-y-2 rounded-xl border border-border p-3">
+                        <p className="text-sm font-medium">{which === "front" ? "Imagen del frente" : "Imagen del reverso"} (opcional)</p>
+                        <p className="text-xs text-muted-foreground">Reemplaza al diseño dibujado. Proporción 85.6 × 54.</p>
+                        <ImageUploadButton
+                          label={path ? "Cambiar" : "Subir"}
+                          pending={image.isPending}
+                          onUpload={(file) => image.mutate({ which, file })}
+                          onRemove={path ? () => image.mutate({ which, file: null }) : undefined}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">Guarda el diseño para subir las imágenes del frente, el reverso o la portada del link.</p>
+              )}
+            </>
           )}
           {(image.error || refreshPreview.error) && <ErrorState error={image.error ?? refreshPreview.error} />}
 

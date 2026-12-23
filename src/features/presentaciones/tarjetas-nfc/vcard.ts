@@ -1,7 +1,7 @@
 import type { NfcProfile } from "./profiles";
 
 /** Escapa un valor de texto de vCard 3.0 (RFC 2426 §4): \ , ; y saltos de línea. */
-function escapeText(value: string): string {
+export function escapeText(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
 }
 
@@ -47,7 +47,14 @@ export function buildVCard(profile: NfcProfile, pageUrl: string, photo: VCardPho
     profile.bio && `NOTE:${escapeText(profile.bio)}`,
     photo && `PHOTO;ENCODING=b;TYPE=${photo.type}:${photo.base64}`,
     "END:VCARD",
-  ].filter((line): line is string => Boolean(line));
+  ];
+  return vcardText(lines);
+}
 
-  return `${lines.map(fold).join("\r\n")}\r\n`;
+/** Une las líneas de la vCard (sin las vacías), plegadas y con los saltos que pide el estándar. */
+export function vcardText(lines: (string | false | null | undefined)[]): string {
+  return `${lines
+    .filter((line): line is string => Boolean(line))
+    .map(fold)
+    .join("\r\n")}\r\n`;
 }

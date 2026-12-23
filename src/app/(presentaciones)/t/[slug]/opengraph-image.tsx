@@ -1,13 +1,10 @@
 import { ImageResponse } from "next/og";
-import { getProfile, getProfileSlugs } from "@/features/presentaciones/tarjetas-nfc/profiles";
+import { getCard, readCardFile } from "@/features/digital/tarjetas/cards";
+import { getProfile } from "@/features/presentaciones/tarjetas-nfc/profiles";
 
-export const alt = "Tarjeta de contacto NFC de ReaperSys";
+export const alt = "Tarjeta de contacto NFC";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-
-export async function generateStaticParams() {
-  return (await getProfileSlugs()).map((slug) => ({ slug }));
-}
 
 /** Mismo trazo que LogoMark (src/components/brand/logo.tsx), con colores fijos porque aquí no hay CSS. */
 function Logo({ size: s, hex, fg }: { size: number; hex: string; fg: string }) {
@@ -31,12 +28,17 @@ function NfcGlyph({ s, color }: { s: number; color: string }) {
   );
 }
 
+/** A demanda (sin generateStaticParams): las tarjetas publicadas desde el panel se leen al momento. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const profile = await getProfile(slug);
-  const name = profile?.name ?? "ReaperSys";
-  const company = profile?.company ?? "ReaperSys";
-  const tagline = profile?.tagline ?? "Tecnología para negocios";
+  // Tarjetas publicadas desde el panel: el frente de su tarjeta, que generó el navegador al publicar o guardar.
+  const card = profile ? null : await getCard(slug);
+  const front = card?.shareImage ? await readCardFile(card.shareImage) : null;
+  if (front) return new Response(front.bytes, { headers: { "Content-Type": front.type, "Cache-Control": "public, max-age=300" } });
+  const name = profile?.name ?? (card?.content.nombrePersona || card?.content.nombreNegocio || "ReaperSys");
+  const company = profile?.company ?? (card?.content.nombreNegocio || "ReaperSys");
+  const tagline = profile?.tagline ?? (card?.content.eslogan || "Tecnología para negocios");
 
   return new ImageResponse(
     (

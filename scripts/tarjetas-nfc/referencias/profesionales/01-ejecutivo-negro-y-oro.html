@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tarjeta NFC · Ejecutivo negro y oro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#lienzo{position:absolute;left:50%;top:50%;width:970px;height:844px;margin:-422px 0 0 -485px;transform-origin:center}
+[aria-hidden="true"]{pointer-events:none}
+button,a{font:inherit;cursor:pointer}
+@keyframes hover{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(26px) rotate(-2deg)}}
+@keyframes wave{0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes line{from{transform:scaleX(0)}}
+@keyframes splitU{0%,35%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes splitD{0%,35%{transform:translateY(0)}100%{transform:translateY(100%)}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes toast{from{opacity:0;transform:translateY(-30px)}}
+@keyframes shine{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.ab{display:flex;flex-direction:column;align-items:center;gap:8px;width:72px;padding:0;border:none;background:none;color:#D9C9A0;font-size:12px;text-decoration:none}
+.ab span{width:52px;height:52px;border-radius:50%;border:1px solid #6E5B33;display:flex;align-items:center;justify-content:center}
+.row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #2A2722;font-size:15px;color:#EDE6D6}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="lienzo">
+<div style="width: 970px; height: 844px; display: flex; background: #E9E6E0; font-family: 'Manrope', sans-serif">
+  <div style="width: 560px; position: relative; flex-shrink: 0">
+    <p style="position: absolute; left: 50px; top: 52px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B655A">FRENTE</p>
+    <div style="position: absolute; left: 50px; top: 80px; width: 460px; height: 290px; border-radius: 18px; background: radial-gradient(ellipse at 30% 20%, #262626 0%, #0C0C0D 70%); box-shadow: 0 24px 50px rgba(0,0,0,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+      <svg aria-hidden="true" width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="43" fill="none" stroke="#C9A55A" stroke-width="1.5"/><circle cx="46" cy="46" r="37" fill="none" stroke="#C9A55A" stroke-width=".8"/><text x="46" y="56" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="32" font-weight="600" fill="#D8B76A">AR</text></svg>
+      <p style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.42em; color: #D8B76A">RUIZ &amp; ASOCIADOS</p>
+    </div>
+    <p style="position: absolute; left: 50px; top: 412px; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.24em; color: #6B655A">REVERSO</p>
+    <div style="position: absolute; left: 50px; top: 440px; width: 460px; height: 290px; box-sizing: border-box; padding: 34px 36px; border-radius: 18px; background: #0C0C0D; box-shadow: 0 24px 50px rgba(0,0,0,.35); color: #EDE6D6">
+      <p style="margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 600; line-height: 1">Alejandro Ruiz</p>
+      <p style="margin: 8px 0 0; font-size: 12px; letter-spacing: 0.16em; color: #C9A55A">ABOGADO CORPORATIVO · SOCIO</p>
+      <div style="margin-top: 26px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #BDB3A0"><span>+52 55 1234 5678</span><span>alejandro@ruizasociados.mx</span><span>ruizasociados.mx</span></div>
+      <div style="position: absolute; right: 30px; bottom: 28px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="#C9A55A" stroke-width="2" stroke-linecap="round"><path d="M14 12a12 12 0 0 1 0 16"/><path d="M20 8a18 18 0 0 1 0 24"/><path d="M26 4a24 24 0 0 1 0 32"/><circle cx="9" cy="20" r="2.5" fill="#C9A55A" stroke="none"/></svg>
+        <span style="font-size: 9px; letter-spacing: 0.2em; color: #C9A55A">ACERCA TU CELULAR</span>
+      </div>
+    </div>
+    <p style="position: absolute; left: 50px; top: 770px; margin: 0; font-size: 12px; color: #6B655A">PVC negro mate con hot-stamping dorado · 85.6 × 54 mm · chip NFC</p>
+  </div>
+  <div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0C0C0D; color: #EDE6D6; border-radius: 0">
+    <template data-if="cover">
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: 110px 30px 56px; box-sizing: border-box; text-align: center; background: radial-gradient(ellipse at 50% 70%, #1F1B14 0%, #0C0C0D 70%)">
+        <div style="width: 230px; height: 145px; border-radius: 12px; background: radial-gradient(ellipse at 30% 20%, #262626, #0C0C0D 70%); border: 1px solid #3A3226; box-shadow: 0 20px 40px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; animation: hover 2.6s ease-in-out infinite"><span style="font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 600; color: #D8B76A">AR</span></div>
+        <div aria-hidden="true" style="position: relative; width: 120px; height: 120px; margin-top: 70px">
+          <span style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid #C9A55A; animation: wave 2s ease-out infinite"></span>
+          <span style="position: absolute; inset: 0; border-radius: 50%; border: 2px solid #C9A55A; animation: wave 2s ease-out 1s infinite"></span>
+        </div>
+        <p style="margin: 40px 0 0; font-size: 18px; font-weight: 600">Acerca la tarjeta a tu celular</p>
+        <p style="margin: 8px 0 0; font-size: 14px; color: #A39883">Se abre sola, sin descargar ninguna app.</p>
+        <div style="flex-grow: 1"></div>
+        <button data-on="open" style="height: 54px; padding: 0 30px; border: 1px solid #C9A55A; border-radius: 999px; background: transparent; color: #D8B76A; font-size: 14px; font-weight: 600; letter-spacing: 0.12em">SIMULAR TOQUE NFC</button>
+      </div>
+    </template>
+    <template data-if="page">
+      <div style="position: absolute; inset: 0; padding: 54px 28px 26px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center">
+        <svg aria-hidden="true" width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="40" pathLength="1" fill="none" stroke="#C9A55A" stroke-width="1.5" stroke-dasharray="1" style="animation: draw 1.4s ease-out .9s both"/><text x="43" y="53" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="30" font-weight="600" fill="#D8B76A" style="animation: fade .8s ease-out 1.6s both">AR</text></svg>
+        <h1 style="margin: 16px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 600; line-height: 1; background: linear-gradient(90deg, #EDE6D6 30%, #F6E2A8 50%, #EDE6D6 70%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: up .8s ease-out 1.5s both, shine 4s linear 2.4s infinite">Alejandro Ruiz</h1>
+        <p style="margin: 10px 0 0; font-size: 14px; color: #BDB3A0; animation: up .8s ease-out 1.65s both">Abogado corporativo · Socio</p>
+        <p style="margin: 6px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.34em; color: #C9A55A; animation: up .8s ease-out 1.75s both">RUIZ &amp; ASOCIADOS</p>
+        <div style="margin-top: 26px; display: flex; gap: 6px; animation: up .8s ease-out 1.9s both">
+          <a class="ab" href="tel:+525512345678"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B76A" stroke-width="1.6" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span>Llamar</a>
+          <a class="ab" href="https://wa.me/525512345678"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B76A" stroke-width="1.6" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg></span>WhatsApp</a>
+          <a class="ab" href="mailto:alejandro@ruizasociados.mx"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B76A" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>Correo</a>
+          <a class="ab" href="https://maps.google.com"><span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D8B76A" stroke-width="1.6"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg></span>Ubicación</a>
+        </div>
+        <button data-on="save" style="margin-top: 22px; width: 100%; height: 54px; border: none; border-radius: 14px; background: linear-gradient(90deg, #B8914A, #E3C77E, #B8914A); color: #14110B; font-size: 15px; font-weight: 700; letter-spacing: 0.04em; display: flex; align-items: center; justify-content: center; gap: 10px; animation: up .8s ease-out 2.05s both"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14110B" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M3 20a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg>Guardar contacto</button>
+        <div style="margin-top: 22px; width: 100%; text-align: left; animation: up .8s ease-out 2.2s both">
+          <p style="margin: 0 0 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.24em; color: #8C806A">ÁREAS DE PRÁCTICA</p>
+          <div class="row"><span>Derecho corporativo</span><span style="color: #C9A55A">—</span></div>
+          <div class="row"><span>Fiscal y patrimonial</span><span style="color: #C9A55A">—</span></div>
+          <div class="row"><span>Contratos e inversión</span><span style="color: #C9A55A">—</span></div>
+        </div>
+        <p style="margin: 18px 0 0; width: 100%; text-align: left; font-size: 13px; line-height: 1.55; color: #A39883; animation: up .8s ease-out 2.35s both">Av. Paseo de la Reforma 250, piso 14, CDMX<br>Lunes a viernes · 9:00 a 18:00</p>
+        <div style="flex-grow: 1"></div>
+        <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; animation: fade 1s ease-out 2.5s both">
+          <button data-on="reset" style="height: 36px; padding: 0 14px; border: 1px solid #3A3226; border-radius: 999px; background: transparent; color: #A39883; font-size: 12px">Ver de nuevo</button>
+          <span style="font-size: 11px; color: #6B6253">Tarjeta NFC · ReaperSys</span>
+        </div>
+      </div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 50%; background: #000; border-bottom: 1px solid #C9A55A; animation: splitU 1.3s cubic-bezier(.7,0,.2,1) both"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #000; border-top: 1px solid #C9A55A; animation: splitD 1.3s cubic-bezier(.7,0,.2,1) both"></div>
+      <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 421px; height: 2px; background: #E3C77E; box-shadow: 0 0 16px #E3C77E; animation: line .5s ease-out both, fade .4s ease-out .9s reverse both"></div>
+    </template>
+    <template data-if="saved">
+      <div role="status" style="position: absolute; left: 20px; right: 20px; top: 18px; padding: 14px 16px; border-radius: 14px; background: #1C1914; border: 1px solid #6E5B33; display: flex; align-items: center; gap: 12px; font-size: 14px; animation: toast .4s ease-out both"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E3C77E" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10" pathLength="1" stroke-dasharray="1" style="animation: draw .5s ease-out .2s both"/></svg>Contacto guardado en tu agenda</div>
+    </template>
+  </div>
+</div>
+</div>
+<script>
+class DCLogic{constructor(){this.state={}}setState(s){Object.assign(this.state,s);render()}}
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.tt); }
+  renderVals() {
+    const s = this.state || {};
+    return {
+      cover: !s.t, page: !!s.t, saved: !!s.saved,
+      open: () => this.setState({ t: true }),
+      save: () => { clearTimeout(this.tt); this.setState({ saved: true }); this.tt = setTimeout(() => this.setState({ saved: false }), 2400); },
+      reset: () => { clearTimeout(this.tt); this.setState({ t: false, saved: false }); }
+    };
+  }
+}
+
+const comp=new Component();
+function render(){
+  const v=comp.renderVals();
+  document.querySelectorAll('template[data-if]').forEach(t=>{
+    const on=!!v[t.dataset.if];
+    if(on&&!t._nodes){const f=t.content.cloneNode(true);t._nodes=[...f.childNodes];t.after(f)}
+    else if(!on&&t._nodes){t._nodes.forEach(n=>n.remove());t._nodes=null}
+  });
+  document.querySelectorAll('[data-on]').forEach(b=>{b.onclick=()=>v[b.dataset.on]()});
+  document.querySelectorAll('[data-t]').forEach(s=>{s.textContent=v[s.dataset.t]});
+  const r=document.getElementById('lienzo');Object.keys(v).forEach(k=>{if(typeof v[k]==='number')r.style.setProperty('--'+k,v[k])});
+}
+function fit(){const s=Math.min(innerWidth/970,innerHeight/844);document.getElementById('lienzo').style.transform='scale('+s+')'}
+addEventListener('resize',fit);fit();render();
+</script>
+</body>
+</html>

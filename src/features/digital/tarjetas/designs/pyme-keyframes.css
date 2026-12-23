@@ -1,0 +1,28 @@
+/* Archivo generado por scripts/tarjetas-nfc/generar-temas.py: @keyframes de los 10 diseños de PyMEs, con prefijo por diseño. */
+@keyframes tn07-trompo {from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes tn07-drop {from{transform:translateY(calc(var(--u) * -90))}}
+@keyframes tn07-burst {0%{transform:scale(0)}70%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+@keyframes tn08-swing {0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes tn08-shutter {0%,25%{transform:translateY(0)}100%{transform:translateY(-104%)}}
+@keyframes tn09-spin {to{transform:rotate(360deg)}}
+@keyframes tn09-flick {from{transform:scaleY(.8)}to{transform:scaleY(1.15)}}
+@keyframes tn09-fire {0%{transform:translateY(100%)}45%,55%{transform:translateY(0)}100%{transform:translateY(-110%)}}
+@keyframes tn10-chop {0%,100%{transform:rotate(-40deg)}35%{transform:rotate(8deg)}45%{transform:rotate(4deg)}}
+@keyframes tn10-cutA {0%,30%{transform:translate(0,0)}100%{transform:translate(-120%,-60%)}}
+@keyframes tn10-cutB {0%,30%{transform:translate(0,0)}100%{transform:translate(120%,60%)}}
+@keyframes tn10-slash {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes tn11-rise {0%,100%{transform:scale(.92,.88)}50%{transform:scale(1,1)}}
+@keyframes tn11-steam {0%{transform:translateY(calc(var(--u) * 20));opacity:0}40%{opacity:.9}100%{transform:translateY(calc(var(--u) * -30));opacity:0}}
+@keyframes tn11-door {0%,20%{transform:rotateX(0)}100%{transform:rotateX(-100deg)}}
+@keyframes tn12-belt {to{background-position:calc(var(--u) * 24) 0}}
+@keyframes tn12-slide {0%{transform:translateX(0);opacity:1}90%{opacity:1}100%{transform:translateX(calc(var(--u) * 230));opacity:0}}
+@keyframes tn12-tort {from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes tn12-ring {0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
+@keyframes tn13-boing {0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u) * -22))}}
+@keyframes tn13-rain {0%{transform:translateY(0);opacity:1}100%{transform:translateY(calc(var(--u) * 960)) rotate(200deg);opacity:1}}
+@keyframes tn14-spin {to{transform:rotate(360deg)}}
+@keyframes tn14-screw {from{transform:rotate(-200deg) scale(.15);opacity:0}to{transform:none;opacity:1}}
+@keyframes tn15-pen {0%{transform:translate(0,calc(var(--u) * 30))}100%{transform:translate(calc(var(--u) * 200),calc(var(--u) * 10))}}
+@keyframes tn15-page {0%{transform:perspective(calc(var(--u) * 900)) rotateY(0)}100%{transform:perspective(calc(var(--u) * 900)) rotateY(-110deg)}}
+@keyframes tn16-needle {0%{transform:rotate(-120deg)}60%{transform:rotate(100deg)}75%{transform:rotate(85deg)}100%{transform:rotate(-120deg)}}
+@keyframes tn16-flag {from{transform:translateX(calc(var(--u) * -170))}to{transform:translateX(calc(var(--u) * 560))}}

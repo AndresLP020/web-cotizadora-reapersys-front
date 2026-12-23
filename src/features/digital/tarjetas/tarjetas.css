@@ -1,0 +1,179 @@
+@import "./designs/pyme-keyframes.css";
+
+/*
+ * Tarjetas NFC que dibuja el sitio.
+ * --u es 1 px del diseño: sale del ancho del marco (container query), así la misma marca sirve para la página pública,
+ * el celular de muestra, las miniaturas y el archivo de impresión, sin JavaScript.
+ */
+.tn-frame {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+}
+
+/* Página de contacto: 390 px de diseño = ancho del celular, máximo 430 px y centrada. */
+.tn-page {
+  --u: calc(min(100cqw, 430px) / 390);
+  --alto: calc(var(--u) * 844);
+  position: relative;
+  width: calc(var(--u) * 390);
+  min-height: var(--alto);
+  margin: 0 auto;
+  /* clip (no hidden): recorta la animación de entrada sin crear otro contenedor con scroll (el aviso usa sticky). */
+  overflow: clip;
+}
+
+/* En su propia dirección (/t/…) llena la pantalla. */
+.tn-page[data-pantalla] {
+  --alto: max(100dvh, calc(var(--u) * 844));
+}
+
+/* Cara de la tarjeta: 460 px de diseño = ancho del marco. */
+.tn-card {
+  --u: calc(100cqw / 460);
+  position: relative;
+  width: calc(var(--u) * 460);
+  height: calc(var(--u) * 290);
+}
+
+/* Lienzo completo de 970×844, como cada archivo de referencia. */
+.tn-canvas {
+  --u: calc(min(100cqw, 970px) / 970);
+  --alto: calc(var(--u) * 844);
+  position: relative;
+  width: calc(var(--u) * 970);
+  height: calc(var(--u) * 844);
+  margin: 0 auto;
+}
+.tn-canvas .tn-page,
+.tn-canvas .tn-card {
+  --u: inherit;
+}
+
+/* Capas de la animación de entrada: cubren la primera pantalla aunque la página sea más larga. */
+.tn-entrance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--alto);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+ * Los diseños se escribieron sin el reset de Tailwind: dentro de la tarjeta vuelven los valores del navegador
+ * (mismo criterio que detalles.css). El SVG queda fuera porque `all: revert` borraría sus atributos de presentación.
+ */
+:where(.tn-root, .tn-root :not(svg, svg *), .tn-root :not(svg, svg *)::before, .tn-root :not(svg, svg *)::after) {
+  all: revert;
+}
+:where(.tn-root svg) {
+  display: inline;
+  vertical-align: baseline;
+}
+.tn-root {
+  font-size: calc(var(--u) * 16);
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  text-rendering: auto;
+  white-space: normal;
+  -webkit-font-smoothing: auto;
+  -webkit-text-size-adjust: 100%;
+}
+.tn-root [aria-hidden="true"] {
+  pointer-events: none;
+}
+.tn-root :where(button, a) {
+  font: inherit;
+  cursor: pointer;
+}
+.tn-root :where(p, h1, h2, span) {
+  overflow-wrap: break-word;
+}
+.tn-root :where(a, button):focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Comunes a los 16 archivos. */
+@keyframes tn-up {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 16));
+  }
+}
+@keyframes tn-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes tn-toast {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * -30));
+  }
+}
+@keyframes tn-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 01 Ejecutivo negro y oro */
+@keyframes tn01-hover {0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(calc(var(--u) * 26)) rotate(-2deg)}}
+@keyframes tn01-wave {0%{transform:scale(.4);opacity:.9}100%{transform:scale(1.8);opacity:0}}
+@keyframes tn01-line {from{transform:scaleX(0)}}
+@keyframes tn01-splitU {0%,35%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+@keyframes tn01-splitD {0%,35%{transform:translateY(0)}100%{transform:translateY(100%)}}
+@keyframes tn01-shine {0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* 02 Barbería */
+@keyframes tn02-pole {to{background-position:0 calc(var(--u) * 102)}}
+@keyframes tn02-sweep {0%{transform:translateX(-110%) skewX(-12deg)}55%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(120%) skewX(-12deg)}}
+@keyframes tn02-slideL {from{opacity:0;transform:translateX(calc(var(--u) * -40))}}
+
+/* 03 Cafetería (steam se aplica dentro de un SVG: sus px son unidades del dibujo) */
+@keyframes tn03-steam {0%{transform:translateY(0);opacity:0}30%{opacity:.8}100%{transform:translateY(-40px);opacity:0}}
+@keyframes tn03-pour {0%{transform:translateY(105%)}45%,55%{transform:translateY(0)}100%{transform:translateY(-110%)}}
+@keyframes tn03-flip {from{opacity:0;transform:perspective(calc(var(--u) * 500)) rotateY(80deg)}}
+@keyframes tn03-blink {0%,100%{box-shadow:0 0 0 0 rgba(34,160,90,.6)}50%{box-shadow:0 0 0 calc(var(--u) * 6) rgba(34,160,90,0)}}
+
+/* 04 Boutique */
+@keyframes tn04-archIn {from{clip-path:inset(100% 42% 0 42% round calc(var(--u) * 200) calc(var(--u) * 200) 0 0)}to{clip-path:inset(0 0 0 0 round 0)}}
+@keyframes tn04-float {0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u) * -10))}}
+@keyframes tn04-spark {0%,100%{opacity:.2;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+/* 05 Creativo holográfico */
+@keyframes tn05-tilt {0%,100%{transform:perspective(calc(var(--u) * 700)) rotateY(-18deg) rotateX(8deg)}50%{transform:perspective(calc(var(--u) * 700)) rotateY(18deg) rotateX(-6deg)}}
+@keyframes tn05-sheen {0%{transform:translateX(-120%) rotate(20deg)}100%{transform:translateX(220%) rotate(20deg)}}
+@keyframes tn05-tile {to{transform:scale(0) rotate(45deg);opacity:0}}
+@keyframes tn05-pop {from{opacity:0;transform:scale(.6)}}
+@keyframes tn05-spin {to{transform:rotate(360deg)}}
+@keyframes tn05-blob {0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(calc(var(--u) * 40),calc(var(--u) * 30)) scale(1.2)}}
+
+/* 06 Consultorio médico */
+@keyframes tn06-beat {0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(.96)}45%{transform:scale(1.08)}}
+@keyframes tn06-rise {from{transform:translateY(100%)}}
+@keyframes tn06-ecgout {to{opacity:0}}
+
+/* Quien prefiere menos movimiento ve la página directamente, sin la entrada. */
+@media (prefers-reduced-motion: reduce) {
+  .tn-root,
+  .tn-root *,
+  .tn-root *::before,
+  .tn-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tn-entrance {
+    display: none;
+  }
+}
