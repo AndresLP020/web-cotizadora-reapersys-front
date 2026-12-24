@@ -654,6 +654,7 @@ export interface AdminTestimonial {
 // ------------------------------------------------------------------ punto de venta (SaaS)
 
 export type PosEstado = "activo" | "suspendido";
+export type PosPlan = "pos" | "tienda" | "combinada";
 export type PosRol = "propietario" | "empleado";
 
 export interface PosPermisos {
@@ -670,6 +671,9 @@ export interface PosNegocio {
   nombre: string;
   clienteId: string | null;
   estado: PosEstado;
+  plan: PosPlan;
+  /** Dirección pública de la tienda en línea, si ya se publicó. */
+  tiendaSlug: string | null;
   baseDatos: string;
   tieneAdminPassword: boolean;
   cuentas: number;

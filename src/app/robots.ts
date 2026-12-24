@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       // Panel privado, punto de venta, cotizaciones individuales (enlaces con token) e invitaciones
       // digitales y paneles de confirmaciones (privados, se comparten por enlace) fuera de buscadores.
-      disallow: ["/admin", "/pos", "/cotizacion/", "/i/", "/panel/"],
+      disallow: ["/admin", "/pos", "/cotizacion/", "/i/", "/panel/", "/tienda/vista-previa", "/tienda/*/pedido/"],
     },
     sitemap: new URL("/sitemap.xml", publicEnv.NEXT_PUBLIC_SITE_URL).toString(),
   };

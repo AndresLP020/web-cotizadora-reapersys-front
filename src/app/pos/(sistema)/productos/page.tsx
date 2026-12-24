@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { getProductos, getCategorias, getProveedores, postCategoria, deleteCategoria, postProducto, putProducto, deleteProducto, surtirProducto, type Producto, type Proveedor } from '@/features/pos/lib/api';
+import { getProductos, getCategorias, getProveedores, postCategoria, deleteCategoria, postProducto, putProducto, deleteProducto, surtirProducto, planActual, unidadGranel, type Producto, type Proveedor } from '@/features/pos/lib/api';
 import { formatearMoneda, formatearCantidad } from '@/features/pos/lib/utils';
 import { useAdminMode } from '@/features/pos/contexts/AdminModeContext';
 import { aCSV, descargarCSV, leerCSV } from '@/features/pos/lib/csv';
+import { CamposTiendaProducto } from '@/features/pos/tienda/CamposTiendaProducto';
+import { COLUMNAS_TIENDA_CSV, camposDesdeCSV, camposIniciales, camposParaGuardar, celdasTienda } from '@/features/pos/tienda/campos-producto';
 
 const formInitial = {
   nombre: '',
@@ -17,6 +19,7 @@ const formInitial = {
   estado: 'Activo',
   esGranel: false,
   proveedorId: '' as string | number,
+  tienda: camposIniciales(),
 };
 
 const redondearPrecio = (n: number) => Math.round(n * 100) / 100;
@@ -27,6 +30,7 @@ export default function ProductosPage() {
   const puedeEditar = puede('actualizarProductos');
   const puedeBorrar = puede('borrarProductos');
   const puedeBaja = puede('darDeBajaProductos');
+  const conTienda = planActual() !== 'pos';
   const puedeGestionar = puedeEditar || puedeBorrar || puedeBaja;
   const [productos, setProductos] = useState<Producto[]>([]);
   const [categorias, setCategorias] = useState<string[]>([]);
@@ -47,6 +51,8 @@ export default function ProductosPage() {
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [form, setForm] = useState(formInitial);
+  const [subiendoFotos, setSubiendoFotos] = useState(false);
+  const unidad = unidadGranel(form.tienda);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [nuevaCategoria, setNuevaCategoria] = useState('');
@@ -98,6 +104,7 @@ export default function ProductosPage() {
       estado: p.estado || 'Activo',
       esGranel: Boolean(p.esGranel),
       proveedorId: p.proveedorId ?? '',
+      tienda: camposIniciales(p),
     });
     setError('');
     setModalAbierto(true);
@@ -170,8 +177,12 @@ export default function ProductosPage() {
     };
     setGuardando(true);
     try {
+      if (conTienda) Object.assign(payload, camposParaGuardar(form.tienda, payload.esGranel));
       if (editandoId) {
-        await putProducto(editandoId, { ...payload, proveedorId: proveedorIdNum ?? null });
+        // La existencia solo se manda si se corrigió: mientras el formulario está abierto pueden entrar ventas.
+        const original = productos.find((p) => p.id === editandoId);
+        const stock = original && form.stock === String(original.stock) ? undefined : payload.stock;
+        await putProducto(editandoId, { ...payload, stock, proveedorId: proveedorIdNum ?? null });
       } else {
         await postProducto({
           ...payload,
@@ -232,7 +243,7 @@ export default function ProductosPage() {
   const inputImportarRef = useRef<HTMLInputElement>(null);
   const [importando, setImportando] = useState(false);
 
-  const COLUMNAS_CSV = ['codigo', 'nombre', 'categoria', 'precio', 'costo', 'stock', 'stockminimo', 'estado', 'esgranel'];
+  const COLUMNAS_CSV = ['codigo', 'nombre', 'categoria', 'precio', 'costo', 'stock', 'stockminimo', 'estado', 'esgranel', ...(conTienda ? COLUMNAS_TIENDA_CSV : [])];
 
   const exportarProductos = () => {
     const filas = productosFiltrados.map((p) => [
@@ -245,6 +256,7 @@ export default function ProductosPage() {
       p.stockMinimo ?? 0,
       p.estado || 'Activo',
       p.esGranel ? 'si' : 'no',
+      ...(conTienda ? celdasTienda(p) : []),
     ]);
     const fecha = new Date().toLocaleDateString('en-CA');
     descargarCSV(`productos-${fecha}.csv`, aCSV(COLUMNAS_CSV, filas));
@@ -281,6 +293,8 @@ export default function ProductosPage() {
           esGranel: ['si', 'sí', 'true', '1'].includes((f.esgranel || '').toLowerCase()),
         };
         try {
+          // Las columnas de la tienda son opcionales: si el archivo no las trae, no se tocan.
+          if (conTienda) Object.assign(datos, camposDesdeCSV(f));
           if (!datos.nombre) throw new Error('falta el nombre');
           const existente = datos.codigo ? productos.find((p) => p.codigo === datos.codigo) : undefined;
           if (existente) {
@@ -622,18 +636,18 @@ export default function ProductosPage() {
                           {proveedores.find((pr) => pr.id === p.proveedorId)?.nombre ?? '-'}
                         </td>
                         <td className="py-4 px-6 text-right">
-                          <div className="text-white font-semibold">${formatearMoneda(redondearPrecio(p.precio))}{p.esGranel && <span className="text-slate-400 font-normal text-xs">/kg</span>}</div>
+                          <div className="text-white font-semibold">${formatearMoneda(redondearPrecio(p.precio))}{p.esGranel && <span className="text-slate-400 font-normal text-xs">/{unidadGranel(p)}</span>}</div>
                           {margenGanancia > 0 && (
                             <div className="text-xs text-green-400 mt-0.5">{formatearCantidad(margenGanancia, 1)}% ganancia</div>
                           )}
                         </td>
                         <td className="py-4 px-6 text-right text-slate-400">
-                          ${formatearMoneda(redondearPrecio(p.costo || 0))}{p.esGranel && <span className="text-xs">/kg</span>}
+                          ${formatearMoneda(redondearPrecio(p.costo || 0))}{p.esGranel && <span className="text-xs">/{unidadGranel(p)}</span>}
                         </td>
                         <td className="py-4 px-6 text-right">
                           <div className={`inline-flex items-center gap-2 px-2 py-1 rounded ${estadoStock.bg} ${estadoStock.border} border`}>
                             <span className={`font-semibold ${estadoStock.color}`}>{p.esGranel ? formatearCantidad(p.stock, 2) : formatearCantidad(p.stock)}</span>
-                            <span className="text-xs text-slate-400">/ {p.esGranel ? formatearCantidad(p.stockMinimo ?? 0, 2) : formatearCantidad(p.stockMinimo ?? 0)}{p.esGranel ? ' kg' : ''}</span>
+                            <span className="text-xs text-slate-400">/ {p.esGranel ? formatearCantidad(p.stockMinimo ?? 0, 2) : formatearCantidad(p.stockMinimo ?? 0)}{p.esGranel ? ` ${unidadGranel(p)}` : ''}</span>
                           </div>
                           <div className={`text-xs mt-1 ${estadoStock.color}`}>{estadoStock.texto}</div>
                         </td>
@@ -706,7 +720,7 @@ export default function ProductosPage() {
                       )}
                     </div>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${estadoStock.bg} ${estadoStock.border} border ${estadoStock.color}`}>
-                      {p.esGranel ? `${formatearCantidad(typeof p.stock === 'number' ? p.stock : 0, 2)} kg` : formatearCantidad(p.stock)}
+                      {p.esGranel ? `${formatearCantidad(typeof p.stock === 'number' ? p.stock : 0, 2)} ${unidadGranel(p)}` : formatearCantidad(p.stock)}
                     </span>
                   </div>
                   
@@ -720,13 +734,13 @@ export default function ProductosPage() {
                       <span className="text-slate-300">{proveedores.find((pr) => pr.id === p.proveedorId)?.nombre ?? '-'}</span>
                     </div>
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-slate-400">{p.esGranel ? 'Precio/kg:' : 'Precio:'}</span>
-                      <span className="text-white font-bold">${formatearMoneda(redondearPrecio(p.precio))}{p.esGranel ? '/kg' : ''}</span>
+                      <span className="text-slate-400">{p.esGranel ? `Precio/${unidadGranel(p)}:` : 'Precio:'}</span>
+                      <span className="text-white font-bold">${formatearMoneda(redondearPrecio(p.precio))}{p.esGranel ? `/${unidadGranel(p)}` : ''}</span>
                     </div>
                     {p.costo != null && p.costo > 0 && (
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-slate-400">{p.esGranel ? 'Costo/kg:' : 'Costo:'}</span>
-                        <span className="text-slate-300">${formatearMoneda(redondearPrecio(p.costo || 0))}{p.esGranel ? '/kg' : ''}</span>
+                        <span className="text-slate-400">{p.esGranel ? `Costo/${unidadGranel(p)}:` : 'Costo:'}</span>
+                        <span className="text-slate-300">${formatearMoneda(redondearPrecio(p.costo || 0))}{p.esGranel ? `/${unidadGranel(p)}` : ''}</span>
                       </div>
                     )}
                     {margenGanancia > 0 && (
@@ -737,7 +751,7 @@ export default function ProductosPage() {
                     )}
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-slate-400">Stock Mínimo:</span>
-                      <span className="text-slate-300">{p.esGranel ? formatearCantidad(p.stockMinimo ?? 0, 2) : formatearCantidad(p.stockMinimo ?? 0)}{p.esGranel ? ' kg' : ''}</span>
+                      <span className="text-slate-300">{p.esGranel ? formatearCantidad(p.stockMinimo ?? 0, 2) : formatearCantidad(p.stockMinimo ?? 0)}{p.esGranel ? ` ${unidadGranel(p)}` : ''}</span>
                     </div>
                   </div>
 
@@ -790,7 +804,7 @@ export default function ProductosPage() {
       {/* Modal Surtir producto */}
       {surtiendo && (() => {
         const p = surtiendo;
-        const unidad = p.esGranel ? ' kg' : '';
+        const unidad = p.esGranel ? ` ${unidadGranel(p)}` : '';
         const dec = p.esGranel ? 2 : 0;
         const actual = typeof p.stock === 'number' ? p.stock : 0;
         const cant = parseFloat(surtirCantidad);
@@ -814,7 +828,7 @@ export default function ProductosPage() {
                 <span className="font-semibold text-white">{formatearCantidad(actual, dec)}{unidad}</span>
               </div>
 
-              <label className="block text-slate-400 text-sm font-medium mb-1">¿Cuánto compraste?{p.esGranel ? ' (kg)' : ' (piezas)'}</label>
+              <label className="block text-slate-400 text-sm font-medium mb-1">¿Cuánto compraste?{p.esGranel ? ` (${unidadGranel(p)})` : ' (piezas)'}</label>
               <input
                 type="number"
                 min={p.esGranel ? '0.01' : '1'}
@@ -826,7 +840,7 @@ export default function ProductosPage() {
                 className="w-full rounded-xl bg-slate-700 border border-slate-600 px-4 py-2.5 text-white placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-500 outline-hidden mb-3"
               />
 
-              <label className="block text-slate-400 text-sm font-medium mb-1">Precio de compra{p.esGranel ? ' por kg' : ' por pieza'}</label>
+              <label className="block text-slate-400 text-sm font-medium mb-1">Precio de compra{p.esGranel ? ` por ${unidadGranel(p)}` : ' por pieza'}</label>
               <input
                 type="number"
                 min="0"
@@ -978,7 +992,7 @@ export default function ProductosPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-400 text-sm font-medium mb-1">
-                    {form.esGranel ? 'Precio compra (por kg) *' : 'Precio compra *'}
+                    {form.esGranel ? `Precio compra (por ${unidad}) *` : 'Precio compra *'}
                   </label>
                   <input
                     type="number"
@@ -992,7 +1006,7 @@ export default function ProductosPage() {
                 </div>
                 <div>
                   <label className="block text-slate-400 text-sm font-medium mb-1">
-                    {form.esGranel ? 'Precio venta (por kg) *' : 'Precio venta *'}
+                    {form.esGranel ? `Precio venta (por ${unidad}) *` : 'Precio venta *'}
                   </label>
                   <input
                     type="number"
@@ -1009,7 +1023,7 @@ export default function ProductosPage() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-slate-400 text-sm font-medium mb-1">
-                    {form.esGranel ? 'Stock (kg)' : 'Stock'}
+                    {form.esGranel ? `Stock (${unidad})` : 'Stock'}
                   </label>
                   <input
                     type="number"
@@ -1023,7 +1037,7 @@ export default function ProductosPage() {
                 </div>
                 <div>
                   <label className="block text-slate-400 text-sm font-medium mb-1">
-                    {form.esGranel ? 'Stock mínimo (kg)' : 'Stock mínimo'}
+                    {form.esGranel ? `Stock mínimo (${unidad})` : 'Stock mínimo'}
                   </label>
                   <input
                     type="number"
@@ -1049,6 +1063,14 @@ export default function ProductosPage() {
                   <option value="Inactivo">Inactivo</option>
                 </select>
               </div>
+              {conTienda && (
+                <CamposTiendaProducto
+                  value={form.tienda}
+                  esGranel={form.esGranel}
+                  onChange={(cambios) => setForm((f) => ({ ...f, tienda: { ...f.tienda, ...cambios } }))}
+                  onSubiendo={setSubiendoFotos}
+                />
+              )}
               {error && <p className="text-red-400 text-sm">{error}</p>}
               <div className="flex gap-3 pt-2">
                 <button
@@ -1060,7 +1082,7 @@ export default function ProductosPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={guardando}
+                  disabled={guardando || subiendoFotos}
                   className="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition disabled:opacity-50"
                 >
                   {guardando ? 'Guardando…' : editandoId ? 'Actualizar' : 'Agregar'}

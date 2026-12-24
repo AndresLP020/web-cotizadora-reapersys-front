@@ -27,6 +27,9 @@ export type PermisosPOS = {
   cobrarEnCaja?: boolean;
 };
 
+/** 'pos' = solo punto de venta, sin acceso a la tienda en línea. */
+export type PlanPOS = 'pos' | 'tienda' | 'combinada';
+
 export type UsuarioSesion = {
   nombre: string;
   email: string;
@@ -34,7 +37,7 @@ export type UsuarioSesion = {
   principal: boolean;
   permisos: PermisosPOS;
   /** Negocio al que pertenece la cuenta (plataforma multi-negocio). */
-  negocio?: { id: number; nombre: string };
+  negocio?: { id: number; nombre: string; plan?: PlanPOS };
 };
 
 function leer(storage: 'local' | 'session', key: string): string | null {
@@ -76,6 +79,11 @@ export function nombreNegocio(): string {
   return getUsuarioSesion()?.negocio?.nombre || 'Punto de Venta';
 }
 
+/** Plan de la sesión actual. Las sesiones anteriores a los planes son solo punto de venta. */
+export function planActual(): PlanPOS {
+  return getUsuarioSesion()?.negocio?.plan ?? 'pos';
+}
+
 export function tieneAdminToken(): boolean {
   return Boolean(leer('session', ADMIN_TOKEN_KEY));
 }
@@ -101,13 +109,14 @@ export class ApiError extends Error {
 
 async function request<T = unknown>(path: string, options: { method?: string; body?: unknown; fallback?: string } = {}): Promise<T> {
   const token = getToken();
+  const archivo = options.body instanceof Blob;
   const res = await fetch(`${BASE}${path}`, {
     method: options.method || 'GET',
     headers: {
-      ...(options.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.body !== undefined ? { 'Content-Type': archivo ? (options.body as Blob).type : 'application/json' } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: archivo ? (options.body as Blob) : options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
   if (!res.ok) {
     const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -141,6 +150,14 @@ export async function login(usuario: string, password: string): Promise<UsuarioS
   return data.usuario;
 }
 
+/** Vuelve a leer los datos de la cuenta: si el plan o los permisos cambiaron, no hace falta cerrar sesión. */
+export async function refrescarSesion(): Promise<UsuarioSesion> {
+  const { nombre, email, principal, permisos, negocio } = await get<UsuarioSesion>('/auth/me');
+  const usuario: UsuarioSesion = { nombre, email, principal, permisos, negocio };
+  escribir('local', USUARIO_KEY, JSON.stringify(usuario));
+  return usuario;
+}
+
 export async function verifyAdminPassword(password: string): Promise<{ ok: true }> {
   const data = await send<{ token: string }>('POST', '/auth/verify-admin', { password }, 'Contraseña incorrecta');
   setAdminToken(data.token);
@@ -150,6 +167,26 @@ export async function verifyAdminPassword(password: string): Promise<{ ok: true 
 // ---------------------------------------------------------------------------
 // Productos y categorías
 // ---------------------------------------------------------------------------
+
+export type OpcionProducto = { etiqueta: string; precioExtra: number; color?: string };
+export type GrupoOpciones = { etiqueta: string; obligatorio: boolean; opciones: OpcionProducto[] };
+export type ImagenProducto = { detalle: string; miniatura: string };
+
+/** Datos del producto que solo usa la tienda en línea. */
+export type CamposTienda = {
+  visibleEnTienda?: boolean;
+  destacado?: boolean;
+  descripcion?: string;
+  imagenes?: ImagenProducto[];
+  unidadVenta?: 'pieza' | 'kg' | 'm';
+  pasoVenta?: number;
+  opciones?: GrupoOpciones[];
+  requiereReceta?: boolean;
+  permitirBajoPedido?: boolean;
+};
+
+/** Unidad de un producto a granel: kg, o metros si así se configuró. */
+export const unidadGranel = (p: { unidadVenta?: string }) => (p.unidadVenta === 'm' ? 'm' : 'kg');
 
 export type Producto = {
   id: number;
@@ -164,7 +201,7 @@ export type Producto = {
   /** Si true, el producto se vende por peso (kg). Precio = precio por kg, stock = stock en kg */
   esGranel?: boolean;
   proveedorId?: number;
-};
+} & CamposTienda;
 
 export const getProductos = (proveedorId?: number) =>
   get(proveedorId != null ? `/productos?proveedorId=${proveedorId}` : '/productos', 'Error al cargar productos');
@@ -177,14 +214,48 @@ export const deleteCategoria = (nombre: string) => send('DELETE', `/categorias/$
 
 export type EstadoPedido = 'por_pagar' | 'pagado' | 'entregado' | 'cancelado';
 
+export type EstadoTienda = 'recibido' | 'confirmado' | 'en_preparacion' | 'en_camino' | 'listo_para_recoger' | 'entregado' | 'cancelado';
+
+export type ArchivoPedido = { tipo: string; fecha: string; estado: 'pendiente' | 'validado' | 'rechazado'; motivo?: string };
+
+export type DatosPedidoTienda = {
+  estado: EstadoTienda;
+  token: string;
+  telefono: string;
+  entrega: 'domicilio' | 'recoger';
+  direccion?: string;
+  notas?: string;
+  metodoPago: 'transferencia' | 'efectivo';
+  subtotal: number;
+  envio: number;
+  comprobante?: ArchivoPedido;
+  requiereReceta?: boolean;
+  receta?: ArchivoPedido;
+  historial: { estado: EstadoTienda; fecha: string; usuario?: string }[];
+};
+
+export type ItemPedido = {
+  id: number;
+  nombre: string;
+  precio: number;
+  cantidad: number;
+  costo?: number;
+  unidad?: 'pieza' | 'kg' | 'm';
+  bajoPedido?: boolean;
+  requiereReceta?: boolean;
+};
+
 /** Pedido tomado en Ventas que se paga en caja y después se entrega. */
 export type Pedido = {
   id: number;
   fecha: string;
-  items: { id: number; nombre: string; precio: number; cantidad: number; costo?: number }[];
+  items: ItemPedido[];
   total: number;
   cliente?: string;
   clienteId?: number | null;
+  /** Sin valor en los pedidos tomados en Ventas. */
+  origen?: 'tienda';
+  tienda?: DatosPedidoTienda;
   estado: EstadoPedido;
   usuario?: string;
   usuarioNombre?: string;
@@ -199,6 +270,18 @@ export type Pedido = {
 
 export const getPedidos = (estados: EstadoPedido[], limite = 200) =>
   get<Pedido[]>(`/pedidos?estado=${estados.join(',')}&limite=${limite}`, 'Error al cargar pedidos');
+
+// Pedidos de la tienda en línea
+export const getPedidosTienda = () => get<Pedido[]>('/pedidos?origen=tienda&limite=300', 'Error al cargar los pedidos en línea');
+export const getPedidosNuevos = () => get<{ nuevos: number; ultimoId: number }>('/pedidos/tienda/nuevos');
+export const cambiarEstadoTienda = (id: number, estado: EstadoTienda) => send<Pedido>('POST', `/pedidos/${id}/tienda/estado`, { estado }, 'Error al cambiar el estado');
+export const validarComprobante = (id: number) => send<Pedido>('POST', `/pedidos/${id}/tienda/validar`, undefined, 'Error al validar el pago');
+export const rechazarComprobante = (id: number, motivo: string) => send<Pedido>('POST', `/pedidos/${id}/tienda/rechazar`, { motivo }, 'Error al rechazar el comprobante');
+/** Enlace temporal (10 minutos) al comprobante o la receta. */
+export const enlaceArchivoPedido = async (id: number, cual: 'comprobante' | 'receta') => {
+  const a = await get<{ ruta: string; tipo: string }>(`/pedidos/${id}/tienda/archivo/${cual}`, 'Error al abrir el archivo');
+  return { url: `${BASE}${a.ruta}`, tipo: a.tipo };
+};
 
 export const postPedido = (body: { items: { id: number; nombre: string; precio: number; cantidad: number }[]; cliente?: string; clienteId?: number }) =>
   send<Pedido & { saldoCliente?: number | null }>('POST', '/pedidos', body, 'Error al crear el pedido');
@@ -228,11 +311,16 @@ export const deleteCarro = (id: string) => send<Carro[]>('DELETE', `/carros/${en
 
 export const getProductoPorCodigo = (codigo: string) => get(`/productos/codigo/${encodeURIComponent(codigo)}`, 'Producto no encontrado');
 
-export const postProducto = (body: { nombre: string; codigo?: string; categoria: string; precio: number; costo?: number; stock?: number; stockMinimo?: number; estado?: string; esGranel?: boolean; proveedorId?: number }) =>
+export const postProducto = (body: { nombre: string; codigo?: string; categoria: string; precio: number; costo?: number; stock?: number; stockMinimo?: number; estado?: string; esGranel?: boolean; proveedorId?: number } & CamposTienda) =>
   send('POST', '/productos', body, 'Error al crear producto');
 
-export const putProducto = (id: number, body: { nombre?: string; codigo?: string; categoria?: string; precio?: number; costo?: number; stock?: number; stockMinimo?: number; estado?: string; esGranel?: boolean; proveedorId?: number | null }) =>
+export const putProducto = (id: number, body: { nombre?: string; codigo?: string; categoria?: string; precio?: number; costo?: number; stock?: number; stockMinimo?: number; estado?: string; esGranel?: boolean; proveedorId?: number | null } & CamposTienda) =>
   send('PUT', `/productos/${id}`, body, 'Error al actualizar producto');
+
+export const subirImagenProducto = (imagen: Blob) => send<{ id: string }>('POST', '/productos/imagenes', imagen, 'Error al subir la imagen');
+
+/** Imagen pública de la tienda (productos y logo). */
+export const urlImagenTienda = (id: string) => `${BASE}/public/images/${getUsuarioSesion()?.negocio?.id ?? 0}/${id}`;
 
 /** Suma lo comprado al stock actual y, opcionalmente, actualiza el precio de compra (costo). */
 export const surtirProducto = (id: number, cantidad: number, costo?: number) =>
@@ -261,6 +349,9 @@ export type Venta = {
   fechaCancelacion?: string;
   usuario?: string;
   usuarioNombre?: string;
+  /** Costo de envío incluido en el total (ventas de la tienda en línea). */
+  envio?: number;
+  origen?: string;
 };
 
 export const getVentas = (): Promise<Venta[]> => get('/ventas', 'Error al cargar ventas');
@@ -517,3 +608,39 @@ export const putUsuario = (id: number, body: { email?: string; password?: string
   send('PUT', `/usuarios/${id}`, body, 'Error al actualizar usuario');
 
 export const deleteUsuario = (id: number) => send<void>('DELETE', `/usuarios/${id}`, undefined, 'Error al eliminar usuario');
+
+// ---------------------------------------------------------------------------
+// Tienda en línea (configuración)
+// ---------------------------------------------------------------------------
+
+export type ConfigTienda = {
+  enabled: boolean;
+  slug: string;
+  mode: 'pos' | 'catalogo';
+  layout: 'cuadricula' | 'editorial' | 'lista';
+  theme: 'claro' | 'oscuro';
+  accent: string;
+  showPrices: boolean;
+  showStock: boolean;
+  marca: { nombre: string; logo: string; lema: string; ciudad: string };
+  portada: { overline: string; titulo: string; subtitulo: string; productoId: number | null };
+  anuncio: string;
+  contacto: { whatsapp: string; direccion: string; horario: string; correoAvisos: string };
+  entrega: { domicilio: boolean; costo: number; gratisDesde: number; recoger: boolean };
+  pago: { transferencia: boolean; banco: string; clabe: string; titular: string; efectivo: boolean };
+  seo: { titulo: string; descripcion: string };
+};
+
+export type EstadoConfigTienda = {
+  borrador: ConfigTienda;
+  publicada: { slug: string; enabled: boolean; fecha: string } | null;
+  pendientes: boolean;
+  negocioId: number;
+};
+
+export const getTienda = () => get<EstadoConfigTienda>('/tienda', 'Error al cargar la tienda en línea');
+export const putTienda = (c: ConfigTienda) => send<EstadoConfigTienda>('PUT', '/tienda', c, 'Error al guardar los cambios');
+export const publicarTienda = (c: ConfigTienda) => send<EstadoConfigTienda>('POST', '/tienda/publicar', c, 'Error al publicar');
+export const getDireccionLibre = (slug: string) => get<{ libre: boolean; motivo?: string }>(`/tienda/direccion/${encodeURIComponent(slug)}`);
+export const getTokenVistaPrevia = () => send<{ token: string }>('POST', '/tienda/vista-previa', undefined, 'Error al abrir la vista previa');
+export const subirLogoTienda = (imagen: Blob) => send<{ id: string }>('POST', '/tienda/logo', imagen, 'Error al subir el logo');

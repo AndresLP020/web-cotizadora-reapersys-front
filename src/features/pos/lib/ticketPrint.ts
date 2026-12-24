@@ -6,10 +6,18 @@ export type TicketItem = {
   cantidad: number;
   precio: number;
   esGranel?: boolean;
+  /** Unidad de los productos a granel (kg si no se indica). */
+  unidad?: string;
 };
 
 export type TicketDatos = {
   items: TicketItem[];
+  /** Costo de envío, ya incluido en el total. */
+  envio?: number;
+  /** Renglones extra bajo el cliente (folio, entrega y dirección de un pedido en línea). */
+  notas?: string[];
+  /** El pagaré solo aplica a las ventas de mostrador. */
+  sinPagare?: boolean;
   total: number;
   pagado: number;
   cliente?: string;
@@ -301,15 +309,18 @@ export function textoTicket(d: TicketDatos, papel: AnchoPapel = 80): string {
   if (pedido && d.ventaId != null) lineas.push(centro(`Pedido No. ${d.ventaId}`));
   if (d.vendedor) lineas.push(`Le atendio: ${d.vendedor}`);
   if (d.cliente) lineas.push(`Cliente: ${d.cliente}`);
+  if (d.notas) lineas.push(...d.notas);
   lineas.push(sep('='));
   lineas.push(correccion ? 'PRODUCTOS (actualizados)' : 'PRODUCTOS');
   lineas.push(sep());
 
   for (const i of d.items) {
-    const cant = i.esGranel ? `${i.cantidad.toFixed(2)} kg` : String(i.cantidad);
+    const cant = i.esGranel ? `${i.cantidad.toFixed(2)} ${i.unidad ?? 'kg'}` : String(i.cantidad);
     lineas.push(i.nombre);
     lineas.push(linea(`  ${cant} x $${formatearMoneda(i.precio)}`, `$${formatearMoneda(i.precio * i.cantidad)}`));
   }
+
+  if (d.envio) lineas.push(linea('Envio', `$${formatearMoneda(d.envio)}`));
 
   lineas.push(sep('='));
   lineas.push(linea(correccion ? 'TOTAL (nuevo)' : 'TOTAL', `$${formatearMoneda(d.total)}`));
@@ -347,10 +358,11 @@ export function textoTicket(d: TicketDatos, papel: AnchoPapel = 80): string {
     lineas.push(linea('TOTAL DE SU CUENTA', `$${formatearMoneda(d.saldoAnterior + d.total)}`));
   }
   lineas.push(sep());
-  if (pedido) lineas.push(centro('Pase a caja a pagar'));
-  lineas.push(centro(correccion ? 'Ticket reimpreso' : pedido ? 'con este ticket' : pendiente > 0 ? 'Venta a credito' : 'Gracias por su compra'));
+  const enCaja = pedido && !d.sinPagare;
+  if (enCaja) lineas.push(centro('Pase a caja a pagar'));
+  lineas.push(centro(correccion ? 'Ticket reimpreso' : enCaja ? 'con este ticket' : pendiente > 0 ? 'Venta a credito' : 'Gracias por su compra'));
   lineas.push(centro('Conserve este ticket'));
-  lineas.push(...lineasPagare(d, pendiente));
+  if (!d.sinPagare) lineas.push(...lineasPagare(d, pendiente));
   for (let n = 0; n < 8; n += 1) lineas.push('');
   return lineas.join('\n');
 }

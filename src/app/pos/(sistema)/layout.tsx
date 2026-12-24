@@ -7,12 +7,21 @@ import { Sidebar, MobileHeaderTitle } from '@/features/pos/components/Sidebar';
 import { useRouter, usePathname } from 'next/navigation';
 import { POS_LOGIN_PATH, haySesion, tieneAdminToken } from '@/features/pos/lib/api';
 
-const RUTAS_SOLO_ADMIN = ['/pos/gastos-admin', '/pos/deudas', '/pos/sueldos', '/pos/reportes', '/pos/lienzo-charro', '/pos/ventas', '/pos/configuracion'];
+const RUTAS_SOLO_ADMIN = ['/pos/gastos-admin', '/pos/deudas', '/pos/sueldos', '/pos/reportes', '/pos/lienzo-charro', '/pos/ventas', '/pos/configuracion', '/pos/tienda-en-linea'];
+const RUTAS_CAJA = ['/pos', '/pos/deudores', '/pos/gastos-admin', '/pos/deudas', '/pos/sueldos', '/pos/lienzo-charro'];
 
 function AdminRouteGuard() {
   const pathname = usePathname();
   const router = useRouter();
-  const { isAdminMode, setAdminMode } = useAdminMode();
+  const { isAdminMode, setAdminMode, usuario } = useAdminMode();
+  const plan = usuario?.negocio?.plan ?? 'pos';
+
+  useEffect(() => {
+    // Cada plan solo ve sus secciones (la API también lo comprueba).
+    if (!pathname || !usuario) return;
+    if (plan === 'tienda' && RUTAS_CAJA.includes(pathname)) router.replace('/pos/pedidos');
+    if (plan === 'pos' && pathname === '/pos/tienda-en-linea') router.replace('/pos/dashboard');
+  }, [pathname, plan, usuario, router]);
 
   useEffect(() => {
     // Si el token de administrador venció, salir del modo administrador.

@@ -6,11 +6,35 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminApi } from "@/features/admin/admin-api";
 import { useSession } from "@/features/admin/session";
-import type { AdminClientRow, Paged, PosEstado, PosPermisos, PosRol } from "@/features/admin/types";
+import type { AdminClientRow, Paged, PosEstado, PosPermisos, PosPlan, PosRol } from "@/features/admin/types";
 
 export const posEstadoLabels: Record<PosEstado, string> = { activo: "Activo", suspendido: "Suspendido" };
 /** Tono de StatusPill para cada estado. */
 export const posEstadoTone: Record<PosEstado, string> = { activo: "active", suspendido: "expired" };
+
+export const posPlanLabels: Record<PosPlan, string> = { pos: "Punto de venta", tienda: "Tienda virtual", combinada: "Combinada" };
+const posPlanHints: Record<PosPlan, string> = {
+  pos: "Solo el punto de venta, sin acceso a la tienda en línea.",
+  tienda: "Tienda en línea y catálogo digital, sin venta en caja.",
+  combinada: "Punto de venta y tienda en línea con un solo catálogo e inventario.",
+};
+
+export function PlanSelect({ id, value, onChange }: { id: string; value: PosPlan; onChange: (v: PosPlan) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Plan</Label>
+      <Select value={value} onValueChange={(v) => onChange(v as PosPlan)}>
+        <SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {(Object.keys(posPlanLabels) as PosPlan[]).map((p) => (
+            <SelectItem key={p} value={p}>{posPlanLabels[p]}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">{posPlanHints[value]}</p>
+    </div>
+  );
+}
 
 export const posRolLabels: Record<PosRol, string> = { propietario: "Administrador", empleado: "Usuario" };
 export const posRolHints: Record<PosRol, string> = {

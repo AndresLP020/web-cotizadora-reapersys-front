@@ -20,7 +20,12 @@ type Venta = {
   reembolsos?: MovimientoVenta[];
   usuario?: string;
   usuarioNombre?: string;
+  /** Costo de envío incluido en el total (tienda en línea). */
+  envio?: number;
 };
+
+/** Total de un ticket corregido: los productos más el envío cobrado. */
+const totalTicket = (items: VentaItemEdit[], envio = 0) => items.reduce((s, i) => s + i.precio * i.cantidad, 0) + envio;
 
 /** Quién hizo la venta (las ventas antiguas solo guardaban el usuario de login). */
 const vendedorVenta = (v: Venta) => v.usuarioNombre || v.usuario || '';
@@ -391,7 +396,7 @@ function VentasPageContent() {
     pagado: number,
     modificaciones: string[]
   ) => {
-    const nuevoTotal = items.reduce((s, i) => s + i.precio * i.cantidad, 0);
+    const nuevoTotal = totalTicket(items, venta.envio);
     imprimirTicket({
       tipo: 'correccion',
       ventaId: venta.id,
@@ -402,6 +407,7 @@ function VentasPageContent() {
         cantidad: i.cantidad,
         precio: i.precio,
       })),
+      envio: venta.envio,
       total: nuevoTotal,
       pagado,
       modificaciones,
@@ -929,10 +935,10 @@ function VentasPageContent() {
                 </div>
                 <div className="flex justify-between text-sm pt-2 border-t border-slate-600">
                   <span className="text-slate-400">Nuevo total del ticket:</span>
-                  <span className="text-white font-semibold">${formatearMoneda(modalEditarVenta.items.reduce((s, i) => s + i.precio * i.cantidad, 0))}</span>
+                  <span className="text-white font-semibold">${formatearMoneda(totalTicket(modalEditarVenta.items, modalEditarVenta.venta.envio))}</span>
                 </div>
                 {(() => {
-                  const nuevoTotal = modalEditarVenta.items.reduce((s, i) => s + i.precio * i.cantidad, 0);
+                  const nuevoTotal = totalTicket(modalEditarVenta.items, modalEditarVenta.venta.envio);
                   const pagado = netoVenta(modalEditarVenta.venta);
                   const seLeDebeAlCliente = Math.max(0, pagado - nuevoTotal);
                   const clienteDebe = Math.max(0, nuevoTotal - pagado);
@@ -1015,7 +1021,7 @@ function VentasPageContent() {
               <div className="pt-4 border-t border-slate-700 flex justify-between items-center">
                 <span className="text-slate-400">Nuevo total:</span>
                 <span className="text-xl font-bold text-green-400">
-                  ${formatearMoneda(modalEditarVenta.items.reduce((s, i) => s + i.precio * i.cantidad, 0))}
+                  ${formatearMoneda(totalTicket(modalEditarVenta.items, modalEditarVenta.venta.envio))}
                 </span>
               </div>
             </div>

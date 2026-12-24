@@ -1,0 +1,34 @@
+/* eslint-disable @next/next/no-img-element -- el logo lo sirve la API */
+import type { ReactNode } from 'react';
+import { urlImagen } from './api';
+import { variablesTienda } from './estilo';
+import type { Tienda } from './tipos';
+
+export function Marco({ tienda, children }: { tienda: Pick<Tienda, 'theme' | 'accent'>; children: ReactNode }) {
+  return <div className="tienda" style={variablesTienda(tienda)}>{children}</div>;
+}
+
+/** Monograma o logo, nombre y lema. */
+export function Marca({ tienda }: { tienda: Tienda }) {
+  const { nombre, logo, lema, ciudad } = tienda.marca;
+  return (
+    <>
+      <span className="t-monograma t-serif" aria-hidden>{logo ? <img src={urlImagen(logo)} alt="" /> : nombre.charAt(0).toUpperCase()}</span>
+      <span className="min-w-0">
+        <span className="t-serif">{nombre}</span>
+        {(lema || ciudad) && <small className="t-escritorio">{[lema, ciudad].filter(Boolean).join(' · ')}</small>}
+      </span>
+    </>
+  );
+}
+
+export function NoDisponible({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <Marco tienda={{ theme: 'claro', accent: '#B08D57' }}>
+      <main className="flex min-h-dvh flex-col items-center justify-center px-5 text-center">
+        <h1 className="text-5xl leading-none">{titulo}</h1>
+        <p className="t-tenue mt-4 max-w-md leading-relaxed">{texto}</p>
+      </main>
+    </Marco>
+  );
+}

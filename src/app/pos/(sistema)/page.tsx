@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { getProductos, getProductoPorCodigo, getCategorias, postPedido, getClientes, getCarros, postCarro, deleteCarro, type Producto, type Cliente, type Carro } from '@/features/pos/lib/api';
+import { getProductos, getProductoPorCodigo, getCategorias, postPedido, getClientes, getCarros, postCarro, deleteCarro, unidadGranel, type Producto, type Cliente, type Carro } from '@/features/pos/lib/api';
 import { useAdminMode } from '@/features/pos/contexts/AdminModeContext';
 import { imprimirTicket as abrirTicket } from '@/features/pos/lib/ticketPrint';
 import { getBascula, CONFIG_BASCULA_DEFAULT, type ConfigBascula, type EstadoBascula } from '@/features/pos/lib/bascula';
@@ -343,6 +343,7 @@ export default function POSPage() {
           cantidad: i.cantidad,
           precio: i.precioVenta,
           esGranel: i.producto.esGranel,
+          unidad: unidadGranel(i.producto),
         })),
         total: pedido.total,
         pagado: 0,
@@ -382,7 +383,7 @@ export default function POSPage() {
       return;
     }
     if (granelNeto > productoGranelModal.stock) {
-      alert(`Stock disponible: ${productoGranelModal.stock} kg`);
+      alert(`Stock disponible: ${productoGranelModal.stock} ${unidadGranel(productoGranelModal)}`);
       return;
     }
     agregarAlCarrito(productoGranelModal, productoGranelModal.precio, granelNeto);
@@ -398,7 +399,7 @@ export default function POSPage() {
           <div className="bg-slate-800 rounded-xl border border-slate-600 shadow-xl w-full max-w-sm p-5" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-lg font-semibold text-white mb-1">Venta por peso</h3>
             <p className="text-sm text-slate-400 mb-4">{productoGranelModal.nombre}</p>
-            <p className="text-sm text-slate-300 mb-2">Precio: ${formatearMoneda(typeof productoGranelModal.precio === 'number' ? productoGranelModal.precio : Number(productoGranelModal.precio) || 0)}/kg · Stock: {productoGranelModal.stock} kg</p>
+            <p className="text-sm text-slate-300 mb-2">Precio: ${formatearMoneda(typeof productoGranelModal.precio === 'number' ? productoGranelModal.precio : Number(productoGranelModal.precio) || 0)}/{unidadGranel(productoGranelModal)} · Stock: {productoGranelModal.stock} {unidadGranel(productoGranelModal)}</p>
             {/* Báscula */}
             <div className="mb-3 rounded-lg border border-slate-600 bg-slate-900/40 p-2.5 text-sm">
               {!bascula?.soportada ? (
@@ -685,9 +686,9 @@ export default function POSPage() {
                     <div className="text-xs text-green-400">Categoría: {productoEncontrado.categoria}</div>
                   </div>
                     <div className="text-right">
-                    <div className="text-2xl font-bold text-white mb-1">${productoEncontrado.precio.toLocaleString('es-MX', { minimumFractionDigits: 2 })}{productoEncontrado.esGranel ? '/kg' : ''}</div>
+                    <div className="text-2xl font-bold text-white mb-1">${productoEncontrado.precio.toLocaleString('es-MX', { minimumFractionDigits: 2 })}{productoEncontrado.esGranel ? `/${unidadGranel(productoEncontrado)}` : ''}</div>
                     <div className={`text-sm font-medium ${productoEncontrado.stock > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                      Stock: {productoEncontrado.esGranel ? `${productoEncontrado.stock} kg` : productoEncontrado.stock}
+                      Stock: {productoEncontrado.esGranel ? `${productoEncontrado.stock} ${unidadGranel(productoEncontrado)}` : productoEncontrado.stock}
                     </div>
                   </div>
                 </div>
@@ -696,7 +697,7 @@ export default function POSPage() {
                   disabled={productoEncontrado.stock <= 0 || (typeof productoEncontrado.stock === 'number' && productoEncontrado.stock < (productoEncontrado.esGranel ? 0.01 : 1))}
                   className="w-full py-3 rounded-lg bg-green-500 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold transition touch-manipulation min-h-[44px]"
                 >
-                  {productoEncontrado.esGranel ? 'Vender por peso (kg)' : 'Agregar al carrito'}
+                  {productoEncontrado.esGranel ? (unidadGranel(productoEncontrado) === 'm' ? 'Vender por metro' : 'Vender por peso (kg)') : 'Agregar al carrito'}
                 </button>
               </div>
             )}
@@ -758,8 +759,8 @@ export default function POSPage() {
                       <div className="text-xs font-medium text-green-400 mb-1 truncate">{p.categoria}</div>
                       <div className="font-medium text-white text-sm mb-1 truncate">{p.nombre}</div>
                       <div className="flex items-center justify-between mt-2">
-                        <span className="text-sm font-semibold text-white">${formatearMoneda(typeof p.precio === 'number' ? p.precio : Number(p.precio) || 0)}{p.esGranel ? '/kg' : ''}</span>
-                        <span className="text-xs text-slate-400">Stock: {p.esGranel ? `${p.stock} kg` : p.stock}</span>
+                        <span className="text-sm font-semibold text-white">${formatearMoneda(typeof p.precio === 'number' ? p.precio : Number(p.precio) || 0)}{p.esGranel ? `/${unidadGranel(p)}` : ''}</span>
+                        <span className="text-xs text-slate-400">Stock: {p.esGranel ? `${p.stock} ${unidadGranel(p)}` : p.stock}</span>
                       </div>
                     </button>
                   ))}
@@ -853,7 +854,7 @@ export default function POSPage() {
                         </button>
                       </div>
                       <div className="flex items-center gap-2 mb-2">
-                        <label className="text-xs text-slate-400">{item.producto.esGranel ? 'Precio/kg:' : 'Precio:'}</label>
+                        <label className="text-xs text-slate-400">{item.producto.esGranel ? `Precio/${unidadGranel(item.producto)}:` : 'Precio:'}</label>
                         <input
                           type="number"
                           value={item.precioVenta}
@@ -891,7 +892,7 @@ export default function POSPage() {
                           >
                             +
                           </button>
-                          {item.producto.esGranel && <span className="text-xs text-slate-400">kg</span>}
+                          {item.producto.esGranel && <span className="text-xs text-slate-400">{unidadGranel(item.producto)}</span>}
                         </div>
                         <span className="ml-auto font-bold text-white text-lg">
                           ${formatearMoneda(item.precioVenta * item.cantidad)}

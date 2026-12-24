@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useCallback, useEffect, useState } from 'react';
-import { getUsuarioSesion, setAdminToken, tieneAdminToken, type PermisosPOS, type UsuarioSesion } from '@/features/pos/lib/api';
+import { getUsuarioSesion, refrescarSesion, setAdminToken, tieneAdminToken, type PermisosPOS, type UsuarioSesion } from '@/features/pos/lib/api';
 
 type AdminModeContextType = {
   isAdminMode: boolean;
@@ -27,6 +27,9 @@ export function AdminModeProvider({ children }: { children: React.ReactNode }) {
     // modificar sessionStorage a mano no da acceso porque la API valida el token.
     setState(tieneAdminToken());
     setUsuario(getUsuarioSesion());
+    refrescarSesion()
+      .then(setUsuario)
+      .catch(() => undefined);
   }, []);
 
   const setAdminMode = useCallback((value: boolean) => {

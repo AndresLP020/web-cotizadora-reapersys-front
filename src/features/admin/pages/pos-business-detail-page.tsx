@@ -23,9 +23,11 @@ import {
   PASSWORD_HINT,
   PERMISOS_INICIALES,
   PermisosFields,
+  PlanSelect,
   permisoLabels,
   posEstadoLabels,
   posEstadoTone,
+  posPlanLabels,
   posRolHints,
   posRolLabels,
   useClientOptions,
@@ -158,6 +160,16 @@ export function PosBusinessDetailPage() {
                 <StatusPill status={posEstadoTone[negocio.estado]} label={posEstadoLabels[negocio.estado]} />
               </div>
               <div className="flex items-center justify-between gap-3">
+                <span>Plan</span>
+                <span className="font-medium">{posPlanLabels[negocio.plan]}</span>
+              </div>
+              {negocio.tiendaSlug && negocio.plan !== "pos" && (
+                <div className="flex items-center justify-between gap-3">
+                  <span>Tienda en línea</span>
+                  <Link href={`/tienda/${negocio.tiendaSlug}`} target="_blank" className="truncate font-mono text-xs text-royal hover:underline">/tienda/{negocio.tiendaSlug}</Link>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3">
                 <Label htmlFor="pos-activo" className="font-normal">Permitir el acceso al punto de venta</Label>
                 <Switch
                   id="pos-activo"
@@ -203,7 +215,7 @@ export function PosBusinessDetailPage() {
 }
 
 function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio: PosNegocio; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
-  const [form, setForm] = useState({ nombre: negocio.nombre, clienteId: negocio.clienteId });
+  const [form, setForm] = useState({ nombre: negocio.nombre, clienteId: negocio.clienteId, plan: negocio.plan });
   const mutation = useAdminMutation({
     mutationFn: () => adminApi.send("PATCH", `/admin/pos/negocios/${negocio.id}`, form),
     onSuccess: () => {
@@ -215,7 +227,7 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
     <Dialog
       open={open}
       onOpenChange={(v) => {
-        if (v) setForm({ nombre: negocio.nombre, clienteId: negocio.clienteId });
+        if (v) setForm({ nombre: negocio.nombre, clienteId: negocio.clienteId, plan: negocio.plan });
         onOpenChange(v);
       }}
     >
@@ -236,6 +248,7 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
             <Input id="pe-nombre" required minLength={2} maxLength={120} value={form.nombre} onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))} />
           </div>
           <ClientSelect id="pe-cliente" value={form.clienteId} onChange={(clienteId) => setForm((f) => ({ ...f, clienteId }))} />
+          <PlanSelect id="pe-plan" value={form.plan} onChange={(plan) => setForm((f) => ({ ...f, plan }))} />
           {mutation.error && <ErrorState error={mutation.error} />}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>

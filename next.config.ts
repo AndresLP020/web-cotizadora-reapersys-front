@@ -88,6 +88,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // La vista previa de la tienda en línea se muestra dentro del panel del negocio (/pos), en este mismo sitio.
+      {
+        source: "/tienda/vista-previa",
+        headers: [
+          { key: "Content-Security-Policy", value: csp.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
       // El service worker y su página sin conexión se revisan en cada visita para que las actualizaciones lleguen.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] },
       { source: "/offline.html", headers: [{ key: "Cache-Control", value: "no-cache" }] },

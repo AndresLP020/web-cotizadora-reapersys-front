@@ -12,7 +12,11 @@ import {
   type Cliente,
 } from '@/features/pos/lib/api';
 import { formatearMoneda } from '@/features/pos/lib/utils';
+import { planActual } from '@/features/pos/lib/api';
+import { PedidosEnLinea } from '@/features/pos/tienda/PedidosEnLinea';
 import { useAdminMode } from '@/features/pos/contexts/AdminModeContext';
+
+type Origen = 'todos' | 'caja' | 'tienda';
 
 type Pestana = 'por_pagar' | 'pagado' | 'entregado';
 
@@ -51,6 +55,11 @@ export default function PedidosPage() {
   useEffect(() => {
     if (!eligioPestana.current) setPestanaEstado(puedeCobrar ? 'por_pagar' : 'pagado');
   }, [puedeCobrar]);
+  // Filtro por origen: solo aparece en los planes con tienda en línea.
+  const plan = planActual();
+  const [origen, setOrigen] = useState<Origen>(plan === 'tienda' ? 'tienda' : 'todos');
+  const [versionTienda, setVersionTienda] = useState(0);
+  const [abrirEnLinea, setAbrirEnLinea] = useState<number | null>(null);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
@@ -93,13 +102,13 @@ export default function PedidosPage() {
 
   const conteo = useMemo(() => {
     const c: Record<Pestana, number> = { por_pagar: 0, pagado: 0, entregado: 0 };
-    for (const p of pedidos) if (p.estado in c) c[p.estado as Pestana] += 1;
+    for (const p of pedidos) if (p.estado in c && (origen === 'todos' || !p.origen)) c[p.estado as Pestana] += 1;
     return c;
-  }, [pedidos]);
+  }, [pedidos, origen]);
 
   const visibles = useMemo(() => {
-    const q = busqueda.trim().replace(/^#/, '').toLowerCase();
-    let lista = pedidos.filter((p) => p.estado === pestana);
+    const q = busqueda.trim().replace(/^(#|t-)/i, '').toLowerCase();
+    let lista = pedidos.filter((p) => p.estado === pestana && (origen === 'todos' || !p.origen));
     if (pestana === 'entregado') lista = lista.slice(0, 50);
     // En "Por pagar" se atiende en orden de llegada (el más antiguo primero).
     if (pestana === 'por_pagar') lista = [...lista].reverse();
@@ -107,11 +116,11 @@ export default function PedidosPage() {
     return lista.filter(
       (p) => String(p.id) === q || (p.cliente || '').toLowerCase().includes(q) || (p.usuarioNombre || '').toLowerCase().includes(q)
     );
-  }, [pedidos, pestana, busqueda]);
+  }, [pedidos, pestana, busqueda, origen]);
 
   /** Buscar por número de ticket: si existe en otra pestaña, saltar a ella. */
   const buscarNumero = () => {
-    const n = Number(busqueda.trim().replace(/^#/, ''));
+    const n = Number(busqueda.trim().replace(/^(#|t-)/i, ''));
     if (!Number.isInteger(n) || n <= 0) return;
     const p = pedidos.find((x) => x.id === n);
     if (!p) {
@@ -151,6 +160,7 @@ export default function PedidosPage() {
     try {
       const r = await pagarPedido(cobrando.id, { pagado: recibidoNum ?? undefined, clienteId: clienteId === '' ? null : clienteId });
       setCobrando(null);
+      setVersionTienda((v) => v + 1);
       setAviso(
         `Pedido #${r.pedido.id} pagado.` +
           (r.cambio > 0 ? ` Cambio: $${formatearMoneda(r.cambio)}.` : '') +
@@ -223,7 +233,25 @@ export default function PedidosPage() {
             </button>
           </form>
         </div>
-        <div className="flex gap-2 overflow-x-auto">
+        {plan === 'combinada' && (
+          <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Origen del pedido">
+            {([['todos', 'Todos'], ['caja', 'Punto de venta'], ['tienda', 'Tienda en línea']] as const).map(([id, titulo]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={origen === id}
+                onClick={() => {
+                  setAbrirEnLinea(null);
+                  setOrigen(id);
+                }}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border ${origen === id ? 'bg-orange-500/20 border-orange-400 text-orange-200' : 'border-slate-600 text-slate-300 hover:bg-slate-800'}`}
+              >
+                {titulo}
+              </button>
+            ))}
+          </div>
+        )}
+        {origen !== 'tienda' && <div className="flex gap-2 overflow-x-auto">
           {PESTANAS.map((t) => (
             <button
               key={t.id}
@@ -241,11 +269,11 @@ export default function PedidosPage() {
               )}
             </button>
           ))}
-        </div>
+        </div>}
       </header>
 
       <div className="flex-1 p-4 sm:p-6 space-y-4">
-        {ayuda && <p className="text-sm text-slate-400">{ayuda}</p>}
+        {origen !== 'tienda' && ayuda && <p className="text-sm text-slate-400">{ayuda}</p>}
         {aviso && (
           <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
             <span>{aviso}</span>
@@ -256,7 +284,9 @@ export default function PedidosPage() {
         )}
         {error && <p className="text-sm text-red-400">{error}</p>}
 
-        {cargando ? (
+        {origen === 'tienda' ? (
+          <PedidosEnLinea busqueda={busqueda} version={versionTienda} abrir={abrirEnLinea} onCobrar={abrirCobro} onAviso={setAviso} />
+        ) : cargando ? (
           <p className="text-slate-400">Cargando pedidos…</p>
         ) : visibles.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-700 p-10 text-center text-slate-400">
@@ -269,6 +299,7 @@ export default function PedidosPage() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
                     <p className="text-2xl font-black tracking-tight">#{p.id}</p>
+                    {p.origen === 'tienda' && <span className="inline-block rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-semibold text-orange-300">Tienda en línea</span>}
                     <p className="text-xs text-slate-400">{hora(p.fecha)} · Atendió: {p.usuarioNombre || '—'}</p>
                     {p.cliente && <p className="text-sm text-pink-300 mt-0.5">{p.cliente}</p>}
                   </div>
@@ -320,7 +351,19 @@ export default function PedidosPage() {
                       Cancelar
                     </button>
                   )}
-                  {p.estado === 'pagado' && puedeEntregar && (
+                  {p.origen === 'tienda' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAbrirEnLinea(p.id);
+                        setOrigen('tienda');
+                      }}
+                      className="flex-1 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-semibold"
+                    >
+                      Ver pedido en línea
+                    </button>
+                  )}
+                  {p.estado === 'pagado' && !p.origen && puedeEntregar && (
                     <button
                       type="button"
                       disabled={ocupado === p.id}

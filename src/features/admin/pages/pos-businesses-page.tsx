@@ -12,9 +12,9 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/features/admin/admin-api";
-import type { PosNegocio } from "@/features/admin/types";
+import type { PosNegocio, PosPlan } from "@/features/admin/types";
 import { EmptyState, ErrorState, formatDate, PageHeader, Panel, StatusPill, TableSkeleton, useAdminMutation } from "@/features/admin/ui";
-import { ClientSelect, clientName, PASSWORD_HINT, posEstadoLabels, posEstadoTone, useClientOptions } from "./pos-shared";
+import { ClientSelect, clientName, PASSWORD_HINT, PlanSelect, posEstadoLabels, posEstadoTone, posPlanLabels, useClientOptions } from "./pos-shared";
 
 export const POS_QUERY_KEY = ["admin", "pos", "negocios"] as const;
 
@@ -54,6 +54,7 @@ export function PosBusinessesPage() {
               <TableRow>
                 <TableHead>Negocio</TableHead>
                 <TableHead className="hidden md:table-cell">Cliente</TableHead>
+                <TableHead className="hidden sm:table-cell">Plan</TableHead>
                 <TableHead>Cuentas</TableHead>
                 <TableHead className="hidden lg:table-cell">Modo administrador</TableHead>
                 <TableHead>Estado</TableHead>
@@ -68,6 +69,7 @@ export function PosBusinessesPage() {
                     <span className="block font-mono text-xs text-muted-foreground">{n.slug}</span>
                   </TableCell>
                   <TableCell className="hidden text-muted-foreground md:table-cell">{clientName(clients, n.clienteId) ?? "—"}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{posPlanLabels[n.plan]}</TableCell>
                   <TableCell className="tabular-nums">
                     {n.cuentas}
                     <span className="block text-xs text-muted-foreground">{n.propietarios} admin.</span>
@@ -91,6 +93,7 @@ export function PosBusinessesPage() {
 const FORM_VACIO = {
   nombre: "",
   clienteId: null as string | null,
+  plan: "pos" as PosPlan,
   adminPassword: "",
   propietario: { nombre: "", usuario: "", password: "", telefono: "" },
 };
@@ -130,6 +133,7 @@ function CreateBusinessDialog({ open, onOpenChange }: { open: boolean; onOpenCha
             <Input id="pn-nombre" required minLength={2} maxLength={120} value={form.nombre} onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))} />
           </div>
           <ClientSelect id="pn-cliente" value={form.clienteId} onChange={(clienteId) => setForm((f) => ({ ...f, clienteId }))} />
+          <PlanSelect id="pn-plan" value={form.plan} onChange={(plan) => setForm((f) => ({ ...f, plan }))} />
 
           <Separator />
           <p className="text-sm font-medium">Administrador del negocio</p>
