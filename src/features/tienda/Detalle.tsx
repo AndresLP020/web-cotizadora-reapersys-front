@@ -6,12 +6,13 @@ import { urlImagen } from './api';
 import { Arte, TRAZOS, Trazo } from './Arte';
 import type { Carrito } from './carrito';
 import { dinero, disponibilidad, enlaceWhatsApp, extraDe, maximo, mensajeConsulta, porUnidad, redondear, textoCantidad, textoUnidad, type Elegidas } from './formato';
+import { PrecioAnterior } from './Tarjetas';
 import type { ProductoPublico, Tienda } from './tipos';
 import { BotonCerrar, Ventana } from './Ventana';
 
-type Props = { tienda: Tienda; producto: ProductoPublico; carrito: Carrito; onCerrar: () => void; onAgregado: () => void };
+type Props = { tienda: Tienda; producto: ProductoPublico; carrito: Carrito; onCerrar: () => void; onAgregado: () => void; onConsulta: () => void };
 
-export function Detalle({ tienda, producto: p, carrito, onCerrar, onAgregado }: Props) {
+export function Detalle({ tienda, producto: p, carrito, onCerrar, onAgregado, onConsulta }: Props) {
   const [elegidas, setElegidas] = useState<Elegidas>(() => Object.fromEntries(p.opciones.filter((g) => g.obligatorio && g.opciones[0]).map((g) => [g.etiqueta, g.opciones[0]!.etiqueta])));
   const [cantidad, setCantidad] = useState(p.paso);
   const [foto, setFoto] = useState(0);
@@ -50,12 +51,12 @@ export function Detalle({ tienda, producto: p, carrito, onCerrar, onAgregado }: 
       </div>
       <div className="t-detalle-datos">
         <div className="flex items-start justify-between gap-2.5">
-          <span className="t-antetitulo pt-3">{p.categoria}</span>
+          <span className="t-antetitulo pt-3">{p.categoria}{p.etiqueta && <span className="t-tenue"> · {p.etiqueta}</span>}</span>
           <BotonCerrar onClick={onCerrar} />
         </div>
         <h2 className="mt-2.5 text-[38px] leading-[1.05]" style={{ overflowWrap: 'anywhere' }}>{p.nombre}</h2>
         <p className="t-tenue mt-1.5 text-sm">{textoUnidad(p)}</p>
-        <p className="mt-4 text-2xl font-semibold">{precio === null ? 'Precio a consultar' : dinero(precio) + porUnidad(p)}</p>
+        <p className="mt-4 text-2xl font-semibold">{precio === null ? 'Precio a consultar' : dinero(precio) + porUnidad(p)}{' '}{precio !== null && p.precioAnterior !== null && <PrecioAnterior valor={p.precioAnterior} />}</p>
         {p.descripcion && <p className="t-tenue mt-3 whitespace-pre-line leading-[1.6]">{p.descripcion}</p>}
         {p.requiereReceta && <p className="mt-3 text-sm font-semibold" style={{ color: 'var(--t-receta)' }}>Requiere receta médica.{tienda.vende ? ' Al finalizar tu pedido te pediremos una foto.' : ''}</p>}
         {p.opciones.map((g) => (
@@ -100,7 +101,7 @@ export function Detalle({ tienda, producto: p, carrito, onCerrar, onAgregado }: 
         {tienda.vende && estado === 'agotado' && <button type="button" disabled className="t-boton t-inactivo t-grande">Agotado</button>}
         {!tienda.vende && whatsapp && (
           <>
-            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="t-boton t-lleno t-grande">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="t-boton t-lleno t-grande" onClick={onConsulta}>
               <Trazo d={TRAZOS.whatsapp} grosor={1.8} /> Consultar por WhatsApp
             </a>
             <p className="t-tenue mt-2.5 text-center text-xs">{p.opciones.length > 0 ? 'Enviamos el producto y la opción que elegiste en el mensaje.' : 'Enviamos el producto en el mensaje.'}</p>

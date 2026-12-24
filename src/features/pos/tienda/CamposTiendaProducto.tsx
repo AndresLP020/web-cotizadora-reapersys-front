@@ -104,6 +104,23 @@ export function CamposTiendaProducto({ value, esGranel, onChange, onSubiendo }: 
         <textarea id="pt-descripcion" rows={3} maxLength={600} value={value.descripcion} onChange={(e) => onChange({ descripcion: e.target.value })} className={campo} />
       </div>
 
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="pt-etiqueta" className={etiqueta}>Etiqueta</label>
+          <select id="pt-etiqueta" value={value.etiqueta} onChange={(e) => onChange({ etiqueta: e.target.value as FormTienda['etiqueta'] })} className={campo}>
+            <option value="">Ninguna</option>
+            <option>Nuevo</option>
+            <option>Oferta</option>
+            <option>Más vendido</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="pt-anterior" className={etiqueta}>Precio anterior (opcional)</label>
+          <input id="pt-anterior" type="number" min="0" step="0.01" value={value.precioAnterior} onChange={(e) => onChange({ precioAnterior: e.target.value })} className={campo} />
+          <p className="text-slate-500 text-xs mt-1">Se muestra tachado si es mayor que el precio.</p>
+        </div>
+      </div>
+
       {esGranel && (
         <div className="grid grid-cols-2 gap-4">
           <div>

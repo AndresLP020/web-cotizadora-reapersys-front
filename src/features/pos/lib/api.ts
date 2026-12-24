@@ -27,8 +27,8 @@ export type PermisosPOS = {
   cobrarEnCaja?: boolean;
 };
 
-/** 'pos' = solo punto de venta, sin acceso a la tienda en línea. */
-export type PlanPOS = 'pos' | 'tienda' | 'combinada';
+/** 'pos' = solo punto de venta; 'combinada' = además su tienda en línea. La Tienda virtual no entra al POS. */
+export type PlanPOS = 'pos' | 'combinada';
 
 export type UsuarioSesion = {
   nombre: string;
@@ -101,9 +101,12 @@ export function cerrarSesion() {
 /** Error de la API con el código HTTP. */
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** Panel de la tienda, cuando la cuenta es de una Tienda virtual y no entra al POS. */
+  administracion?: string;
+  constructor(status: number, message: string, administracion?: string) {
     super(message);
     this.status = status;
+    this.administracion = administracion;
   }
 }
 
@@ -119,17 +122,22 @@ async function request<T = unknown>(path: string, options: { method?: string; bo
     body: archivo ? (options.body as Blob) : options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
   if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    const data = (await res.json().catch(() => ({}))) as { error?: string; codigo?: string; administracion?: string };
     if (res.status === 401 && !path.startsWith('/auth/')) {
       // Sesión vencida o inválida: volver al inicio de sesión.
       cerrarSesion();
       if (typeof window !== 'undefined' && window.location.pathname !== POS_LOGIN_PATH) window.location.href = POS_LOGIN_PATH;
     }
+    if (data.codigo === 'usa_tienda' && path !== '/auth/login') {
+      // El negocio cambió a Tienda virtual con una sesión abierta: se administra en su propio panel.
+      cerrarSesion();
+      if (typeof window !== 'undefined') window.location.href = data.administracion ?? POS_LOGIN_PATH;
+    }
     if (res.status === 403 && /modo administrador/i.test(data.error || '')) {
       // El token de administrador expiró: salir del modo administrador.
       setAdminToken(null);
     }
-    throw new ApiError(res.status, data.error || options.fallback || 'Error de conexión con el servidor');
+    throw new ApiError(res.status, data.error || options.fallback || 'Error de conexión con el servidor', data.administracion);
   }
   if (res.status === 204) return undefined as T;
   return res.json() as Promise<T>;
@@ -177,6 +185,9 @@ export type CamposTienda = {
   visibleEnTienda?: boolean;
   destacado?: boolean;
   descripcion?: string;
+  etiqueta?: '' | 'Nuevo' | 'Oferta' | 'Más vendido';
+  /** Se muestra tachado; null = sin oferta. */
+  precioAnterior?: number | null;
   imagenes?: ImagenProducto[];
   unidadVenta?: 'pieza' | 'kg' | 'm';
   pasoVenta?: number;
@@ -615,7 +626,6 @@ export const deleteUsuario = (id: number) => send<void>('DELETE', `/usuarios/${i
 
 export type ConfigTienda = {
   enabled: boolean;
-  slug: string;
   mode: 'pos' | 'catalogo';
   layout: 'cuadricula' | 'editorial' | 'lista';
   theme: 'claro' | 'oscuro';
@@ -625,7 +635,7 @@ export type ConfigTienda = {
   marca: { nombre: string; logo: string; lema: string; ciudad: string };
   portada: { overline: string; titulo: string; subtitulo: string; productoId: number | null };
   anuncio: string;
-  contacto: { whatsapp: string; direccion: string; horario: string; correoAvisos: string };
+  contacto: { whatsapp: string; correo: string; direccion: string; horario: string; instagram: string; facebook: string; correoAvisos: string };
   entrega: { domicilio: boolean; costo: number; gratisDesde: number; recoger: boolean };
   pago: { transferencia: boolean; banco: string; clabe: string; titular: string; efectivo: boolean };
   seo: { titulo: string; descripcion: string };
@@ -633,14 +643,16 @@ export type ConfigTienda = {
 
 export type EstadoConfigTienda = {
   borrador: ConfigTienda;
-  publicada: { slug: string; enabled: boolean; fecha: string } | null;
+  publicada: { enabled: boolean; fecha: string } | null;
   pendientes: boolean;
   negocioId: number;
+  /** Dirección pública; la asigna y la cambia ReaperSys. */
+  slug: string;
+  url: string;
 };
 
 export const getTienda = () => get<EstadoConfigTienda>('/tienda', 'Error al cargar la tienda en línea');
 export const putTienda = (c: ConfigTienda) => send<EstadoConfigTienda>('PUT', '/tienda', c, 'Error al guardar los cambios');
 export const publicarTienda = (c: ConfigTienda) => send<EstadoConfigTienda>('POST', '/tienda/publicar', c, 'Error al publicar');
-export const getDireccionLibre = (slug: string) => get<{ libre: boolean; motivo?: string }>(`/tienda/direccion/${encodeURIComponent(slug)}`);
 export const getTokenVistaPrevia = () => send<{ token: string }>('POST', '/tienda/vista-previa', undefined, 'Error al abrir la vista previa');
 export const subirLogoTienda = (imagen: Blob) => send<{ id: string }>('POST', '/tienda/logo', imagen, 'Error al subir el logo');

@@ -8,7 +8,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { POS_LOGIN_PATH, haySesion, tieneAdminToken } from '@/features/pos/lib/api';
 
 const RUTAS_SOLO_ADMIN = ['/pos/gastos-admin', '/pos/deudas', '/pos/sueldos', '/pos/reportes', '/pos/lienzo-charro', '/pos/ventas', '/pos/configuracion', '/pos/tienda-en-linea'];
-const RUTAS_CAJA = ['/pos', '/pos/deudores', '/pos/gastos-admin', '/pos/deudas', '/pos/sueldos', '/pos/lienzo-charro'];
 
 function AdminRouteGuard() {
   const pathname = usePathname();
@@ -17,9 +16,8 @@ function AdminRouteGuard() {
   const plan = usuario?.negocio?.plan ?? 'pos';
 
   useEffect(() => {
-    // Cada plan solo ve sus secciones (la API también lo comprueba).
+    // Sin tienda en línea contratada no hay nada que configurar (la API también lo comprueba).
     if (!pathname || !usuario) return;
-    if (plan === 'tienda' && RUTAS_CAJA.includes(pathname)) router.replace('/pos/pedidos');
     if (plan === 'pos' && pathname === '/pos/tienda-en-linea') router.replace('/pos/dashboard');
   }, [pathname, plan, usuario, router]);
 
@@ -46,7 +44,7 @@ function AdminModeBanner() {
   };
 
   return (
-    <div className="md:sticky md:top-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-amber-500/40 via-pink-600/30 to-violet-700/40 backdrop-blur-md border-b border-pink-400/30 text-amber-50 shadow-lg shadow-pink-900/20">
+    <div className="md:sticky md:top-0 z-20 flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2 sm:py-2.5 bg-[#120b2e] bg-gradient-to-r from-amber-500/40 via-pink-600/30 to-violet-700/40 backdrop-blur-md border-b border-pink-400/30 text-amber-50 shadow-lg shadow-pink-900/20">
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <span className="flex-shrink-0 w-8 h-8 rounded-lg bg-amber-500/30 flex items-center justify-center">
           <svg className="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">

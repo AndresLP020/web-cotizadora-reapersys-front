@@ -20,7 +20,7 @@ export function mensajeConsulta(p: ProductoPublico, elegidas: Elegidas): string 
 
 /** La vista previa recibe todos los datos: aquí se ocultan según los interruptores del panel. */
 export function segunTienda(p: ProductoPublico, t: Tienda): ProductoPublico {
-  return { ...p, precio: t.showPrices ? p.precio : null, precioVariable: t.showPrices && p.precioVariable, existencia: t.showStock ? p.existencia : null };
+  return { ...p, precio: t.showPrices ? p.precio : null, precioAnterior: t.showPrices ? p.precioAnterior : null, precioVariable: t.showPrices && p.precioVariable, existencia: t.showStock ? p.existencia : null };
 }
 
 export type Disponibilidad = 'desconocida' | 'disponible' | 'pocas' | 'bajoPedido' | 'agotado';

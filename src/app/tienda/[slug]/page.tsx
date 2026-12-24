@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { filtrosDeConsulta, leerProducto, leerProductos, urlImagen } from '@/features/tienda/api';
 import { NoDisponible } from '@/features/tienda/Marco';
@@ -38,8 +37,8 @@ export default function Page(props: PageProps<'/tienda/[slug]'>) {
 async function TiendaPublica({ params, searchParams }: PageProps<'/tienda/[slug]'>) {
   const [{ slug }, consulta] = await Promise.all([params, searchParams]);
   const r = await obtenerTienda(slug);
-  if (!r) notFound();
-  if ('apagada' in r) return <NoDisponible titulo="Tienda no disponible" texto={`${r.apagada || 'Esta tienda'} no está recibiendo visitas por ahora. Vuelve a intentarlo más tarde.`} />;
+  if (!r) return <NoDisponible texto="Esta dirección no tiene una tienda activa. Revisa el enlace o pídelo de nuevo al negocio." />;
+  if ('apagada' in r) return <NoDisponible texto={`${r.apagada || 'Esta tienda'} no está recibiendo visitas por ahora. Vuelve a intentarlo más tarde.`} />;
   const origen = { slug: r.tienda.slug };
   const filtros = filtrosDeConsulta(consulta);
   const producto = Number(consulta.producto);

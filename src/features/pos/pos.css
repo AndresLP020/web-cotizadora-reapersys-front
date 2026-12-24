@@ -96,8 +96,9 @@
 .theme-light .pos-layout .border-slate-800 {
   border-color: rgb(203 213 225) !important;
 }
-.theme-light .pos-layout a:hover,
-.theme-light .pos-layout button:hover {
+/* La sección "Tienda en línea" (.marfil) tiene su propio estilo en los dos temas. */
+.theme-light .pos-layout a:hover:not(.marfil *),
+.theme-light .pos-layout button:hover:not(.marfil *) {
   color: inherit;
 }
 
@@ -185,7 +186,7 @@
 }
 
 /* Títulos de cada apartado con degradado */
-.theme-dark .pos-main-inner h1 {
+.theme-dark .pos-main-inner h1:not(.marfil *) {
   background: linear-gradient(90deg, #f0abfc 0%, #c4b5fd 40%, #67e8f9 80%, #6ee7b7 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -366,4 +367,9 @@
   .sacudir {
     animation: none !important;
   }
+}
+
+/* La sección "Tienda en línea" lleva su propio fondo de lado a lado. */
+.pos-main-inner:has(> .marfil) {
+  padding: 0 !important;
 }

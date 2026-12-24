@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { login } from '@/features/pos/lib/api';
+import { ApiError, login } from '@/features/pos/lib/api';
 
 const CARACTERISTICAS = [
   {
@@ -32,12 +32,15 @@ export default function PosLoginPage() {
   const [password, setPassword] = useState('');
   const [verPassword, setVerPassword] = useState(false);
   const [error, setError] = useState('');
+  /** Panel de la tienda, si la cuenta es de una Tienda virtual. */
+  const [administracion, setAdministracion] = useState('');
   const [intentoError, setIntentoError] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setAdministracion('');
     const user = usuario.trim();
     const pass = password;
     if (!user || !pass) {
@@ -51,6 +54,7 @@ export default function PosLoginPage() {
       router.push('/pos/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Usuario o contraseña incorrectos');
+      setAdministracion((err instanceof ApiError && err.administracion) || '');
       setIntentoError((n) => n + 1);
       setLoading(false);
     }
@@ -184,11 +188,14 @@ export default function PosLoginPage() {
                 </div>
 
                 {error && (
-                  <div key={intentoError} className="sacudir flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
+                  <div key={intentoError} role="alert" className="sacudir flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">
                     <svg className="h-5 w-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    {error}
+                    <span>
+                      {error}
+                      {administracion && <Link href={administracion} className="mt-1 block font-semibold text-white underline">Ir a la administración de mi tienda</Link>}
+                    </span>
                   </div>
                 )}
 

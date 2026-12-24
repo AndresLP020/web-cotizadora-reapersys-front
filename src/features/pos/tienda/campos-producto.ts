@@ -5,6 +5,8 @@ export type FormTienda = {
   visibleEnTienda: boolean;
   destacado: boolean;
   descripcion: string;
+  etiqueta: NonNullable<CamposTienda['etiqueta']>;
+  precioAnterior: string;
   imagenes: ImagenProducto[];
   unidadVenta: 'kg' | 'm';
   pasoVenta: string;
@@ -18,6 +20,8 @@ export function camposIniciales(p?: Producto): FormTienda {
     visibleEnTienda: p?.visibleEnTienda !== false,
     destacado: p?.destacado === true,
     descripcion: p?.descripcion ?? '',
+    etiqueta: p?.etiqueta ?? '',
+    precioAnterior: p?.precioAnterior ? String(p.precioAnterior) : '',
     imagenes: p?.imagenes ?? [],
     unidadVenta: p?.unidadVenta === 'm' ? 'm' : 'kg',
     pasoVenta: String(p?.pasoVenta ?? 0.5),
@@ -38,6 +42,8 @@ export function camposParaGuardar(f: FormTienda, esGranel: boolean): CamposTiend
     visibleEnTienda: f.visibleEnTienda,
     destacado: f.destacado,
     descripcion: f.descripcion.trim(),
+    etiqueta: f.etiqueta,
+    precioAnterior: Number(f.precioAnterior) || null,
     imagenes: f.imagenes,
     unidadVenta: esGranel ? f.unidadVenta : 'pieza',
     ...(esGranel ? { pasoVenta: paso } : {}),

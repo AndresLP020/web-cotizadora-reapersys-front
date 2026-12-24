@@ -8,15 +8,18 @@ import { adminApi } from "@/features/admin/admin-api";
 import { useSession } from "@/features/admin/session";
 import type { AdminClientRow, Paged, PosEstado, PosPermisos, PosPlan, PosRol } from "@/features/admin/types";
 
+export const POS_QUERY_KEY = ["admin", "pos", "negocios"] as const;
+
 export const posEstadoLabels: Record<PosEstado, string> = { activo: "Activo", suspendido: "Suspendido" };
 /** Tono de StatusPill para cada estado. */
 export const posEstadoTone: Record<PosEstado, string> = { activo: "active", suspendido: "expired" };
 
 export const posPlanLabels: Record<PosPlan, string> = { pos: "Punto de venta", tienda: "Tienda virtual", combinada: "Combinada" };
-const posPlanHints: Record<PosPlan, string> = {
-  pos: "Solo el punto de venta, sin acceso a la tienda en línea.",
-  tienda: "Tienda en línea y catálogo digital, sin venta en caja.",
-  combinada: "Punto de venta y tienda en línea con un solo catálogo e inventario.",
+export const posPlans: PosPlan[] = ["tienda", "pos", "combinada"];
+export const posPlanHints: Record<PosPlan, string> = {
+  tienda: "Catálogo en línea con su propia administración. Sin caja ni inventario.",
+  pos: "Solo el punto de venta, sin tienda en línea.",
+  combinada: "Caja y tienda en línea con un solo catálogo e inventario.",
 };
 
 export function PlanSelect({ id, value, onChange }: { id: string; value: PosPlan; onChange: (v: PosPlan) => void }) {
@@ -26,7 +29,7 @@ export function PlanSelect({ id, value, onChange }: { id: string; value: PosPlan
       <Select value={value} onValueChange={(v) => onChange(v as PosPlan)}>
         <SelectTrigger id={id} className="w-full"><SelectValue /></SelectTrigger>
         <SelectContent>
-          {(Object.keys(posPlanLabels) as PosPlan[]).map((p) => (
+          {posPlans.map((p) => (
             <SelectItem key={p} value={p}>{posPlanLabels[p]}</SelectItem>
           ))}
         </SelectContent>

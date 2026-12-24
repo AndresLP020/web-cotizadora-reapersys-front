@@ -69,5 +69,6 @@ export const TRAZOS = {
   atras: 'M15 5l-7 7 7 7',
   cerrar: 'M6 6l12 12M18 6L6 18',
   subir: 'M12 16V4M7 9l5-5 5 5M5 20h14',
+  candado: 'M6 11h12v10H6z M9 11V8a3 3 0 0 1 6 0v3',
   palomita: 'M5 12l4 4 10-10',
 };

@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienda en línea · ReaperSys</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{container-type:inline-size;container-name:shop}
+.chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.card{transition:transform .25s ease,box-shadow .25s ease}.card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(0,0,0,.12)}
+@container shop (max-width: 760px){.hideN{display:none!important}.hero-h{font-size:40px!important}.hero-art{display:none!important}.srch{order:3!important;flex-basis:100%!important}.acts{order:2!important}.mobcart{display:flex!important}.edit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.lrow-price{flex-basis:100%!important;justify-content:space-between!important}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes drawer{from{transform:translateX(100%)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes shine{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(320%) skewX(-18deg)}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+
+</head>
+<body>
+<template id="dc-template">
+
+<div style="position: relative; height: {{ ui.outerH }}; min-height: {{ ui.minH }}; background: {{ t.bg }}; color: {{ t.ink }}; font-family: 'Inter', sans-serif">
+ <div style="height: {{ ui.scrollH }}; overflow-y: {{ ui.ovf }}">
+  <div class="wrap">
+    <div style="position: relative; background: {{ t.surface }}; border-bottom: 1px solid {{ t.line }}; text-align: center; padding: 8px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: {{ accent }}">{{ store.badge }}<sc-if value="{{ adminBtn }}" hint-placeholder-val="{{ false }}"><a class="hideN" href="{{ adminHref }}" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: {{ t.muted }}; text-decoration: none"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 11h12v10H6z M9 11V8a3 3 0 0 1 6 0v3"/></svg>ADMINISTRACIÓN</a></sc-if></div>
+    <header style="position: sticky; top: 0; z-index: 5; background: {{ t.surface }}; border-bottom: 1px solid {{ t.line }}">
+      <div style="max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+        <button onClick="{{ goShop }}" style="flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; border: none; background: none; text-align: left">
+          <span style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: 1px solid {{ accent }}; display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; font-size: 24px; color: {{ accent }}">{{ store.initial }}</span>
+          <span style="min-width: 0"><span style="display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.1">{{ store.name }}</span><span class="hideN" style="display: block; margin-top: 3px; font-size: 11px; letter-spacing: 0.14em; color: {{ t.muted }}">{{ store.tag }}</span></span>
+        </button>
+        <label class="srch" style="order: 2; flex: 1 1 300px; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px; border-radius: 999px; background: {{ t.bg }}; border: 1px solid {{ t.line }}">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar en el catálogo</span>
+          <input type="search" value="{{ q }}" onChange="{{ onSearch }}" placeholder="{{ store.search }}" style="flex-grow: 1; min-width: 0; height: 44px; border: none; background: transparent; font-size: 15px; outline: none">
+        </label>
+        <div class="acts" style="order: 3; flex-shrink: 0; margin-left: auto; display: flex; align-items: center; gap: 8px">
+          <sc-if value="{{ isPos }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ openCart }}" aria-label="Abrir carrito" style="position: relative; height: 46px; padding: 0 18px; border: 1px solid {{ t.line }}; border-radius: 999px; background: transparent; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600">
+              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+              <span class="hideN">{{ subT }}</span>
+              <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -5px; right: -5px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: {{ accent }}; color: {{ accentInk }}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; animation: pop .3s ease-out both">{{ count }}</span></sc-if>
+            </button>
+          </sc-if>
+          <sc-if value="{{ isCat }}" hint-placeholder-val="{{ false }}">
+            <a href="{{ store.waHome }}" style="height: 46px; padding: 0 20px; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600" aria-label="Contáctanos por WhatsApp"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ accentInk }}" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg><span class="hideN">Contáctanos</span></a>
+          </sc-if>
+        </div>
+      </div>
+    </header>
+
+    <sc-if value="{{ isShop }}" hint-placeholder-val="{{ true }}">
+      <section style="background: {{ t.heroBg }}; color: {{ t.heroInk }}">
+        <div style="max-width: 1240px; margin: 0 auto; padding: 56px 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 40px">
+          <div style="flex: 1 1 420px; min-width: 0; animation: up .7s ease-out both">
+            <p style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.28em; color: {{ heroAccent }}">{{ store.tag }}</p>
+            <h1 class="hero-h" style="margin: 16px 0 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 64px; line-height: 1; letter-spacing: -0.01em">{{ store.title }}</h1>
+            <p style="margin: 18px 0 0; max-width: 520px; font-size: 17px; line-height: 1.6; color: {{ t.heroMuted }}">{{ store.sub }}</p>
+            <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px">
+              <a href="#catalogo" style="height: 52px; padding: 0 28px; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; text-decoration: none; display: flex; align-items: center; font-size: 15px; font-weight: 600">Explorar catálogo</a>
+              <a href="{{ store.waHome }}" style="height: 52px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); color: {{ t.heroInk }}; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500">Atención por WhatsApp</a>
+            </div>
+          </div>
+          <div class="hero-art" style="flex: 0 1 360px; animation: up .8s ease-out .15s both">
+            <button onClick="{{ feat.show }}" aria-label="Ver {{ feat.name }}" style="position: relative; display: block; width: 100%; padding: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 24px; overflow: hidden; background: rgba(255,255,255,.04); text-align: left; color: {{ t.heroInk }}">
+              <span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 4; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.12), rgba(255,255,255,0) 65%); overflow: hidden">
+                <svg aria-hidden="true" width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="{{ heroAccent }}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ feat.path }}"/></svg>
+                <span aria-hidden="true" style="position: absolute; top: -20%; bottom: -20%; left: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); animation: shine 3.6s ease-in-out 1s infinite"></span>
+              </span>
+              <span style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 18px 20px; border-top: 1px solid rgba(255,255,255,.12)"><span><span style="display: block; font-size: 11px; letter-spacing: 0.24em; color: {{ heroAccent }}">DESTACADO</span><span style="display: block; margin-top: 6px; font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.1">{{ feat.name }}</span></span><span style="font-size: 15px; font-weight: 600; white-space: nowrap">{{ feat.priceT }}</span></span>
+            </button>
+          </div>
+        </div>
+      </section>
+      <div style="border-bottom: 1px solid {{ t.line }}; background: {{ t.surface }}">
+        <div style="max-width: 1240px; margin: 0 auto; padding: 18px 20px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+          <sc-for list="{{ props3 }}" as="v" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: {{ accent }}"></span><span><span style="display: block; font-size: 14px; font-weight: 600">{{ v.a }}</span><span style="display: block; font-size: 13px; color: {{ t.muted }}">{{ v.b }}</span></span></div></sc-for>
+        </div>
+      </div>
+
+      <main id="catalogo" style="max-width: 1240px; margin: 0 auto; padding: 36px 20px 48px; box-sizing: border-box">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+          <div><p style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.28em; color: {{ accent }}">COLECCIÓN</p><h2 style="margin: 8px 0 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 40px; line-height: 1">{{ catTitle }}</h2></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <sc-if value="{{ stockOn }}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid {{ t.line }}; font-size: 13px; font-weight: 500"><input type="checkbox" checked="{{ avail }}" onChange="{{ onAvail }}" style="width: 16px; height: 16px; accent-color: {{ accent }}">Solo disponibles</label></sc-if>
+            <label style="display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1px solid {{ t.line }}; font-size: 13px; color: {{ t.muted }}">Ordenar<select onChange="{{ onSort }}" value="{{ sort }}" style="border: none; background: transparent; font-size: 13px; font-weight: 600; color: {{ t.ink }}"><option value="rel">Destacados</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option></select></label>
+          </div>
+        </div>
+        <div class="chips" style="margin-top: 22px; display: flex; gap: 26px; overflow-x: auto; border-bottom: 1px solid {{ t.line }}">
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.pick }}" style="flex: 0 0 auto; height: 44px; padding: 0; border: none; border-bottom: 2px solid {{ c.bd }}; background: none; font-size: 14px; font-weight: {{ c.weight }}; color: {{ c.fg }}">{{ c.name }}</button></sc-for>
+        </div>
+        <p style="margin: 14px 0 0; font-size: 13px; color: {{ t.muted }}">{{ resultT }}</p>
+        <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 16px; padding: 48px 20px; border: 1px dashed {{ t.line }}; border-radius: 20px; text-align: center"><p style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 26px">Sin resultados</p><p style="margin: 6px 0 0; font-size: 14px; color: {{ t.muted }}">Prueba con otra palabra o cambia de categoría.</p></div></sc-if>
+
+        <sc-if value="{{ lGrid }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px">
+            <sc-for list="{{ shown }}" as="p" hint-placeholder-count="6">
+              <article class="card" style="display: flex; flex-direction: column; border-radius: 20px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; overflow: hidden; animation: up .4s ease-out both">
+                <button onClick="{{ p.show }}" aria-label="Ver {{ p.name }}" style="display: block; padding: 0; border: none; background: none; text-align: left">
+                  <span style="position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: {{ t.tile }}"><svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="{{ p.path }}"/></svg>
+                    <sc-if value="{{ p.low }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: {{ t.warnBg }}; color: {{ t.warnInk }}; font-size: 11px; font-weight: 600">{{ p.lowT }}</span></sc-if>
+                    <sc-if value="{{ p.out }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: {{ t.soft }}; color: {{ t.muted }}; font-size: 11px; font-weight: 600">{{ p.outT }}</span></sc-if>
+                    <sc-if value="{{ p.rx }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: #FEE2E2; color: #991B1B; font-size: 11px; font-weight: 600">Requiere receta</span></sc-if>
+                  </span>
+                  <span style="display: block; padding: 14px 16px 0"><span style="display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.2em; color: {{ t.muted }}">{{ p.cat }}</span><span style="display: block; margin-top: 6px; font-family: 'Instrument Serif', serif; font-size: 22px; line-height: 1.1">{{ p.name }}</span><span style="display: block; margin-top: 4px; font-size: 12px; color: {{ t.muted }}">{{ p.unit }}</span></span>
+                </button>
+                <div style="margin-top: auto; padding: 12px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+                  <span style="font-size: {{ p.priceSize }}; font-weight: 600; color: {{ p.priceColor }}; white-space: nowrap"><span style="font-size: 11px; color: {{ t.muted }}">{{ p.fromT }}</span>{{ p.priceT }}<span style="font-size: 12px; color: {{ t.muted }}">{{ p.perT }}</span></span>
+                  <sc-if value="{{ p.canAdd }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.add }}" aria-label="Agregar {{ p.name }}" style="width: 42px; height: 42px; border: none; border-radius: 50%; background: {{ accent }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ accentInk }}" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></sc-if>
+                  <sc-if value="{{ p.choose }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.show }}" style="height: 42px; padding: 0 16px; border: 1px solid {{ accent }}; border-radius: 999px; background: transparent; color: {{ t.ink }}; font-size: 13px; font-weight: 600">Elegir</button></sc-if>
+                  <sc-if value="{{ p.inCart }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; height: 42px; border-radius: 999px; border: 1px solid {{ t.line }}"><button onClick="{{ p.dec }}" aria-label="Quitar uno" style="width: 36px; height: 42px; border: none; background: none; font-size: 18px">−</button><span style="min-width: 20px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap">{{ p.qtyT }}</span><button onClick="{{ p.inc }}" aria-label="Agregar uno" style="width: 36px; height: 42px; border: none; background: none; font-size: 18px; color: {{ accent }}">+</button></span></sc-if>
+                  <sc-if value="{{ p.ask }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.show }}" style="height: 42px; padding: 0; border: none; background: none; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{ t.ink }}">Ver detalle<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></sc-if>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ lEdit }}" hint-placeholder-val="{{ true }}">
+          <div class="edit-grid" style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px">
+            <sc-for list="{{ shown }}" as="p" hint-placeholder-count="5">
+              <article class="card" style="grid-column: span {{ p.span }}; grid-row: span {{ p.span }}; display: flex; flex-direction: column; border-radius: 24px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; overflow: hidden; animation: up .45s ease-out both">
+                <button onClick="{{ p.show }}" aria-label="Ver {{ p.name }}" style="position: relative; flex-grow: 1; min-height: 220px; display: flex; align-items: center; justify-content: center; padding: 0; border: none; background: {{ t.tile }}">
+                  <svg aria-hidden="true" width="{{ p.iconSize }}" height="{{ p.iconSize }}" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{ p.path }}"/></svg>
+                  <sc-if value="{{ p.low }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 16px; top: 16px; padding: 5px 12px; border-radius: 999px; background: {{ t.warnBg }}; color: {{ t.warnInk }}; font-size: 11px; font-weight: 600">{{ p.lowT }}</span></sc-if>
+                  <sc-if value="{{ p.out }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 16px; top: 16px; padding: 5px 12px; border-radius: 999px; background: {{ t.soft }}; color: {{ t.muted }}; font-size: 11px; font-weight: 600">{{ p.outT }}</span></sc-if>
+                  <sc-if value="{{ p.rx }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 16px; top: 16px; padding: 5px 12px; border-radius: 999px; background: #FEE2E2; color: #991B1B; font-size: 11px; font-weight: 600">Requiere receta</span></sc-if>
+                </button>
+                <div style="padding: 18px 20px 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+                  <div style="min-width: 0"><p style="margin: 0; font-size: 10px; font-weight: 600; letter-spacing: 0.22em; color: {{ t.muted }}">{{ p.cat }}</p><p style="margin: 6px 0 0; font-family: 'Instrument Serif', serif; font-size: {{ p.nameSize }}; line-height: 1.05">{{ p.name }}</p><p style="margin: 6px 0 0; font-size: {{ p.priceSize }}; font-weight: 600; color: {{ p.priceColor }}"><span style="font-size: 11px; color: {{ t.muted }}">{{ p.fromT }}</span>{{ p.priceT }}<span style="font-size: 12px; color: {{ t.muted }}">{{ p.perT }}</span></p></div>
+                  <sc-if value="{{ p.canAdd }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.add }}" style="height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; font-size: 13px; font-weight: 600">Agregar</button></sc-if>
+                  <sc-if value="{{ p.choose }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.show }}" style="height: 44px; padding: 0 18px; border: 1px solid {{ accent }}; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600">Elegir</button></sc-if>
+                  <sc-if value="{{ p.inCart }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; height: 44px; border-radius: 999px; border: 1px solid {{ t.line }}"><button onClick="{{ p.dec }}" aria-label="Quitar uno" style="width: 38px; height: 44px; border: none; background: none; font-size: 18px">−</button><span style="min-width: 22px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap">{{ p.qtyT }}</span><button onClick="{{ p.inc }}" aria-label="Agregar uno" style="width: 38px; height: 44px; border: none; background: none; font-size: 18px; color: {{ accent }}">+</button></span></sc-if>
+                  <sc-if value="{{ p.ask }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.show }}" style="height: 44px; padding: 0 18px; border: 1px solid {{ t.line }}; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600">Ver detalle</button></sc-if>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ lList }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 10px; border-top: 1px solid {{ t.line }}">
+            <sc-for list="{{ shown }}" as="p" hint-placeholder-count="6">
+              <article style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 16px 0; border-bottom: 1px solid {{ t.line }}; animation: up .35s ease-out both">
+                <button onClick="{{ p.show }}" aria-label="Ver {{ p.name }}" style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 18px; padding: 0; border: none; background: none; text-align: left">
+                  <span style="width: 92px; height: 92px; flex-shrink: 0; border-radius: 16px; background: {{ t.tile }}; border: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="{{ p.path }}"/></svg></span>
+                  <span style="min-width: 0"><span style="display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.2em; color: {{ t.muted }}">{{ p.cat }}</span><span style="display: block; margin-top: 4px; font-family: 'Instrument Serif', serif; font-size: 24px; line-height: 1.1">{{ p.name }}</span><span style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 13px; color: {{ t.muted }}"><span>{{ p.unit }}</span><sc-if value="{{ p.low }}" hint-placeholder-val="{{ false }}"><span style="color: {{ t.warnInk }}; font-weight: 600">· {{ p.lowT }}</span></sc-if><sc-if value="{{ p.out }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600">· {{ p.outT }}</span></sc-if><sc-if value="{{ p.rx }}" hint-placeholder-val="{{ false }}"><span style="color: #B91C1C; font-weight: 600">· Requiere receta</span></sc-if></span></span>
+                </button>
+                <div class="lrow-price" style="flex: 0 0 auto; display: flex; align-items: center; gap: 16px">
+                  <span style="font-size: {{ p.priceSize }}; font-weight: 600; color: {{ p.priceColor }}; white-space: nowrap"><span style="font-size: 11px; color: {{ t.muted }}">{{ p.fromT }}</span>{{ p.priceT }}<span style="font-size: 12px; color: {{ t.muted }}">{{ p.perT }}</span></span>
+                  <sc-if value="{{ p.canAdd }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.add }}" style="height: 44px; padding: 0 18px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; font-size: 13px; font-weight: 600">Agregar</button></sc-if>
+                  <sc-if value="{{ p.choose }}" hint-placeholder-val="{{ false }}"><button onClick="{{ p.show }}" style="height: 44px; padding: 0 18px; border: 1px solid {{ accent }}; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600">Elegir</button></sc-if>
+                  <sc-if value="{{ p.inCart }}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; height: 44px; border-radius: 999px; border: 1px solid {{ t.line }}"><button onClick="{{ p.dec }}" aria-label="Quitar uno" style="width: 38px; height: 44px; border: none; background: none; font-size: 18px">−</button><span style="min-width: 22px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap">{{ p.qtyT }}</span><button onClick="{{ p.inc }}" aria-label="Agregar uno" style="width: 38px; height: 44px; border: none; background: none; font-size: 18px; color: {{ accent }}">+</button></span></sc-if>
+                  <sc-if value="{{ p.ask }}" hint-placeholder-val="{{ true }}"><button onClick="{{ p.show }}" style="height: 44px; padding: 0 18px; border: 1px solid {{ t.line }}; border-radius: 999px; background: transparent; font-size: 13px; font-weight: 600">Ver detalle</button></sc-if>
+                </div>
+              </article>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ multiPage }}" hint-placeholder-val="{{ true }}">
+          <nav aria-label="Páginas" style="margin-top: 28px; display: flex; justify-content: center; gap: 8px">
+            <sc-for list="{{ pageBtns }}" as="b" hint-placeholder-count="2"><button onClick="{{ b.go }}" aria-label="Página {{ b.n }}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid {{ b.bd }}; background: {{ b.bg }}; color: {{ b.fg }}; font-size: 14px; font-weight: 600">{{ b.n }}</button></sc-for>
+          </nav>
+        </sc-if>
+      </main>
+      <footer style="border-top: 1px solid {{ t.line }}; background: {{ t.surface }}">
+        <div style="max-width: 1240px; margin: 0 auto; padding: 26px 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+          <div><p style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 22px">{{ store.name }}</p><p style="margin: 4px 0 0; font-size: 13px; color: {{ t.muted }}">{{ store.foot }}</p></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px"><sc-if value="{{ adminBtn }}" hint-placeholder-val="{{ false }}"><a href="{{ adminHref }}" style="height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid {{ t.line }}; color: {{ t.ink }}; text-decoration: none; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="2" stroke-linecap="round"><path d="M6 11h12v10H6z M9 11V8a3 3 0 0 1 6 0v3"/></svg>Administración</a></sc-if><p style="margin: 0; font-size: 12px; letter-spacing: 0.16em; color: {{ t.muted }}">TIENDA EN LÍNEA POR REAPERSYS</p></div>
+        </div>
+      </footer>
+      <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ false }}">
+        <div class="mobcart" style="display: none; position: sticky; bottom: 0; z-index: 4; padding: 10px 14px 14px">
+          <button onClick="{{ openCart }}" style="width: 100%; height: 56px; padding: 0 20px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 600; box-shadow: 0 14px 30px rgba(0,0,0,.25); animation: up .3s ease-out both"><span>Ver carrito · {{ countT }}</span><span>{{ subT }}</span></button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
+      <main style="max-width: 1100px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box; animation: fade .3s ease-out both">
+        <button onClick="{{ goShop }}" style="height: 40px; padding: 0; border: none; background: none; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: {{ t.muted }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.muted }}" stroke-width="2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>Seguir comprando</button>
+        <h1 style="margin: 8px 0 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 44px; line-height: 1">Finalizar pedido</h1>
+        <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+          <div style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <section style="padding: 22px; border-radius: 20px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+              <h2 style="margin: 0; font-size: 15px; font-weight: 600">1 · Entrega</h2>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+                <button onClick="{{ setDom }}" style="padding: 16px; border-radius: 14px; border: 1.5px solid {{ domBd }}; background: transparent; text-align: left"><span style="display: block; font-size: 15px; font-weight: 600">A domicilio</span><span style="display: block; margin-top: 3px; font-size: 13px; color: {{ t.muted }}">Hoy mismo · {{ shipNote }}</span></button>
+                <button onClick="{{ setPick }}" style="padding: 16px; border-radius: 14px; border: 1.5px solid {{ pickBd }}; background: transparent; text-align: left"><span style="display: block; font-size: 15px; font-weight: 600">Recoger en tienda</span><span style="display: block; margin-top: 3px; font-size: 13px; color: {{ t.muted }}">Listo en 30 minutos · sin costo</span></button>
+              </div>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: {{ t.muted }}">Nombre<input type="text" autocomplete="name" placeholder="¿A nombre de quién?" style="height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.field }}; font-size: 15px; color: {{ t.ink }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: {{ t.muted }}">WhatsApp<input type="tel" autocomplete="tel" placeholder="55 1234 5678" style="height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.field }}; font-size: 15px; color: {{ t.ink }}"></label>
+              </div>
+              <sc-if value="{{ isDom }}" hint-placeholder-val="{{ true }}"><label style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: {{ t.muted }}">Dirección de entrega<input type="text" autocomplete="street-address" placeholder="Calle, número, colonia y referencias" style="height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid {{ t.line }}; background: {{ t.field }}; font-size: 15px; color: {{ t.ink }}"></label></sc-if>
+              <sc-if value="{{ isPick }}" hint-placeholder-val="{{ false }}"><p style="margin: 12px 0 0; padding: 14px; border-radius: 12px; background: {{ t.soft }}; font-size: 14px">Te avisamos por WhatsApp cuando tu pedido esté listo para recoger.</p></sc-if>
+            </section>
+            <section style="padding: 22px; border-radius: 20px; background: {{ t.surface }}; border: 1px solid {{ t.line }}">
+              <h2 style="margin: 0; font-size: 15px; font-weight: 600">2 · Pago</h2>
+              <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+                <button onClick="{{ setTr }}" style="padding: 16px; border-radius: 14px; border: 1.5px solid {{ trBd }}; background: transparent; text-align: left"><span style="display: block; font-size: 15px; font-weight: 600">Transferencia</span><span style="display: block; margin-top: 3px; font-size: 13px; color: {{ t.muted }}">Sube tu comprobante</span></button>
+                <button onClick="{{ setCash }}" style="padding: 16px; border-radius: 14px; border: 1.5px solid {{ cashBd }}; background: transparent; text-align: left"><span style="display: block; font-size: 15px; font-weight: 600">Efectivo</span><span style="display: block; margin-top: 3px; font-size: 13px; color: {{ t.muted }}">{{ cashNote }}</span></button>
+              </div>
+              <sc-if value="{{ isTr }}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top: 14px; padding: 18px; border-radius: 14px; background: {{ t.soft }}">
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; font-size: 12px; letter-spacing: 0.06em; color: {{ t.muted }}">
+                    <div>BANCO<span style="display: block; margin-top: 4px; font-size: 15px; letter-spacing: 0; font-weight: 600; color: {{ t.ink }}">[NOMBRE DEL BANCO]</span></div>
+                    <div>CLABE<span style="display: block; margin-top: 4px; font-size: 15px; letter-spacing: 0; font-weight: 600; color: {{ t.ink }}">[18 DÍGITOS]</span></div>
+                    <div>TITULAR<span style="display: block; margin-top: 4px; font-size: 15px; letter-spacing: 0; font-weight: 600; color: {{ t.ink }}">[NOMBRE DEL TITULAR]</span></div>
+                  </div>
+                  <sc-if value="{{ noReceipt }}" hint-placeholder-val="{{ true }}"><button onClick="{{ upload }}" style="margin-top: 16px; width: 100%; height: 52px; border-radius: 14px; border: 1.5px dashed {{ t.muted }}; background: transparent; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Subir comprobante (foto o PDF)</button></sc-if>
+                  <sc-if value="{{ hasReceipt }}" hint-placeholder-val="{{ false }}"><div style="margin-top: 16px; height: 52px; padding: 0 14px; border-radius: 14px; background: {{ t.okBg }}; display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{ t.okInk }}; animation: fade .3s ease-out both"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{ t.okInk }}" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4 10-10"/></svg><span style="flex-grow: 1">comprobante-transferencia.jpg</span><button onClick="{{ removeReceipt }}" style="border: none; background: none; font-size: 13px; font-weight: 600; color: {{ t.okInk }}; text-decoration: underline">Cambiar</button></div></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ needRx }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 14px; padding: 16px; border-radius: 14px; border: 1px solid #FCA5A5">
+                  <p style="margin: 0; font-size: 14px; font-weight: 600">Tu pedido incluye medicamento con receta</p>
+                  <sc-if value="{{ rxNo }}" hint-placeholder-val="{{ true }}"><button onClick="{{ upRx }}" style="margin-top: 10px; width: 100%; height: 48px; border-radius: 12px; border: 1.5px dashed #F87171; background: transparent; font-size: 14px; font-weight: 600">Subir foto de la receta</button></sc-if>
+                  <sc-if value="{{ rxYes }}" hint-placeholder-val="{{ false }}"><p style="margin: 8px 0 0; font-size: 14px; color: {{ t.okInk }}">Receta recibida: receta-medica.jpg</p></sc-if>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+          <aside style="flex: 1 1 300px; position: sticky; top: 96px; padding: 22px; border-radius: 20px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; box-sizing: border-box">
+            <h2 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 26px">Tu pedido</h2>
+            <div style="margin-top: 10px">
+              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2"><div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid {{ t.line }}; font-size: 14px"><span>{{ l.qtyT }} × {{ l.name }}<span style="display: block; font-size: 12px; color: {{ t.muted }}">{{ l.optT }}</span></span><span style="font-weight: 600; white-space: nowrap">{{ l.lineT }}</span></div></sc-for>
+            </div>
+            <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: {{ t.muted }}">
+              <div style="display: flex; justify-content: space-between"><span>Subtotal</span><span>{{ subT }}</span></div>
+              <div style="display: flex; justify-content: space-between"><span>Envío</span><span>{{ shipT }}</span></div>
+              <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 20px; font-weight: 600; color: {{ t.ink }}"><span>Total</span><span>{{ totalT }}</span></div>
+            </div>
+            <sc-if value="{{ canConfirm }}" hint-placeholder-val="{{ false }}"><button onClick="{{ confirm }}" style="margin-top: 18px; width: 100%; height: 56px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; font-size: 16px; font-weight: 600">Confirmar pedido</button></sc-if>
+            <sc-if value="{{ cantConfirm }}" hint-placeholder-val="{{ true }}"><button disabled style="margin-top: 18px; width: 100%; height: 56px; border: none; border-radius: 999px; background: {{ t.soft }}; color: {{ t.muted }}; font-size: 16px; font-weight: 600; cursor: not-allowed">Confirmar pedido</button><p style="margin: 8px 0 0; font-size: 13px; color: {{ t.muted }}; text-align: center">Sube tu comprobante para confirmar.</p></sc-if>
+          </aside>
+        </div>
+      </main>
+    </sc-if>
+
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+      <main style="max-width: 640px; margin: 0 auto; padding: 48px 20px 56px; box-sizing: border-box; text-align: center">
+        <div style="width: 88px; height: 88px; margin: 0 auto; border-radius: 50%; border: 1px solid {{ accent }}; display: flex; align-items: center; justify-content: center; animation: pop .5s ease-out both"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10" pathLength="1" stroke-dasharray="1" style="animation: draw .6s ease-out .35s both"/></svg></div>
+        <h1 style="margin: 22px 0 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 48px; line-height: 1">Gracias por tu pedido</h1>
+        <p style="margin: 12px 0 0; font-size: 15px; color: {{ t.muted }}">Folio <strong style="color: {{ t.ink }}">PED-1042</strong> · Total {{ totalT }}</p>
+        <div style="margin-top: 26px; padding: 22px; border-radius: 20px; background: {{ t.surface }}; border: 1px solid {{ t.line }}; text-align: left">
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+            <div><div style="height: 4px; border-radius: 2px; background: {{ accent }}"></div><p style="margin: 10px 0 0; font-size: 12px; font-weight: 600">Recibido</p></div>
+            <div><div style="height: 4px; border-radius: 2px; background: {{ t.line }}"></div><p style="margin: 10px 0 0; font-size: 12px; color: {{ t.muted }}">Preparando</p></div>
+            <div><div style="height: 4px; border-radius: 2px; background: {{ t.line }}"></div><p style="margin: 10px 0 0; font-size: 12px; color: {{ t.muted }}">En camino</p></div>
+            <div><div style="height: 4px; border-radius: 2px; background: {{ t.line }}"></div><p style="margin: 10px 0 0; font-size: 12px; color: {{ t.muted }}">Entregado</p></div>
+          </div>
+          <p style="margin: 18px 0 0; font-size: 14px; line-height: 1.6">{{ doneNote }}</p>
+        </div>
+        <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center">
+          <a href="{{ store.waHome }}" style="flex: 1 1 220px; height: 52px; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600">Seguir mi pedido por WhatsApp</a>
+          <button onClick="{{ newOrder }}" style="flex: 1 1 180px; height: 52px; border-radius: 999px; border: 1px solid {{ t.line }}; background: transparent; font-size: 15px; font-weight: 600">Hacer otro pedido</button>
+        </div>
+      </main>
+    </sc-if>
+  </div>
+ </div>
+
+  <sc-if value="{{ cartOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: {{ ui.pos }}; inset: 0; z-index: 20">
+      <button onClick="{{ closeCart }}" aria-label="Cerrar carrito" style="position: absolute; inset: 0; border: none; background: {{ t.overlay }}; animation: fade .25s ease-out both"></button>
+      <aside aria-label="Carrito" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: {{ t.surface }}; display: flex; flex-direction: column; box-shadow: -24px 0 50px rgba(0,0,0,.25); animation: drawer .35s cubic-bezier(.2,.8,.3,1) both">
+        <div style="padding: 22px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid {{ t.line }}"><h2 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 30px">Tu carrito</h2><button onClick="{{ closeCart }}" aria-label="Cerrar" style="width: 44px; height: 44px; border: 1px solid {{ t.line }}; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div style="flex-grow: 1; overflow-y: auto; padding: 6px 22px">
+          <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><p style="margin: 48px 0; text-align: center; font-size: 15px; color: {{ t.muted }}">Tu carrito está vacío.</p></sc-if>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="2">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid {{ t.line }}">
+              <span style="width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: {{ t.tile }}; border: 1px solid {{ t.line }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ l.path }}"/></svg></span>
+              <div style="flex-grow: 1; min-width: 0"><p style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 19px; line-height: 1.1">{{ l.name }}</p><p style="margin: 4px 0 0; font-size: 12px; color: {{ t.muted }}">{{ l.optT }}</p><p style="margin: 2px 0 0; font-size: 12px; color: {{ t.muted }}">{{ l.unitPriceT }}</p></div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{ l.lineT }}</span><span style="display: flex; align-items: center; border-radius: 999px; border: 1px solid {{ t.line }}"><button onClick="{{ l.dec }}" aria-label="Quitar uno" style="width: 32px; height: 34px; border: none; background: none; font-size: 16px">−</button><span style="min-width: 18px; padding: 0 2px; text-align: center; font-size: 13px; font-weight: 600; white-space: nowrap">{{ l.qtyT }}</span><button onClick="{{ l.inc }}" aria-label="Agregar uno" style="width: 32px; height: 34px; border: none; background: none; font-size: 16px">+</button></span></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="padding: 18px 22px 22px; border-top: 1px solid {{ t.line }}">
+          <p style="margin: 0; font-size: 13px; color: {{ t.muted }}">{{ freeNote }}</p>
+          <div style="margin-top: 8px; height: 3px; border-radius: 2px; background: {{ t.line }}; overflow: hidden"><div style="height: 3px; width: {{ freePct }}; background: {{ accent }}; transition: width .3s"></div></div>
+          <div style="margin-top: 16px; display: flex; justify-content: space-between; font-size: 18px; font-weight: 600"><span>Subtotal</span><span>{{ subT }}</span></div>
+          <sc-if value="{{ hasItems }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goCheckout }}" style="margin-top: 16px; width: 100%; height: 56px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; font-size: 16px; font-weight: 600">Finalizar pedido</button></sc-if>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ detailOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: {{ ui.pos }}; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+      <button onClick="{{ closeDetail }}" aria-label="Cerrar" style="position: absolute; inset: 0; border: none; background: {{ t.overlay }}; animation: fade .25s ease-out both"></button>
+      <div role="dialog" aria-label="{{ d.name }}" style="position: relative; width: min(900px, 100%); max-height: 100%; overflow-y: auto; border-radius: 24px; background: {{ t.surface }}; display: flex; flex-wrap: wrap; animation: pop .3s ease-out both">
+        <div style="flex: 1 1 320px; min-height: 280px; background: {{ t.tile }}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="150" height="150" viewBox="0 0 24 24" fill="none" stroke="{{ accent }}" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ d.path }}"/></svg></div>
+        <div style="flex: 1 1 320px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.24em; color: {{ accent }}">{{ d.cat }}</span><button onClick="{{ closeDetail }}" aria-label="Cerrar" style="width: 40px; height: 40px; border: 1px solid {{ t.line }}; border-radius: 50%; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ t.ink }}" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+          <h2 style="margin: 10px 0 0; font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 38px; line-height: 1.05">{{ d.name }}</h2>
+          <p style="margin: 6px 0 0; font-size: 14px; color: {{ t.muted }}">{{ d.unit }}</p>
+          <p style="margin: 16px 0 0; font-size: 24px; font-weight: 600">{{ d.unitPriceT }}</p>
+          <p style="margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: {{ t.muted }}">{{ d.desc }}</p>
+          <sc-for list="{{ d.groups }}" as="g" hint-placeholder-count="0">
+            <div style="margin-top: 18px"><p style="margin: 0 0 10px; font-size: 13px; font-weight: 600">{{ g.label }} · <span style="font-weight: 400; color: {{ t.muted }}">{{ g.current }}</span></p>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ g.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="min-width: 46px; height: 42px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{ o.bd }}; background: transparent; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500"><sc-if value="{{ o.isColor }}" hint-placeholder-val="{{ false }}"><span style="width: 16px; height: 16px; border-radius: 50%; background: {{ o.color }}; border: 1px solid rgba(128,128,128,.4)"></span></sc-if>{{ o.label }}</button></sc-for></div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ d.showStockLine }}" hint-placeholder-val="{{ true }}"><p style="margin: 16px 0 0; font-size: 13px; font-weight: 600; color: {{ d.stockColor }}">{{ d.stockT }}</p></sc-if>
+          <div style="flex-grow: 1; min-height: 20px"></div>
+          <sc-if value="{{ d.canBuy }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 10px"><span style="display: flex; align-items: center; height: 56px; border-radius: 999px; border: 1px solid {{ t.line }}"><button onClick="{{ d.dDec }}" aria-label="Menos" style="width: 46px; height: 56px; border: none; background: none; font-size: 20px">−</button><span style="min-width: 40px; text-align: center; font-size: 15px; font-weight: 600; white-space: nowrap">{{ d.dqT }}</span><button onClick="{{ d.dInc }}" aria-label="Más" style="width: 46px; height: 56px; border: none; background: none; font-size: 20px">+</button></span><button onClick="{{ d.addToCart }}" style="flex-grow: 1; height: 56px; border: none; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; font-size: 15px; font-weight: 600">Agregar · {{ d.totalT }}</button></div>
+          </sc-if>
+          <sc-if value="{{ d.outPos }}" hint-placeholder-val="{{ false }}"><button disabled style="width: 100%; height: 56px; border: none; border-radius: 999px; background: {{ t.soft }}; color: {{ t.muted }}; font-size: 15px; font-weight: 600">Agotado</button></sc-if>
+          <sc-if value="{{ isCat }}" hint-placeholder-val="{{ true }}">
+            <a href="{{ d.waHref }}" style="height: 56px; border-radius: 999px; background: {{ accent }}; color: {{ accentInk }}; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; font-weight: 600"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{ accentInk }}" stroke-width="1.8" stroke-linejoin="round"><path d="M4 20l1.5-4A8 8 0 1 1 9 19z"/></svg>Consultar por WhatsApp</a>
+            <p style="margin: 10px 0 0; font-size: 12px; text-align: center; color: {{ t.muted }}">Te enviamos el producto y la opción que elegiste en el mensaje.</p>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</template>
+<div id="dc-root"></div>
+<script type="application/json" id="dc-props">{"mode":{"editor":"enum","default":"pos","options":["pos","catalogo"]},"layout":{"editor":"enum","default":"editorial","options":["cuadricula","editorial","lista"]},"theme":{"editor":"enum","default":"oscuro","options":["claro","oscuro"]},"giro":{"editor":"enum","default":"Boutique","options":["Abarrotes","Boutique","Farmacia","Carnicería","Ferretería","Restaurante","Zapatería"]},"accent":{"editor":"color","default":"#B08D57","options":["#B08D57","#0E7C66","#1D4ED8","#9F1239"]},"showPrices":{"editor":"boolean","default":true},"showStock":{"editor":"boolean","default":true},"adminBtn":{"editor":"boolean","default":false},"framed":{"editor":null,"default":false},"frameH":{"editor":null,"default":"844px"},"$preview":{"width":1440,"height":2460}}</script>
+<script>
+// Mini runtime: renders the design template with the component's renderVals()
+class DCLogic{constructor(){this.props={};this.state=null}setState(x){this.state=Object.assign({},this.state||{},x);if(this.__r)this.__r()}}
+
+
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const pr = this.props;
+    const giro = pr.giro ?? 'Boutique';
+    const mode = pr.mode ?? 'pos';
+    const layout = pr.layout ?? 'editorial';
+    const theme = pr.theme ?? 'oscuro';
+    const accent = pr.accent ?? '#B08D57';
+    const showPrices = pr.showPrices ?? true;
+    const showStock = pr.showStock ?? true;
+    const framed = !!pr.framed;
+    const adminBtn = !!pr.adminBtn;
+    const frameH = pr.frameH ?? '844px';
+    const wa = '525500000000';
+    const I = {
+      shoe: 'M2 17c0-4 1-8 3-9l3 3c3 2 7 2 10 3 3 1 4 2 4 4v1H2z M2 19h20 M9 12l1-2 M12 13l1-2', boot: 'M6 3h7v10l5 2c2 1 3 2 3 4v1H6z M6 18h15 M6 8h7', loafer: 'M2 16c0-2 2-4 5-4h6c4 0 8 2 9 4v2H2z M8 12c1 2 4 2 5 0 M2 18h20', sandal: 'M3 18h18 M3 18c0-1 1-2 2-2h14c1 0 2 1 2 2 M8 16c0-5 2-8 4-8s4 3 4 8 M9 12h6',
+      bottle: 'M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3z M7 11h10', carton: 'M7 8l2-5h6l2 5v13H7z M7 8h10 M10 13h4',
+      box: 'M4 8h16v12H4z M4 8l2-4h12l2 4 M9 12h6', bag: 'M6 3h12l-1 4 1 4-1 4 1 4-1 2H7l-1-2 1-4-1-4 1-4z M9 10h6',
+      spray: 'M9 9h6v12H9z M10 9V6h4v3 M14 6h3l1-2 M11 14h2', egg: 'M12 3c4 0 6 7 6 11a6 6 0 0 1-12 0c0-4 2-11 6-11z',
+      cookie: 'M12 3a9 9 0 1 0 9 9 3 3 0 0 1-4-4 3 3 0 0 1-5-5z M9 10h.01 M14 15h.01', roll: 'M5 6h10v14H5z M15 6a3 7 0 0 1 0 14 M5 6a3 2 0 0 1 10 0',
+      dress: 'M9 3h6l-1 4 4 14H6l4-14z M9 3l3 3 3-3', shirt: 'M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9l-2 1-3-3z', pants: 'M7 3h10l1 18h-4l-2-11-2 11H6z M7 7h10',
+      purse: 'M5 9h14l-1 11H6z M9 9V7a3 3 0 0 1 6 0v2', ring: 'M12 9a6 6 0 1 0 .01 0z M9 3h6l-3 6z',
+      pill: 'M10 4a4 4 0 0 1 5.6 0 4 4 0 0 1 0 5.6l-6 6A4 4 0 0 1 4 10z M7 7l6 6', drop: 'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z',
+      baby: 'M9 7h6v14H9z M10 7V4h4v3 M9 12h6', cross: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
+      steak: 'M5 9c3-5 12-6 15-1 2 4-2 11-8 11S2 14 5 9z M10 11a2 2 0 1 0 .01 0z', leg: 'M14 4a5 5 0 0 1 4 8l-5 3-4 4a2 2 0 1 1-3-3l4-4 1-5a5 5 0 0 1 3-3z', sausage: 'M6 18C3 15 4 8 9 6s11 0 11 4-6 3-8 6-4 5-6 2z',
+      hammer: 'M14 4l6 6-3 3-6-6z M11 7L3 15l3 3 8-8', wrench: 'M15 4a4 4 0 0 0-4 6L4 17l3 3 7-7a4 4 0 0 0 6-4l-3 2-2-2 2-3z', faucet: 'M4 8h10a4 4 0 0 1 4 4v2 M8 8V5h4v3 M18 17v2', bulb: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11z', paint: 'M5 8h14v12H5z M5 8a7 3 0 0 1 14 0 M9 13h6',
+      taco: 'M3 17a9 9 0 0 1 18 0z M6 14c2-2 4-1 6-3s4-1 6 1', plate: 'M12 5a7 7 0 1 0 .01 0z M12 9a3 3 0 1 0 .01 0z', cup: 'M6 8h12l-1 13H7z M5 8h14 M12 3v5', cake: 'M5 12h14v8H5z M5 15c2 2 4-2 7 0s5-2 7 0 M12 6v6 M12 4v.01'
+    };
+    const talla = { label: 'Talla', opts: [{ label: 'CH' }, { label: 'M' }, { label: 'G' }] };
+    const col = (xs) => ({ label: 'Color', opts: xs.map((x) => ({ label: x[0], color: x[1] })) });
+    const num = { label: 'Talla', opts: [{ label: '24' }, { label: '25' }, { label: '26' }, { label: '27' }, { label: '28' }] };
+    const D = {
+      'Zapatería': { name: 'Zapos', tag: 'Calzado de autor · Monterrey', badge: 'Envíos a todo México', title: 'Calzado hecho para durar', sub: 'Piel seleccionada y hormas cómodas. Pregunta por tu talla por WhatsApp.', search: 'Busca tenis, botas, mocasines…', foot: 'Av. Vasconcelos 340, San Pedro Garza García · Lun a sáb, 10:00 a 20:00', free: 1500, cats: ['Tenis', 'Botas', 'Mocasines', 'Sandalias'], art: ['shoe', 'boot', 'loafer'], items: [
+        ['Tenis urbano de piel', 'Piel napa · suela de goma', 1890, 0, 'shoe', 10, [num, col([['Blanco', '#F2F0EA'], ['Negro', '#1F1F1F']])]], ['Bota Chelsea', 'Piel de becerro', 2490, 1, 'boot', 10, [num, col([['Café', '#5A3A24'], ['Negro', '#1F1F1F']])]], ['Mocasín clásico', 'Piel con costura a mano', 1790, 2, 'loafer', 10, [num, col([['Cognac', '#9A5B2E'], ['Negro', '#1F1F1F']])]], ['Tenis running Aero', 'Malla transpirable', 1650, 0, 'shoe', 10, [num]], ['Botín de agujeta', 'Gamuza', 2190, 1, 'boot', 10, [num, col([['Arena', '#C9B08A'], ['Gris', '#6B6B6B']])]], ['Mocasín de gamuza', 'Suela flexible', 1590, 2, 'loafer', 10, [num]], ['Sandalia de piel', 'Tiras cruzadas', 890, 3, 'sandal', 10, [num, col([['Miel', '#B7834A'], ['Negro', '#1F1F1F']])]], ['Sandalia de plataforma', 'Plantilla acolchada', 990, 3, 'sandal', 10, [num]]] },
+      'Abarrotes': { name: 'Minisúper Lupita', tag: 'Pedidos a domicilio · Iztapalapa', badge: 'Envío gratis desde $399', title: 'Tu despensa, a la puerta de tu casa', sub: 'Pide antes de las 6 p. m. y te lo llevamos hoy mismo.', search: 'Busca arroz, leche, detergente…', foot: 'Calle Hidalgo 18, Iztapalapa · Lun a dom, 7:00 a 22:00', cats: ['Bebidas', 'Lácteos', 'Despensa', 'Botanas', 'Limpieza'], art: ['bottle', 'carton', 'box'], items: [
+        ['Agua natural', 'Botella 1.5 L', 16, 0, 'bottle', 40], ['Refresco de cola', 'Botella 2 L', 38, 0, 'bottle', 24], ['Jugo de naranja', 'Envase 1 L', 32, 0, 'carton', 3], ['Leche entera', 'Envase 1 L', 28, 1, 'carton', 30], ['Yogur natural', 'Bote 1 kg', 54, 1, 'carton', 8], ['Queso panela', 'Pieza 400 g', 72, 1, 'box', 0], ['Huevo blanco', 'Paquete 18 piezas', 69, 1, 'egg', 15], ['Arroz súper extra', 'Bolsa 1 kg', 34, 2, 'bag', 50], ['Frijol negro', 'Bolsa 1 kg', 42, 2, 'bag', 22], ['Aceite vegetal', 'Botella 1 L', 48, 2, 'bottle', 2], ['Galletas de avena', 'Paquete 300 g', 38, 2, 'cookie', 18], ['Papas sal de mar', 'Bolsa 170 g', 45, 3, 'bag', 26], ['Cacahuates enchilados', 'Bolsa 200 g', 36, 3, 'bag', 12], ['Detergente líquido', 'Botella 2 L', 89, 4, 'spray', 9], ['Limpiador multiusos', 'Botella 1 L', 39, 4, 'spray', 14], ['Papel higiénico', 'Paquete 4 rollos', 45, 4, 'roll', 3]] },
+      'Boutique': { name: 'Atelier Lúa', tag: 'Moda hecha en Guadalajara', badge: 'Envío gratis desde $999', title: 'Nueva colección de temporada', sub: 'Elige tu talla y tu color. Cambios sin costo en 15 días.', search: 'Busca vestidos, blusas, bolsas…', foot: 'Av. Chapultepec 180, Guadalajara · Lun a sáb, 11:00 a 20:00', free: 999, cats: ['Vestidos', 'Blusas', 'Pantalones', 'Accesorios'], art: ['dress', 'shirt', 'purse'], items: [
+        ['Vestido midi de lino', 'Lino 100 %', 1290, 0, 'dress', 12, [talla, col([['Arena', '#D6C3A5'], ['Negro', '#1F1F1F'], ['Terracota', '#B5523B']])]], ['Vestido cruzado', 'Crepé', 1150, 0, 'dress', 2, [talla, col([['Verde olivo', '#5F6B3A'], ['Vino', '#6B1F2A']])]], ['Blusa de manga globo', 'Algodón', 690, 1, 'shirt', 18, [talla, col([['Blanco', '#F5F5F0'], ['Rosa palo', '#E8B9B4']])]], ['Blusa satinada', 'Satín', 750, 1, 'shirt', 0, [talla]], ['Pantalón palazzo', 'Tiro alto', 890, 2, 'pants', 9, [talla, col([['Beige', '#D9C6A5'], ['Negro', '#1F1F1F']])]], ['Jeans rectos', 'Mezclilla', 950, 2, 'pants', 14, [{ label: 'Talla', opts: [{ label: '26' }, { label: '28' }, { label: '30' }, { label: '32' }] }]], ['Bolsa tote de piel', 'Piel genuina', 1490, 3, 'purse', 5, [col([['Camel', '#A8743F'], ['Negro', '#1F1F1F']])]], ['Aretes de aro', 'Baño de oro', 390, 3, 'ring', 20, [{ label: 'Tamaño', opts: [{ label: 'Chico' }, { label: 'Grande', add: 60 }] }]]] },
+      'Farmacia': { name: 'Farmacia San Rafael', tag: 'Servicio a domicilio · Puebla', badge: 'Entrega en 60 minutos', title: 'Tu farmacia, sin salir de casa', sub: 'Medicamentos, cuidado personal y bebés. Te lo llevamos hoy.', search: 'Busca paracetamol, pañales, vitaminas…', foot: '5 de Mayo 300, Puebla · Abierto las 24 horas', cats: ['Medicamentos', 'Cuidado personal', 'Bebés', 'Vitaminas'], art: ['pill', 'cross', 'baby'], items: [
+        ['Paracetamol 500 mg', 'Genérico', 35, 0, 'pill', 40, [{ label: 'Presentación', opts: [{ label: '10 tabletas' }, { label: '20 tabletas', add: 25 }] }]], ['Ibuprofeno 400 mg', 'Genérico', 48, 0, 'pill', 30, [{ label: 'Presentación', opts: [{ label: '10 tabletas' }, { label: '20 tabletas', add: 35 }] }]], ['Amoxicilina 500 mg', '12 cápsulas', 89, 0, 'pill', 10, null, true], ['Suero oral', 'Botella 625 ml', 32, 0, 'bottle', 25, [{ label: 'Sabor', opts: [{ label: 'Coco' }, { label: 'Fresa' }, { label: 'Natural' }] }]], ['Protector solar FPS 50', 'Frasco 120 ml', 289, 1, 'drop', 6], ['Shampoo anticaspa', 'Frasco 400 ml', 119, 1, 'bottle', 15], ['Pañales etapa 3', 'Paquete 40 piezas', 329, 2, 'baby', 8, [{ label: 'Etapa', opts: [{ label: 'Etapa 2' }, { label: 'Etapa 3' }, { label: 'Etapa 4', add: 20 }] }]], ['Toallitas húmedas', 'Paquete 80 piezas', 59, 2, 'box', 3], ['Vitamina C 1 g', '30 tabletas efervescentes', 149, 3, 'drop', 12], ['Multivitamínico', '60 cápsulas', 239, 3, 'pill', 0]] },
+      'Carnicería': { name: 'Carnes Hernández', tag: 'Cortes del día · Tijuana', badge: 'Envío gratis desde $599', title: 'Cortes frescos para tu carne asada', sub: 'Pide por kilo y elige tu preparación. Lo cortamos al momento.', search: 'Busca arrachera, costilla, pollo…', foot: 'Mercado Hidalgo, local 12, Tijuana · Lun a sáb, 8:00 a 19:00', free: 599, cats: ['Res', 'Cerdo', 'Pollo', 'Preparados'], art: ['steak', 'leg', 'sausage'], items: [
+        ['Arrachera', 'Precio por kilo', 380, 0, 'steak', 12, [{ label: 'Preparación', opts: [{ label: 'Natural' }, { label: 'Marinada', add: 20 }] }], false, 'kg'], ['Rib eye', 'Precio por kilo', 520, 0, 'steak', 4, null, false, 'kg'], ['Bistec de res', 'Precio por kilo', 220, 0, 'steak', 20, [{ label: 'Corte', opts: [{ label: 'Delgado' }, { label: 'Grueso' }] }], false, 'kg'], ['Costilla de cerdo', 'Precio por kilo', 160, 1, 'steak', 15, null, false, 'kg'], ['Chuleta ahumada', 'Precio por kilo', 150, 1, 'steak', 1, null, false, 'kg'], ['Pechuga de pollo', 'Precio por kilo', 135, 2, 'leg', 25, [{ label: 'Preparación', opts: [{ label: 'Entera' }, { label: 'En fajitas' }, { label: 'Aplanada' }] }], false, 'kg'], ['Pierna y muslo', 'Precio por kilo', 89, 2, 'leg', 18, null, false, 'kg'], ['Chorizo de la casa', 'Precio por kilo', 140, 3, 'sausage', 10, null, false, 'kg']] },
+      'Ferretería': { name: 'Ferretería El Tornillo', tag: 'Material y herramienta · León', badge: 'Entrega en obra', title: 'Todo para tu obra en un solo pedido', sub: 'Cotiza, compra y recibe hoy. Facturamos.', search: 'Busca martillo, foco, pintura…', foot: 'Blvd. López Mateos 300, León · Lun a sáb, 8:00 a 19:00', cats: ['Herramienta', 'Plomería', 'Eléctrico', 'Pintura'], art: ['hammer', 'bulb', 'paint'], items: [
+        ['Martillo de uña', 'Mango de fibra de vidrio', 189, 0, 'hammer', 14, [{ label: 'Peso', opts: [{ label: '16 oz' }, { label: '20 oz', add: 40 }] }]], ['Juego de llaves combinadas', '12 piezas', 459, 0, 'wrench', 6], ['Llave para fregadero', 'Monomando cromada', 649, 1, 'faucet', 4], ['Cinta teflón', 'Rollo 12 m', 15, 1, 'roll', 80], ['Foco LED', '9 W, luz blanca', 39, 2, 'bulb', 60, [{ label: 'Luz', opts: [{ label: 'Blanca' }, { label: 'Cálida' }] }]], ['Cable calibre 12', 'Precio por metro', 18, 2, 'roll', 300, null, false, 'm'], ['Pintura vinílica', 'Lavable, mate', 249, 3, 'paint', 20, [{ label: 'Tamaño', opts: [{ label: '4 L' }, { label: '19 L', add: 750 }] }, col([['Blanco', '#F7F7F4'], ['Gris perla', '#C9CBCB'], ['Azul cielo', '#9CC3E6'], ['Arena', '#D9C6A5']])]], ['Brocha de 3"', 'Cerda natural', 59, 3, 'paint', 0]] },
+      'Restaurante': { name: 'Tacos El Güero', tag: 'Pide para llevar · Guadalajara', badge: 'Entrega en 35 minutos', title: 'Tus tacos favoritos, calientitos a domicilio', sub: 'Arma tu orden y elige tortilla y salsas.', search: 'Busca pastor, gringa, agua de horchata…', foot: 'Av. Juárez 45, Guadalajara · Todos los días, 18:00 a 2:00', cats: ['Tacos', 'Especialidades', 'Bebidas', 'Postres'], art: ['taco', 'cup', 'cake'], items: [
+        ['Taco al pastor', 'Con piña, cebolla y cilantro', 24, 0, 'taco', 200, [{ label: 'Tortilla', opts: [{ label: 'Maíz' }, { label: 'Harina', add: 4 }] }]], ['Taco de suadero', 'Con cebolla y cilantro', 26, 0, 'taco', 200, [{ label: 'Tortilla', opts: [{ label: 'Maíz' }, { label: 'Harina', add: 4 }] }]], ['Gringa de pastor', 'Tortilla de harina con queso', 65, 1, 'plate', 80], ['Orden de 5 tacos', 'Elige tu guiso', 110, 1, 'plate', 60, [{ label: 'Guiso', opts: [{ label: 'Pastor' }, { label: 'Suadero' }, { label: 'Mixto' }] }]], ['Agua fresca', 'Vaso', 30, 2, 'cup', 50, [{ label: 'Sabor', opts: [{ label: 'Horchata' }, { label: 'Jamaica' }, { label: 'Limón' }] }, { label: 'Tamaño', opts: [{ label: 'Medio litro' }, { label: 'Litro', add: 15 }] }]], ['Refresco', 'Lata 355 ml', 25, 2, 'cup', 40], ['Flan napolitano', 'Rebanada', 45, 3, 'cake', 6], ['Pay de queso', 'Rebanada', 50, 3, 'cake', 0]] }
+    };
+    const st = D[giro] || D['Abarrotes'];
+    const lum = (h) => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+    const accentInk = lum(accent) > 0.18 ? '#121316' : '#FFFFFF';
+    const mix = (h, w) => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * w)); return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); };
+    const heroAccent = lum(accent) > 0.2 ? accent : mix(accent, 0.55);
+    const T = theme === 'oscuro'
+      ? { bg: '#0C0D0F', surface: '#141519', raised: '#1A1C21', ink: '#F3EFE6', muted: '#A3A6AD', line: '#2A2C32', heroBg: 'radial-gradient(ellipse at 80% 0%, #24262C 0%, #0C0D0F 60%)', heroInk: '#F3EFE6', heroMuted: '#B4B7BD', tile: 'radial-gradient(circle at 50% 35%, #23252B 0%, #16171B 70%)', field: '#141519', chip: '#1A1C21', overlay: 'rgba(0,0,0,.6)', soft: '#1A1C21', okBg: '#10241C', okInk: '#7EE2B8', warnBg: '#2A1A10', warnInk: '#F5B37A' }
+      : { bg: '#F7F5F0', surface: '#FFFFFF', raised: '#FFFFFF', ink: '#15171B', muted: '#5D6168', line: '#E3DFD6', heroBg: 'radial-gradient(ellipse at 80% 0%, #2A2D33 0%, #15171B 62%)', heroInk: '#F7F5F0', heroMuted: '#BFC2C8', tile: 'radial-gradient(circle at 50% 35%, #FFFFFF 0%, #EEEAE1 75%)', field: '#FFFFFF', chip: '#FFFFFF', overlay: 'rgba(21,23,27,.5)', soft: '#F1EEE7', okBg: '#ECFDF5', okInk: '#065F46', warnBg: '#FFF7ED', warnInk: '#9A3412' };
+    const FREE = st.free || 399;
+    const P = st.items.map((x, i) => ({ id: i + 1, name: x[0], unit: x[1], price: x[2], cat: st.cats[x[3]], icon: x[4], stock: x[5], groups: x[6] || [], rx: !!x[7], u: x[8] || 'pz' }));
+    const money = (n) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const step = (p) => p.u === 'pz' ? 1 : 0.5;
+    const qtyT = (p, q) => p.u === 'kg' ? (q + ' kg') : (p.u === 'm' ? (q + ' m') : String(q));
+    const perT = (p) => p.u === 'kg' ? ' / kg' : (p.u === 'm' ? ' / m' : '');
+    const isPos = mode === 'pos';
+    const stockOn = isPos || showStock;
+    const cart = s.cart || {};
+    const setLine = (key, line, q) => { const c = Object.assign({}, (this.state && this.state.cart) || {}); if (q <= 0) delete c[key]; else c[key] = Object.assign({}, line, { qty: q }); this.setState({ cart: c }); };
+    const cat = st.cats.indexOf(s.cat) >= 0 ? s.cat : 'Todos';
+    const q = (s.q || '').trim().toLowerCase(); const sort = s.sort || 'rel'; const avail = !!s.avail;
+    const view = isPos ? (s.view || 'shop') : 'shop'; const deliv = s.deliv || 'dom'; const pay = s.pay || 'tr';
+    const card = (p, i) => {
+      const key = String(p.id); const line = cart[key]; const qy = line ? line.qty : 0; const hasV = p.groups.length > 0;
+      const hasAdd = hasV && p.groups.some((g) => g.opts.some((o) => o.add));
+      return Object.assign({}, p, { path: I[p.icon], priceT: showPrices ? money(p.price) : 'Precio a consultar', perT: showPrices ? perT(p) : '', fromT: showPrices && hasAdd ? 'Desde ' : '',
+        priceSize: showPrices ? '17px' : '13px', priceColor: showPrices ? T.ink : T.muted,
+        canAdd: isPos && !hasV && p.stock > 0 && qy === 0, choose: isPos && hasV && p.stock > 0, inCart: isPos && !hasV && qy > 0, ask: !isPos,
+        out: stockOn && p.stock === 0, low: stockOn && p.stock > 0 && p.stock <= 3, lowT: 'Quedan ' + qtyT(p, p.stock), qtyT: qtyT(p, qy), outT: isPos ? 'Agotado' : 'Bajo pedido',
+        span: (layout === 'editorial' && i === 0) ? '2' : '1', nameSize: (layout === 'editorial' && i === 0) ? '30px' : '20px', iconSize: (layout === 'editorial' && i === 0) ? '120' : '64',
+        add: () => setLine(key, { id: p.id, opts: {} }, step(p)), inc: () => setLine(key, { id: p.id, opts: {} }, Math.min(qy + step(p), p.stock)), dec: () => setLine(key, { id: p.id, opts: {} }, qy - step(p)),
+        show: () => this.setState({ sel: p.id, vs: {}, dq: step(p) }) });
+    };
+    let list = P.filter((p) => (cat === 'Todos' || p.cat === cat) && (!q || p.name.toLowerCase().indexOf(q) >= 0) && (!avail || p.stock > 0));
+    if (sort === 'asc') list = list.slice().sort((a, b) => a.price - b.price);
+    if (sort === 'desc') list = list.slice().sort((a, b) => b.price - a.price);
+    const per = 9; const pages = Math.max(1, Math.ceil(list.length / per)); const cur = Math.min(s.pg || 1, pages);
+    const lines = Object.keys(cart).map((key) => {
+      const ln = cart[key]; const p = P.find((x) => x.id === ln.id); if (!p) return null;
+      const add = p.groups.reduce((a, g) => { const o = g.opts.find((o2) => o2.label === ln.opts[g.label]); return a + ((o && o.add) || 0); }, 0);
+      const unitP = p.price + add;
+      return { key: key, name: p.name, rx: p.rx, path: I[p.icon], qty: ln.qty, qtyT: qtyT(p, ln.qty), unitPriceT: money(unitP) + (p.u === 'pz' ? ' c/u' : perT(p)), sum: unitP * ln.qty, lineT: money(unitP * ln.qty),
+        optT: Object.keys(ln.opts).map((k) => ln.opts[k]).join(' · ') || p.unit, inc: () => setLine(key, ln, Math.min(ln.qty + step(p), p.stock)), dec: () => setLine(key, ln, ln.qty - step(p)) };
+    }).filter(Boolean);
+    const count = lines.length; const sub = lines.reduce((a, l) => a + l.sum, 0);
+    const ship = deliv === 'dom' && sub > 0 && sub < FREE ? 39 : 0;
+    const on = (x) => x ? accent : T.line;
+    const dp = P.find((p) => p.id === s.sel) || P[0];
+    const vs = s.vs || {};
+    const pickV = dp.groups.reduce((o, g) => { o[g.label] = vs[g.label] || g.opts[0].label; return o; }, {});
+    const dAdd = dp.groups.reduce((a, g) => { const o = g.opts.find((o2) => o2.label === pickV[g.label]); return a + ((o && o.add) || 0); }, 0);
+    const dq = s.dq || step(dp);
+    const dKey = dp.groups.length ? dp.id + '|' + Object.keys(pickV).map((k) => pickV[k]).join('|') : String(dp.id);
+    const optTxt = Object.keys(pickV).map((k) => k + ': ' + pickV[k]).join(', ');
+    const d = Object.assign(card(dp, 1), {
+      groups: dp.groups.map((g) => ({ label: g.label, current: pickV[g.label], opts: g.opts.map((o) => ({ label: o.label + (o.add && showPrices ? ' (+' + money(o.add) + ')' : ''), isColor: !!o.color, color: o.color || 'transparent', bd: pickV[g.label] === o.label ? accent : T.line, pick: () => this.setState({ vs: Object.assign({}, (this.state && this.state.vs) || {}, { [g.label]: o.label }) }) })) })),
+      unitPriceT: showPrices ? money(dp.price + dAdd) + perT(dp) : 'Precio a consultar', dqT: qtyT(dp, dq), canBuy: isPos && dp.stock > 0, totalT: money((dp.price + dAdd) * dq),
+      showStockLine: stockOn, stockT: dp.stock === 0 ? (isPos ? 'Sin existencia por ahora' : 'Disponible bajo pedido') : (dp.stock <= 3 ? 'Últimas ' + qtyT(dp, dp.stock) : 'Disponible'), stockColor: dp.stock === 0 ? T.muted : (dp.stock <= 3 ? T.warnInk : T.okInk),
+      dInc: () => this.setState({ dq: Math.min(dq + step(dp), dp.stock) }), dDec: () => this.setState({ dq: Math.max(step(dp), dq - step(dp)) }),
+      addToCart: () => { const prev = cart[dKey] ? cart[dKey].qty : 0; setLine(dKey, { id: dp.id, opts: pickV }, Math.min(prev + dq, dp.stock)); this.setState({ sel: null, cartOpen: true }); },
+      waHref: 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hola, me interesa: ' + dp.name + (optTxt ? ' (' + optTxt + ')' : '') + '. ¿Me pueden dar más información?'),
+      outPos: isPos && dp.stock === 0,
+      desc: dp.rx ? 'Medicamento que requiere receta médica. Al finalizar tu pedido te pediremos una foto de la receta.' : (isPos ? 'Disponible para entrega a domicilio o para recoger en tienda.' : 'Escríbenos para conocer disponibilidad, tiempos de entrega y formas de pago.')
+    });
+    const receipt = !!s.receipt;
+    const shown = list.slice((cur - 1) * per, cur * per).map(card);
+    const props3 = isPos ? [['Entrega a domicilio', 'Hoy mismo en tu zona'], ['Pago seguro', 'Transferencia o efectivo'], ['Existencias reales', 'Sincronizado con tienda']] : [['Catálogo actualizado', 'Siempre al día'], ['Atención personal', 'Te asesoramos'], ['Pedidos por WhatsApp', 'Respuesta inmediata']];
+    return {
+      adminBtn: adminBtn, adminHref: 'acceso-administracion.html',
+      t: T, accent: accent, accentInk: accentInk, heroAccent: heroAccent,
+      ui: { pos: framed ? 'absolute' : 'fixed', outerH: framed ? frameH : 'auto', minH: framed ? '0' : '100vh', scrollH: framed ? '100%' : 'auto', ovf: framed ? 'auto' : 'visible' },
+      store: Object.assign({}, st, { initial: st.name.charAt(0), waHome: 'https://wa.me/' + wa }),
+      feat: card(P.find((p) => p.stock > 0) || P[0], 1),
+      props3: props3.map((x) => ({ a: x[0], b: x[1] })),
+      isPos: isPos, isCat: !isPos, stockOn: stockOn, showPrices: showPrices,
+      lGrid: layout === 'cuadricula', lEdit: layout === 'editorial', lList: layout === 'lista',
+      q: s.q || '', sort: sort, avail: avail,
+      onSearch: (e) => this.setState({ q: e.target.value, pg: 1 }), onSort: (e) => this.setState({ sort: e.target.value }), onAvail: (e) => this.setState({ avail: e.target.checked, pg: 1 }),
+      cats: ['Todos'].concat(st.cats).map((c) => ({ name: c, bd: c === cat ? accent : 'transparent', fg: c === cat ? T.ink : T.muted, weight: c === cat ? '600' : '500', pick: () => this.setState({ cat: c, pg: 1 }) })),
+      catTitle: cat === 'Todos' ? (isPos ? 'Todos los productos' : 'Nuestro catálogo') : cat, resultT: list.length + (list.length === 1 ? ' pieza' : ' piezas'), noResults: list.length === 0,
+      shown: shown, multiPage: pages > 1,
+      pageBtns: Array.from({ length: pages }, (_, i) => ({ n: i + 1, bg: i + 1 === cur ? T.ink : 'transparent', fg: i + 1 === cur ? T.bg : T.ink, bd: i + 1 === cur ? T.ink : T.line, go: () => this.setState({ pg: i + 1 }) })),
+      lines: lines, count: count, countT: count + (count === 1 ? ' producto' : ' productos'), hasItems: isPos && count > 0, empty: count === 0,
+      subT: money(sub), shipT: ship ? money(ship) : 'Sin costo', totalT: money(sub + ship),
+      freeNote: sub >= FREE ? 'Tu envío no tiene costo' : 'Te faltan ' + money(FREE - sub) + ' para envío sin costo', freePct: Math.min(100, Math.round(sub / FREE * 100)) + '%', shipNote: sub >= FREE ? 'envío sin costo' : 'envío $39.00',
+      isShop: view === 'shop', isCheckout: view === 'checkout', isDone: view === 'done',
+      cartOpen: isPos && !!s.cartOpen, detailOpen: !!s.sel, d: d,
+      openCart: () => this.setState({ cartOpen: true }), closeCart: () => this.setState({ cartOpen: false }), closeDetail: () => this.setState({ sel: null }),
+      goShop: () => this.setState({ view: 'shop', cartOpen: false }), goCheckout: () => this.setState({ view: 'checkout', cartOpen: false }),
+      isDom: deliv === 'dom', isPick: deliv === 'pick', setDom: () => this.setState({ deliv: 'dom' }), setPick: () => this.setState({ deliv: 'pick' }),
+      domBd: on(deliv === 'dom'), pickBd: on(deliv === 'pick'),
+      isTr: pay === 'tr', setTr: () => this.setState({ pay: 'tr' }), setCash: () => this.setState({ pay: 'cash' }),
+      trBd: on(pay === 'tr'), cashBd: on(pay === 'cash'), cashNote: deliv === 'dom' ? 'Pagas al recibir' : 'Pagas al recoger',
+      noReceipt: !receipt, hasReceipt: receipt, upload: () => this.setState({ receipt: true }), removeReceipt: () => this.setState({ receipt: false }),
+      needRx: lines.some((l) => l.rx), rxNo: !s.rxUp, rxYes: !!s.rxUp, upRx: () => this.setState({ rxUp: true }),
+      canConfirm: count > 0 && (pay === 'cash' || receipt), cantConfirm: !(count > 0 && (pay === 'cash' || receipt)),
+      confirm: () => this.setState({ view: 'done' }),
+      doneNote: pay === 'tr' ? 'Recibimos tu comprobante. En cuanto validemos el pago comenzamos a preparar tu pedido y te avisamos por WhatsApp.' : (deliv === 'dom' ? 'Ten listo el pago en efectivo al recibir. Te avisamos por WhatsApp cuando vaya en camino.' : 'Te avisamos por WhatsApp cuando esté listo para recoger. Pagas en tienda.'),
+      newOrder: () => this.setState({ view: 'shop', cart: {}, receipt: false, sel: null })
+    };
+  }
+}
+
+(function(){
+  const SVGNS='http://www.w3.org/2000/svg';
+  const BOOL=['disabled','checked','hidden','selected','readonly','required'];
+  const tpl=document.getElementById('dc-template').content;
+  const root=document.getElementById('dc-root');
+  const meta=JSON.parse(document.getElementById('dc-props').textContent||'{}');
+  const q=new URLSearchParams(location.search);
+  const props={};
+  for(const k in meta){if(k[0]==='$')continue;let v=meta[k].default;if(q.has(k)){v=q.get(k);if(v==='true')v=true;else if(v==='false')v=false}props[k]=v}
+  const C=new Component();C.props=props;window.__dc=C;
+  const keep={};
+  function look(path,sc,vals){const ps=path.split('.');let cur;for(let i=sc.length-1;i>=0;i--){if(ps[0] in sc[i]){cur=sc[i][ps[0]];break}}if(cur===undefined)cur=vals[ps[0]];for(let i=1;i<ps.length;i++){if(cur==null)return undefined;cur=cur[ps[i]]}return cur}
+  const H=/\{\{\s*([\w.$]+)\s*\}\}/g, ONE=/^\{\{\s*([\w.$]+)\s*\}\}$/;
+  function sub(s,sc,vals){return s.replace(H,(m,p)=>{const v=look(p,sc,vals);return v==null?'':String(v)})}
+  function build(node,parent,sc,vals,svg){
+    for(const n of node.childNodes){
+      if(n.nodeType===3){parent.appendChild(document.createTextNode(n.nodeValue.indexOf('{{')<0?n.nodeValue:sub(n.nodeValue,sc,vals)));continue}
+      if(n.nodeType!==1)continue;
+      const tag=n.tagName.toLowerCase();
+      if(tag==='sc-if'){const m=ONE.exec(n.getAttribute('value')||'');if(m&&look(m[1],sc,vals))build(n,parent,sc,vals,svg);continue}
+      if(tag==='sc-for'){const m=ONE.exec(n.getAttribute('list')||'');const as=n.getAttribute('as');const L=(m&&look(m[1],sc,vals))||[];L.forEach((it,i)=>{const o={};o[as]=it;o.$index=i;build(n,parent,sc.concat([o]),vals,svg)});continue}
+      const isSvg=svg||tag==='svg';
+      const k=n.getAttribute('data-keep');
+      let el=k&&keep[k]?keep[k]:(isSvg?document.createElementNS(SVGNS,tag):document.createElement(tag));
+      let value=null;
+      for(const a of n.attributes){
+        const name=a.name;if(name.startsWith('hint-'))continue;
+        const m=ONE.exec(a.value);
+        if(/^on[a-z]/i.test(name)&&m){const fn=look(m[1],sc,vals);if(typeof fn==='function'){const ev=name.slice(2).toLowerCase();el['on'+ev]=fn}continue}
+        if(name==='value'){value=m?look(m[1],sc,vals):a.value;continue}
+        if(m){const v=look(m[1],sc,vals);if(BOOL.includes(name)){if(v)el.setAttribute(name,'');else el.removeAttribute(name);continue}
+          if(name==='src'&&el.getAttribute('src')===String(v))continue;el.setAttribute(name,v==null?'':String(v));continue}
+        const v=a.value.indexOf('{{')<0?a.value:sub(a.value,sc,vals);
+        if(name==='src'&&el.getAttribute('src')===v)continue;
+        el.setAttribute(name,v);
+      }
+      if(!(k&&keep[k]))build(n,el,sc,vals,isSvg&&tag!=='foreignobject');
+      if(k)keep[k]=el;
+      parent.appendChild(el);
+      if(value!=null){el.value=value==null?'':String(value)}
+    }
+  }
+  function render(){
+    const vals=C.renderVals();
+    const act=document.activeElement;let fi=-1,ss=null,se=null;
+    if(act&&root.contains(act)){const all=[...root.querySelectorAll('input,textarea,select')];fi=all.indexOf(act);try{ss=act.selectionStart;se=act.selectionEnd}catch(e){}}
+    const frag=document.createDocumentFragment();build(tpl,frag,[],vals,false);
+    root.replaceChildren(frag);
+    if(fi>=0){const el=[...root.querySelectorAll('input,textarea,select')][fi];if(el){el.focus();try{if(ss!=null)el.setSelectionRange(ss,se)}catch(e){}}}
+  }
+  C.__r=()=>{cancelAnimationFrame(C.__f);C.__f=requestAnimationFrame(render)};
+  render();
+  if(C.componentDidMount)C.componentDidMount();
+})();
+
+</script>
+</body>
+</html>

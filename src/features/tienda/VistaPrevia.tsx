@@ -38,7 +38,7 @@ export function VistaPrevia() {
     );
   }, [token]);
 
-  const productoId = borrador?.config.portada.productoId ?? null;
+  const productoId = borrador?.config.portada?.productoId ?? null;
   useEffect(() => {
     if (!token || productoId === null) return;
     let vigente = true;

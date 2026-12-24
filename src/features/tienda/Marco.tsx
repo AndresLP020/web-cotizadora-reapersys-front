@@ -22,12 +22,16 @@ export function Marca({ tienda }: { tienda: Tienda }) {
   );
 }
 
-export function NoDisponible({ titulo, texto }: { titulo: string; texto: string }) {
+/** Página completa para una dirección sin tienda, o con la tienda apagada. */
+export function NoDisponible({ titulo = 'Tienda no disponible', texto }: { titulo?: string; texto: string }) {
   return (
-    <Marco tienda={{ theme: 'claro', accent: '#B08D57' }}>
-      <main className="flex min-h-dvh flex-col items-center justify-center px-5 text-center">
-        <h1 className="text-5xl leading-none">{titulo}</h1>
-        <p className="t-tenue mt-4 max-w-md leading-relaxed">{texto}</p>
+    <Marco tienda={{ theme: 'oscuro', accent: '#B08D57' }}>
+      <main className="t-no-disponible">
+        <span aria-hidden className="t-pronto-sello"><span className="t-rombo" /></span>
+        <p className="t-antetitulo">Tienda en línea</p>
+        <h1>{titulo}</h1>
+        <p className="t-tenue">{texto}</p>
+        <p className="t-tenue t-firma">TIENDA EN LÍNEA POR REAPERSYS</p>
       </main>
     </Marco>
   );

@@ -57,7 +57,7 @@ export default function PedidosPage() {
   }, [puedeCobrar]);
   // Filtro por origen: solo aparece en los planes con tienda en línea.
   const plan = planActual();
-  const [origen, setOrigen] = useState<Origen>(plan === 'tienda' ? 'tienda' : 'todos');
+  const [origen, setOrigen] = useState<Origen>('todos');
   const [versionTienda, setVersionTienda] = useState(0);
   const [abrirEnLinea, setAbrirEnLinea] = useState<number | null>(null);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);

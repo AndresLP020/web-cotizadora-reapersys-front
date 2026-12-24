@@ -22,7 +22,9 @@
   .t-inactivo { background: var(--t-suave); color: var(--t-tenue); }
   .t-redondo { width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--t-linea); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 
-  .t-anuncio { background: var(--t-superficie); border-bottom: 1px solid var(--t-linea); text-align: center; padding: 8px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--t-acento-texto); }
+  .t-anuncio { position: relative; min-height: 34px; background: var(--t-superficie); border-bottom: 1px solid var(--t-linea); text-align: center; padding: 8px 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; color: var(--t-acento-texto); }
+  .t-admin-discreto { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 6px; padding-block: 6px; font-size: 11px; letter-spacing: 0.12em; color: var(--t-tenue); }
+  .t-admin-discreto:hover { color: var(--t-tinta); }
   .t-encabezado { position: sticky; top: 0; z-index: 5; background: var(--t-superficie); border-bottom: 1px solid var(--t-linea); }
   .t-encabezado > div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 14px; }
   .t-marca { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: left; }
@@ -74,6 +76,15 @@
   .t-categorias button:focus-visible { outline-offset: -3px; }
   .t-categorias button[aria-pressed="true"] { border-color: var(--t-acento-trazo); font-weight: 600; color: var(--t-tinta); }
   .t-vacio { margin-top: 16px; padding: 48px 20px; border: 1px dashed var(--t-linea); border-radius: 20px; text-align: center; }
+  .t-pronto { padding: 56px 24px 64px; border: 1px solid var(--t-linea); border-radius: 24px; background: var(--t-superficie); display: flex; flex-direction: column; align-items: center; text-align: center; animation: t-sube 0.6s ease-out both; }
+  .t-pronto-sello { width: 64px; height: 64px; margin-bottom: 22px; border-radius: 50%; border: 1px solid var(--t-acento-trazo); display: flex; align-items: center; justify-content: center; }
+  .t-pronto h2 { margin-top: 12px; font-size: 52px; line-height: 1; }
+  .t-pronto > .t-tenue { margin-top: 14px; max-width: 420px; line-height: 1.6; }
+  .t-pronto > .t-boton { margin-top: 24px; height: 48px; padding: 0 22px; }
+  .t-no-disponible { min-height: 100dvh; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: radial-gradient(ellipse at 50% -10%, #2b2e35 0%, #0c0d0f 65%); }
+  .t-no-disponible h1 { margin-top: 14px; font-size: clamp(44px, 9vw, 76px); line-height: 1; }
+  .t-no-disponible > .t-tenue { margin-top: 18px; max-width: 440px; line-height: 1.6; }
+  .t-no-disponible > .t-firma { margin-top: 56px; font-size: 11px; letter-spacing: 0.18em; }
   .t-cargando { opacity: 0.55; transition: opacity 0.2s; }
 
   .t-cuadricula { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; }
@@ -97,10 +108,13 @@
   .t-precio { font-size: 17px; font-weight: 600; white-space: nowrap; }
   .t-precio small { font-size: 12px; font-weight: 500; color: var(--t-tenue); }
   .t-precio.t-consultar { font-size: 13px; color: var(--t-tenue); }
+  .t-precio:has(.t-antes) { white-space: normal; }
+  .t-antes { display: inline-block; margin-left: 2px; font-size: 13px; font-weight: 400; color: var(--t-tenue); }
   .t-insignia { position: absolute; z-index: 1; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--t-suave); color: var(--t-tenue); }
   .t-insignia.t-pocas { background: var(--t-aviso-fondo); color: var(--t-aviso-tinta); }
+  .t-insignia.t-etiqueta { background: var(--t-acento); color: var(--t-acento-tinta); }
   .t-insignia.t-receta { left: auto; right: 12px; top: 12px; background: #fee2e2; color: #991b1b; }
-  .t-insignia.t-pocas ~ .t-receta, .t-insignia.t-out ~ .t-receta { top: 42px; }
+  .t-insignia.t-pocas ~ .t-receta, .t-insignia.t-out ~ .t-receta, .t-insignia.t-etiqueta ~ .t-receta { top: 42px; }
   .t-contador { display: inline-flex; align-items: center; height: 44px; border-radius: 999px; border: 1px solid var(--t-linea); }
   .t-contador button { width: 40px; height: 42px; font-size: 18px; }
   .t-contador button:focus-visible { outline-offset: -3px; border-radius: 999px; }
@@ -118,6 +132,8 @@
   .t-paginas button[aria-current] { background: var(--t-tinta); color: var(--t-fondo); border-color: var(--t-tinta); }
   .t-pie { border-top: 1px solid var(--t-linea); background: var(--t-superficie); }
   .t-pie > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 26px; }
+  .t-redes { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; font-weight: 600; }
+  .t-redes a { padding-block: 4px; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--t-acento-trazo); text-underline-offset: 4px; }
   .t-barra-carrito { display: none; position: sticky; bottom: 0; z-index: 4; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px)); }
   .t-barra-carrito button { justify-content: space-between; padding: 0 20px; font-size: 15px; box-shadow: 0 14px 30px rgb(0 0 0 / 0.25); animation: t-sube 0.3s ease-out both; }
 
@@ -163,7 +179,7 @@
   .t-pasos li[data-hecho]::before { background: var(--t-acento-trazo); }
 
   @media (max-width: 760px) {
-    .t-escritorio, .t-portada-arte { display: none !important; }
+    .t-escritorio, .t-portada-arte, .t-admin-discreto, .t-anuncio[data-vacio] { display: none !important; }
     .t-marca { flex: 1 1 0; }
     .t-buscador { order: 3; flex-basis: 100%; }
     .t-acciones { order: 2; }

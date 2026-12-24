@@ -14,9 +14,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { adminApi } from "@/features/admin/admin-api";
-import type { PosCuenta, PosNegocio, PosPermisos, PosRol } from "@/features/admin/types";
+import type { PosCuenta, PosNegocio, PosPermisos, PosPlan, PosRol } from "@/features/admin/types";
 import { ErrorState, formatDate, PageHeader, Panel, StatusPill, useAdminMutation } from "@/features/admin/ui";
-import { POS_QUERY_KEY } from "./pos-businesses-page";
 import {
   ClientSelect,
   clientName,
@@ -24,6 +23,7 @@ import {
   PERMISOS_INICIALES,
   PermisosFields,
   PlanSelect,
+  POS_QUERY_KEY,
   permisoLabels,
   posEstadoLabels,
   posEstadoTone,
@@ -65,6 +65,7 @@ export function PosBusinessDetailPage() {
   if (isPending) return <Skeleton className="h-96 rounded-2xl" />;
 
   const { negocio, cuentas } = data;
+  const conPos = negocio.plan !== "tienda";
   const suspendido = negocio.estado === "suspendido";
 
   return (
@@ -163,14 +164,11 @@ export function PosBusinessDetailPage() {
                 <span>Plan</span>
                 <span className="font-medium">{posPlanLabels[negocio.plan]}</span>
               </div>
-              {negocio.tiendaSlug && negocio.plan !== "pos" && (
-                <div className="flex items-center justify-between gap-3">
-                  <span>Tienda en línea</span>
-                  <Link href={`/tienda/${negocio.tiendaSlug}`} target="_blank" className="truncate font-mono text-xs text-royal hover:underline">/tienda/{negocio.tiendaSlug}</Link>
-                </div>
-              )}
+              <Direccion titulo="Tienda en línea" url={negocio.urls.tienda} />
+              <Direccion titulo="Administración de la tienda" url={negocio.urls.administracion} />
+              <Direccion titulo="Punto de venta" url={negocio.urls.pos} />
               <div className="flex items-center justify-between gap-3">
-                <Label htmlFor="pos-activo" className="font-normal">Permitir el acceso al punto de venta</Label>
+                <Label htmlFor="pos-activo" className="font-normal">{negocio.plan === "tienda" ? "Tienda y administración activas" : "Permitir el acceso al punto de venta"}</Label>
                 <Switch
                   id="pos-activo"
                   checked={!suspendido}
@@ -178,7 +176,7 @@ export function PosBusinessDetailPage() {
                   onCheckedChange={(on) => updateBusiness.mutate({ estado: on ? "activo" : "suspendido" })}
                 />
               </div>
-              <p className="text-xs text-muted-foreground">Al suspenderlo se cierran las sesiones abiertas y nadie del negocio puede entrar. Sus datos se conservan.</p>
+              <p className="text-xs text-muted-foreground">Al suspenderlo se cierran las sesiones abiertas y nadie del negocio puede entrar{negocio.plan !== "pos" && ", y su tienda en línea deja de verse"}. Sus datos se conservan.</p>
               <dl className="space-y-1.5 border-t border-border pt-4 text-xs text-muted-foreground">
                 <div className="flex justify-between gap-3"><dt>Identificador</dt><dd className="font-mono">{negocio.slug}</dd></div>
                 <div className="flex justify-between gap-3"><dt>Base de datos</dt><dd className="font-mono">{negocio.baseDatos}</dd></div>
@@ -187,7 +185,7 @@ export function PosBusinessDetailPage() {
             </div>
           </Panel>
 
-          <Panel title="Modo administrador">
+          {conPos && <Panel title="Modo administrador">
             <div className="space-y-4 p-5 text-sm">
               <div className="flex items-center justify-between gap-3">
                 <span>Contraseña</span>
@@ -200,24 +198,50 @@ export function PosBusinessDetailPage() {
                 <ShieldCheck data-icon="inline-start" /> {negocio.tieneAdminPassword ? "Cambiar contraseña" : "Establecer contraseña"}
               </Button>
             </div>
-          </Panel>
+          </Panel>}
         </div>
       </div>
 
       <EditBusinessDialog negocio={negocio} open={editOpen} onOpenChange={setEditOpen} onSaved={refresh} />
       <AdminPasswordDialog negocioId={negocio.id} open={adminPassOpen} onOpenChange={setAdminPassOpen} onSaved={refresh} />
-      <AccountDialog negocioId={negocio.id} cuenta={null} open={createOpen} onClose={() => setCreateOpen(false)} onSaved={refresh} />
-      <AccountDialog negocioId={negocio.id} cuenta={editing} open={editing !== null} onClose={() => setEditing(null)} onSaved={refresh} />
+      <AccountDialog negocioId={negocio.id} conPos={conPos} cuenta={null} open={createOpen} onClose={() => setCreateOpen(false)} onSaved={refresh} />
+      <AccountDialog negocioId={negocio.id} conPos={conPos} cuenta={editing} open={editing !== null} onClose={() => setEditing(null)} onSaved={refresh} />
       <AccountPasswordDialog negocioId={negocio.id} cuenta={passwordFor} onClose={() => setPasswordFor(null)} />
       <DeleteAccountDialog negocioId={negocio.id} cuenta={deleting} onClose={() => setDeleting(null)} onSaved={refresh} />
     </>
   );
 }
 
+function Direccion({ titulo, url }: { titulo: string; url: string | null }) {
+  const [copiada, setCopiada] = useState(false);
+  if (!url) return null;
+  const copiar = () => {
+    navigator.clipboard.writeText(url).then(
+      () => {
+        setCopiada(true);
+        setTimeout(() => setCopiada(false), 2000);
+      },
+      () => window.prompt("Copia la dirección:", url)
+    );
+  };
+  return (
+    <div className="space-y-1">
+      <span className="block text-xs text-muted-foreground">{titulo}</span>
+      <div className="flex items-center justify-between gap-3">
+        <a href={url} target="_blank" rel="noopener" className="truncate font-mono text-xs text-royal hover:underline">{url.replace(/^https?:\/\//, "")}</a>
+        <Button variant="outline" size="sm" onClick={copiar} aria-label={`Copiar la dirección: ${titulo}`}><span aria-live="polite">{copiada ? "Copiada" : "Copiar"}</span></Button>
+      </div>
+    </div>
+  );
+}
+
+const datosDe = (n: PosNegocio) => ({ nombre: n.nombre, clienteId: n.clienteId, plan: n.plan, tiendaSlug: n.tiendaSlug ?? "" });
+
 function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio: PosNegocio; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
-  const [form, setForm] = useState({ nombre: negocio.nombre, clienteId: negocio.clienteId, plan: negocio.plan });
+  const [form, setForm] = useState(() => datosDe(negocio));
+  const cambiaSlug = Boolean(negocio.tiendaSlug) && form.plan !== "pos" && form.tiendaSlug !== negocio.tiendaSlug;
   const mutation = useAdminMutation({
-    mutationFn: () => adminApi.send("PATCH", `/admin/pos/negocios/${negocio.id}`, form),
+    mutationFn: () => adminApi.send("PATCH", `/admin/pos/negocios/${negocio.id}`, { nombre: form.nombre, clienteId: form.clienteId, plan: form.plan, ...(cambiaSlug ? { tiendaSlug: form.tiendaSlug } : {}) }),
     onSuccess: () => {
       onOpenChange(false);
       onSaved();
@@ -227,7 +251,7 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
     <Dialog
       open={open}
       onOpenChange={(v) => {
-        if (v) setForm({ nombre: negocio.nombre, clienteId: negocio.clienteId, plan: negocio.plan });
+        if (v) setForm(datosDe(negocio));
         onOpenChange(v);
       }}
     >
@@ -241,7 +265,7 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
         >
           <DialogHeader>
             <DialogTitle>Editar negocio</DialogTitle>
-            <DialogDescription>El nombre se muestra en el punto de venta y en los tickets.</DialogDescription>
+            <DialogDescription>El nombre identifica al negocio en su sistema y en los tickets.</DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="pe-nombre">Nombre</Label>
@@ -249,6 +273,19 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
           </div>
           <ClientSelect id="pe-cliente" value={form.clienteId} onChange={(clienteId) => setForm((f) => ({ ...f, clienteId }))} />
           <PlanSelect id="pe-plan" value={form.plan} onChange={(plan) => setForm((f) => ({ ...f, plan }))} />
+          {form.plan !== negocio.plan && <p role="status" className="rounded-lg bg-muted px-3 py-2 text-xs">{avisoDePlan(negocio, form.plan)}</p>}
+          {negocio.tiendaSlug && form.plan !== "pos" && (
+            <div className="space-y-2">
+              <Label htmlFor="pe-slug">Dirección de la tienda</Label>
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm text-muted-foreground">/tienda/</span>
+                <Input id="pe-slug" required minLength={3} maxLength={40} aria-describedby="pe-slug-ayuda" value={form.tiendaSlug} onChange={(e) => setForm((f) => ({ ...f, tiendaSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") }))} />
+              </div>
+              <p id="pe-slug-ayuda" className={cambiaSlug ? "text-xs text-magenta" : "text-xs text-muted-foreground"}>
+                {cambiaSlug ? "El enlace anterior y los códigos QR ya impresos dejarán de funcionar." : "Solo minúsculas, números y guiones. El negocio no puede cambiarla."}
+              </p>
+            </div>
+          )}
           {mutation.error && <ErrorState error={mutation.error} />}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
@@ -260,6 +297,14 @@ function EditBusinessDialog({ negocio, open, onOpenChange, onSaved }: { negocio:
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Qué cambia para el negocio al pasar de un plan a otro. */
+function avisoDePlan(negocio: PosNegocio, plan: PosPlan): string {
+  if (plan === "pos") return "Su tienda en línea dejará de verse. Los productos y la dirección se conservan por si la reactiva.";
+  const tienda = negocio.plan === "pos" ? "Se publicará su tienda en línea con sus productos activos. " : "";
+  if (plan === "tienda") return `${tienda}Dejará de tener acceso al punto de venta y administrará su catálogo desde la tienda. Sus ventas e inventario se conservan.`;
+  return `${tienda}Tendrá punto de venta y tienda con un solo catálogo.${negocio.tieneAdminPassword ? "" : " Después, establece la contraseña del modo administrador."}`;
 }
 
 function AdminPasswordDialog({ negocioId, open, onOpenChange, onSaved }: { negocioId: number; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
@@ -314,20 +359,20 @@ function AdminPasswordDialog({ negocioId, open, onOpenChange, onSaved }: { negoc
 
 type AccountForm = { usuario: string; nombre: string; telefono: string; rol: PosRol; password: string; permisos: PosPermisos };
 
-function formDeCuenta(cuenta: PosCuenta | null): AccountForm {
+function formDeCuenta(cuenta: PosCuenta | null, conPos: boolean): AccountForm {
   return cuenta
     ? { usuario: cuenta.usuario, nombre: cuenta.nombre, telefono: cuenta.telefono, rol: cuenta.rol, password: "", permisos: cuenta.permisos }
-    : { usuario: "", nombre: "", telefono: "", rol: "empleado", password: "", permisos: PERMISOS_INICIALES };
+    : { usuario: "", nombre: "", telefono: "", rol: conPos ? "empleado" : "propietario", password: "", permisos: PERMISOS_INICIALES };
 }
 
-/** Alta (cuenta = null) o edición de una cuenta del POS. */
-function AccountDialog({ negocioId, cuenta, open, onClose, onSaved }: { negocioId: number; cuenta: PosCuenta | null; open: boolean; onClose: () => void; onSaved: () => void }) {
-  const [form, setForm] = useState<AccountForm>(() => formDeCuenta(cuenta));
+/** Alta (cuenta = null) o edición de una cuenta. En la Tienda virtual solo entran administradores. */
+function AccountDialog({ negocioId, conPos, cuenta, open, onClose, onSaved }: { negocioId: number; conPos: boolean; cuenta: PosCuenta | null; open: boolean; onClose: () => void; onSaved: () => void }) {
+  const [form, setForm] = useState<AccountForm>(() => formDeCuenta(cuenta, conPos));
   const [cargadaPara, setCargadaPara] = useState<number | null>(cuenta?.id ?? null);
   // Al abrir el diálogo para otra cuenta, se cargan sus datos.
   if ((cuenta?.id ?? null) !== cargadaPara) {
     setCargadaPara(cuenta?.id ?? null);
-    setForm(formDeCuenta(cuenta));
+    setForm(formDeCuenta(cuenta, conPos));
   }
 
   const mutation = useAdminMutation({
@@ -340,7 +385,7 @@ function AccountDialog({ negocioId, cuenta, open, onClose, onSaved }: { negocioI
       return adminApi.send("POST", `/admin/pos/negocios/${negocioId}/cuentas`, form);
     },
     onSuccess: () => {
-      if (!cuenta) setForm(formDeCuenta(null));
+      if (!cuenta) setForm(formDeCuenta(null, conPos));
       onClose();
       onSaved();
     },
@@ -357,8 +402,8 @@ function AccountDialog({ negocioId, cuenta, open, onClose, onSaved }: { negocioI
           className="space-y-4"
         >
           <DialogHeader>
-            <DialogTitle>{cuenta ? "Editar cuenta" : "Nueva cuenta del punto de venta"}</DialogTitle>
-            <DialogDescription>Inicia sesión en el POS con su usuario y contraseña.</DialogDescription>
+            <DialogTitle>{cuenta ? "Editar cuenta" : "Nueva cuenta"}</DialogTitle>
+            <DialogDescription>{conPos ? "Inicia sesión en el punto de venta con su usuario y contraseña." : "Administra la tienda con su usuario y contraseña."}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -374,7 +419,7 @@ function AccountDialog({ negocioId, cuenta, open, onClose, onSaved }: { negocioI
             <Label htmlFor="pc-usuario">Usuario (correo o nombre de usuario)</Label>
             <Input id="pc-usuario" required autoComplete="off" value={form.usuario} onChange={(e) => setForm((f) => ({ ...f, usuario: e.target.value }))} />
           </div>
-          <div className="space-y-2">
+          {(conPos || form.rol === "empleado") && <div className="space-y-2">
             <Label htmlFor="pc-rol">Rol</Label>
             <Select value={form.rol} onValueChange={(rol) => setForm((f) => ({ ...f, rol: rol as PosRol }))}>
               <SelectTrigger id="pc-rol" className="w-full"><SelectValue /></SelectTrigger>
@@ -384,9 +429,9 @@ function AccountDialog({ negocioId, cuenta, open, onClose, onSaved }: { negocioI
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">{posRolHints[form.rol]}</p>
-          </div>
-          {form.rol === "empleado" && <PermisosFields idPrefix="pc-perm" value={form.permisos} onChange={(permisos) => setForm((f) => ({ ...f, permisos }))} />}
+            <p className="text-xs text-muted-foreground">{conPos ? posRolHints[form.rol] : "Solo los administradores pueden entrar a la administración de la tienda."}</p>
+          </div>}
+          {conPos && form.rol === "empleado" && <PermisosFields idPrefix="pc-perm" value={form.permisos} onChange={(permisos) => setForm((f) => ({ ...f, permisos }))} />}
           {!cuenta && (
             <div className="space-y-2">
               <Label htmlFor="pc-pass">Contraseña inicial</Label>
@@ -462,7 +507,7 @@ function DeleteAccountDialog({ negocioId, cuenta, onClose, onSaved }: { negocioI
         <DialogHeader>
           <DialogTitle>Eliminar cuenta</DialogTitle>
           <DialogDescription>
-            {cuenta?.usuario} ya no podrá entrar al punto de venta. Las ventas que registró se conservan. Si solo quieres pausar su acceso, desactívala.
+            {cuenta?.usuario} ya no podrá entrar. Lo que registró se conserva. Si solo quieres pausar su acceso, desactívala.
           </DialogDescription>
         </DialogHeader>
         {mutation.error && <ErrorState error={mutation.error} />}

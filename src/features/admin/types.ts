@@ -672,8 +672,10 @@ export interface PosNegocio {
   clienteId: string | null;
   estado: PosEstado;
   plan: PosPlan;
-  /** Dirección pública de la tienda en línea, si ya se publicó. */
+  /** Dirección de su tienda en línea (/tienda/…); null en el plan solo POS. */
   tiendaSlug: string | null;
+  /** Direcciones completas según el plan; null cuando no aplica. */
+  urls: { tienda: string | null; administracion: string | null; pos: string | null };
   baseDatos: string;
   tieneAdminPassword: boolean;
   cuentas: number;

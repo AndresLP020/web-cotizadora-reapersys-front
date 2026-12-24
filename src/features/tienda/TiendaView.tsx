@@ -1,8 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { consultaDeFiltros, leerProductos, type Origen } from './api';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { consultaDeFiltros, leerProductos, registrarEvento, type Origen } from './api';
 import { Arte, TRAZOS, Trazo } from './Arte';
 import { useCarrito } from './carrito';
 import { CarritoLateral } from './CarritoLateral';
@@ -18,7 +19,7 @@ type Vista = { nombre: 'tienda' } | { nombre: 'finalizar' } | { nombre: 'hecho';
 type Props = { origen: Origen; tienda: Tienda; filtrosIniciales: Filtros; paginaInicial: PaginaProductos; productoInicial?: ProductoPublico | null };
 
 function beneficios(t: Tienda): [string, string][] {
-  if (!t.vende) return [['Catálogo actualizado', 'Siempre al día'], ['Atención personal', 'Te asesoramos'], ['Pedidos por WhatsApp', 'Escríbenos cuando quieras']];
+  if (!t.vende) return [['Catálogo actualizado', 'Siempre al día'], ['Atención personal', 'Te asesoramos'], t.contacto.whatsapp ? ['Consultas por WhatsApp', 'Escríbenos cuando quieras'] : ['Compra en tienda', t.contacto.horario || 'Visítanos']];
   const e = t.entrega;
   const formas = [t.pago?.transferencia && 'Transferencia', t.pago?.efectivo && 'efectivo'].filter(Boolean).join(' o ');
   return [
@@ -31,6 +32,31 @@ function beneficios(t: Tienda): [string, string][] {
 /** Números de página: todas si son pocas; si no, la primera, la última y las cercanas a la actual. */
 const numerosDePagina = (actual: number, total: number) =>
   Array.from({ length: total }, (_, i) => i + 1).filter((n) => total <= 7 || n === 1 || n === total || Math.abs(n - actual) <= 1);
+
+/** Acceso del negocio: su propio panel (Tienda virtual) o el inicio de sesión del punto de venta (Combinada). */
+function EnlaceAdministracion({ tienda, preview, className, children }: { tienda: Tienda; preview: boolean; className: string; children: ReactNode }) {
+  const discreto = className === 't-admin-discreto';
+  return (
+    <Link href={tienda.administracion === 'pos' ? '/pos/login' : `/tienda/${tienda.slug}/admin`} prefetch={false} rel="nofollow" className={className} onClick={(e) => preview && e.preventDefault()}>
+      {discreto && <Trazo d={TRAZOS.candado} tamano={12} />}
+      {children}
+    </Link>
+  );
+}
+
+function Redes({ contacto: c }: { contacto: Tienda['contacto'] }) {
+  const enlaces = [
+    c.correo && { texto: c.correo, href: `mailto:${c.correo}` },
+    c.instagram && { texto: 'Instagram', href: `https://www.instagram.com/${c.instagram}` },
+    c.facebook && { texto: 'Facebook', href: `https://www.facebook.com/${c.facebook}` },
+  ].filter((e) => !!e);
+  if (enlaces.length === 0) return null;
+  return (
+    <p className="t-redes">
+      {enlaces.map((e) => <a key={e.texto} href={e.href} {...(e.href.startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{e.texto}</a>)}
+    </p>
+  );
+}
 
 export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, productoInicial }: Props) {
   const { slug, preview } = origen;
@@ -55,6 +81,19 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
     const t = setTimeout(() => cambiar({ q }), 350);
     return () => clearTimeout(t);
   }, [texto, filtros.q, cambiar]);
+
+  // Una visita por pestaña. Solo suma al contador del día: no identifica a nadie.
+  useEffect(() => {
+    if (preview) return;
+    const clave = `tienda-visita:${slug}`;
+    try {
+      if (sessionStorage.getItem(clave)) return;
+      sessionStorage.setItem(clave, '1');
+    } catch {
+      // Sin almacenamiento se cuenta cada carga.
+    }
+    registrarEvento({ slug }, 'visita');
+  }, [slug, preview]);
 
   const primera = useRef(true);
   useEffect(() => {
@@ -84,6 +123,7 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
   const detalle = abierto && segunTienda(abierto, tienda);
   const whatsapp = enlaceWhatsApp(tienda);
   const cuantos = carrito.lineas.length;
+  const vacia = tienda.categorias.length === 0;
   const enTienda = vista.nombre === 'tienda' || !tienda.vende;
 
   const irA = (v: Vista) => {
@@ -114,7 +154,10 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
 
   return (
     <Marco tienda={tienda}>
-      {tienda.anuncio && <div className="t-anuncio">{tienda.anuncio}</div>}
+      <div className="t-anuncio" data-vacio={!tienda.anuncio || undefined}>
+        {tienda.anuncio}
+        <EnlaceAdministracion tienda={tienda} preview={Boolean(preview)} className="t-admin-discreto">ADMINISTRACIÓN</EnlaceAdministracion>
+      </div>
       <header className="t-encabezado">
         <div className="t-ancho">
           <button type="button" className="t-marca" onClick={() => irA({ nombre: 'tienda' })}><Marca tienda={tienda} /></button>
@@ -151,7 +194,7 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
           <section className="t-portada">
             <div className="t-ancho">
               <div className="t-portada-texto">
-                <p>{tienda.portada.overline}</p>
+                <p>{tienda.portada.overline || tienda.marca.lema}</p>
                 <h1>{tienda.portada.titulo || tienda.marca.nombre}</h1>
                 {tienda.portada.subtitulo && <p className="t-portada-sub">{tienda.portada.subtitulo}</p>}
                 <div className="t-portada-botones">
@@ -187,44 +230,56 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
           </div>
 
           <main id="catalogo" ref={coleccion} className="t-ancho t-catalogo">
-            <div className="t-catalogo-cabeza">
-              <div>
-                <p className="t-antetitulo">Colección</p>
-                <h2>{filtros.cat || (tienda.vende ? 'Todos los productos' : 'Nuestro catálogo')}</h2>
+            {vacia ? (
+              <div className="t-pronto">
+                <span aria-hidden className="t-pronto-sello"><span className="t-rombo" /></span>
+                <p className="t-antetitulo">Nuestro catálogo</p>
+                <h2>Muy pronto</h2>
+                <p className="t-tenue">Estamos preparando cada producto con cuidado. Vuelve en unos días{whatsapp ? ' o escríbenos para conocer las novedades antes que nadie' : ''}.</p>
+                {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="t-boton t-contorno"><Trazo d={TRAZOS.whatsapp} grosor={1.8} /> Escríbenos por WhatsApp</a>}
               </div>
-              <div className="t-filtros">
-                {tienda.showStock && <label className="t-filtro"><input type="checkbox" checked={filtros.disponibles} onChange={(e) => cambiar({ disponibles: e.target.checked })} />Solo disponibles</label>}
-                {tienda.showPrices && (
-                  <label className="t-filtro t-tenue">
-                    Ordenar
-                    <select value={filtros.orden} onChange={(e) => cambiar({ orden: e.target.value as Orden })}>
-                      <option value="rel">Destacados</option>
-                      <option value="asc">Menor precio</option>
-                      <option value="desc">Mayor precio</option>
-                    </select>
-                  </label>
-                )}
-              </div>
-            </div>
-            <div className="t-categorias" role="group" aria-label="Categorías">
-              {['', ...tienda.categorias].map((c) => <button key={c} type="button" aria-pressed={filtros.cat === c} onClick={() => cambiar({ cat: c })}>{c || 'Todos'}</button>)}
-            </div>
-            <p className="t-tenue mt-3.5 text-[13px]" role="status">{pagina.total} {pagina.total === 1 ? 'producto' : 'productos'}</p>
-            {error && <p role="alert" className="t-error mt-4">{error}</p>}
-            <div className={cargando ? 't-cargando' : undefined} aria-busy={cargando}>
-              {productos.length === 0 ? (
-                <div className="t-vacio">
-                  <p className="t-serif text-[26px]">{filtros.q || filtros.cat || filtros.disponibles ? 'Sin resultados' : 'Muy pronto'}</p>
-                  <p className="t-tenue mt-1.5 text-sm">{filtros.q || filtros.cat || filtros.disponibles ? 'Prueba con otra palabra o cambia de categoría.' : 'Estamos preparando nuestro catálogo.'}</p>
+            ) : (
+              <>
+                <div className="t-catalogo-cabeza">
+                  <div>
+                    <p className="t-antetitulo">Colección</p>
+                    <h2>{filtros.cat || (tienda.vende ? 'Todos los productos' : 'Nuestro catálogo')}</h2>
+                  </div>
+                  <div className="t-filtros">
+                    {tienda.showStock && <label className="t-filtro"><input type="checkbox" checked={filtros.disponibles} onChange={(e) => cambiar({ disponibles: e.target.checked })} />Solo disponibles</label>}
+                    {tienda.showPrices && (
+                      <label className="t-filtro t-tenue">
+                        Ordenar
+                        <select value={filtros.orden} onChange={(e) => cambiar({ orden: e.target.value as Orden })}>
+                          <option value="rel">Destacados</option>
+                          <option value="asc">Menor precio</option>
+                          <option value="desc">Mayor precio</option>
+                        </select>
+                      </label>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <Productos tienda={tienda} productos={productos} carrito={carrito} onVer={ver} />
-              )}
-            </div>
-            {pagina.paginas > 1 && (
-              <nav aria-label="Páginas" className="t-paginas">
-                {numerosDePagina(pagina.pagina, pagina.paginas).map((n) => <button key={n} type="button" aria-label={`Página ${n}`} aria-current={n === pagina.pagina ? 'page' : undefined} onClick={() => paginar(n)}>{n}</button>)}
-              </nav>
+                <div className="t-categorias" role="group" aria-label="Categorías">
+                  {['', ...tienda.categorias].map((c) => <button key={c} type="button" aria-pressed={filtros.cat === c} onClick={() => cambiar({ cat: c })}>{c || 'Todos'}</button>)}
+                </div>
+                <p className="t-tenue mt-3.5 text-[13px]" role="status">{pagina.total} {pagina.total === 1 ? 'producto' : 'productos'}</p>
+                {error && <p role="alert" className="t-error mt-4">{error}</p>}
+                <div className={cargando ? 't-cargando' : undefined} aria-busy={cargando}>
+                  {productos.length === 0 ? (
+                    <div className="t-vacio">
+                      <p className="t-serif text-[26px]">Sin resultados</p>
+                      <p className="t-tenue mt-1.5 text-sm">Prueba con otra palabra o cambia de categoría.</p>
+                    </div>
+                  ) : (
+                    <Productos tienda={tienda} productos={productos} carrito={carrito} onVer={ver} />
+                  )}
+                </div>
+                {pagina.paginas > 1 && (
+                  <nav aria-label="Páginas" className="t-paginas">
+                    {numerosDePagina(pagina.pagina, pagina.paginas).map((n) => <button key={n} type="button" aria-label={`Página ${n}`} aria-current={n === pagina.pagina ? 'page' : undefined} onClick={() => paginar(n)}>{n}</button>)}
+                  </nav>
+                )}
+              </>
             )}
           </main>
           <footer className="t-pie">
@@ -232,8 +287,12 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
               <div>
                 <p className="t-serif text-[22px]">{tienda.marca.nombre}</p>
                 <p className="t-tenue mt-1 text-[13px]">{[tienda.contacto.direccion, tienda.contacto.horario].filter(Boolean).join(' · ')}</p>
+                <Redes contacto={tienda.contacto} />
               </div>
-              <p className="t-tenue text-xs tracking-[0.16em]">TIENDA EN LÍNEA POR REAPERSYS</p>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <EnlaceAdministracion tienda={tienda} preview={Boolean(preview)} className="t-boton t-linea"><Trazo d={TRAZOS.candado} tamano={14} color="var(--t-acento-trazo)" /> Administración</EnlaceAdministracion>
+                <p className="t-tenue text-xs tracking-[0.16em]">TIENDA EN LÍNEA POR REAPERSYS</p>
+              </div>
             </div>
           </footer>
           {tienda.vende && cuantos > 0 && (
@@ -284,6 +343,7 @@ export function TiendaView({ origen, tienda, filtrosIniciales, paginaInicial, pr
           producto={detalle}
           carrito={carrito}
           onCerrar={cerrarDetalle}
+          onConsulta={() => registrarEvento({ slug, preview }, 'consulta', detalle.id)}
           onAgregado={() => {
             cerrarDetalle();
             setVerCarrito(true);

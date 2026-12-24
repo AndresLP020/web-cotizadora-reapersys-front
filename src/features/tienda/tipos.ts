@@ -11,6 +11,9 @@ export type ProductoPublico = {
   descripcion: string;
   /** null = precio a consultar. */
   precio: number | null;
+  /** Precio tachado; null si no hay oferta o no se muestran precios. */
+  precioAnterior: number | null;
+  etiqueta: '' | 'Nuevo' | 'Oferta' | 'Más vendido';
   precioVariable: boolean;
   unidad: 'pieza' | 'kg' | 'm';
   paso: number;
@@ -25,6 +28,8 @@ export type ProductoPublico = {
 
 export type Tienda = {
   slug: string;
+  /** Dónde se administra: en su propio panel o en el punto de venta. */
+  administracion: 'tienda' | 'pos';
   mode: Modo;
   /** Carrito y pedidos activos (modo de venta con precios visibles). */
   vende: boolean;
@@ -36,7 +41,7 @@ export type Tienda = {
   marca: { nombre: string; logo: string | null; lema: string; ciudad: string };
   portada: { overline: string; titulo: string; subtitulo: string; productoId: number | null };
   anuncio: string;
-  contacto: { whatsapp: string; direccion: string; horario: string };
+  contacto: { whatsapp: string; correo: string; direccion: string; horario: string; instagram: string; facebook: string };
   entrega: { domicilio: boolean; costo: number; gratisDesde: number; recoger: boolean } | null;
   pago: { transferencia: boolean; banco?: string; clabe?: string; titular?: string; efectivo: boolean } | null;
   seo: { titulo: string; descripcion: string };

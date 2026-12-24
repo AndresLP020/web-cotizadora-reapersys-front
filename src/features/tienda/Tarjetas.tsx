@@ -12,9 +12,13 @@ export function Precio({ p }: { p: ProductoPublico }) {
       {p.precioVariable && <small>Desde </small>}
       {dinero(p.precio)}
       <small>{porUnidad(p)}</small>
+      {p.precioAnterior !== null && ' '}
+      {p.precioAnterior !== null && <PrecioAnterior valor={p.precioAnterior} />}
     </span>
   );
 }
+
+export const PrecioAnterior = ({ valor }: { valor: number }) => <s className="t-antes"><span className="sr-only">Antes </span>{dinero(valor)}</s>;
 
 const etiquetaExistencia = (p: ProductoPublico) =>
   ({ pocas: `Quedan ${textoCantidad(p.unidad, p.existencia ?? 0)}`, agotado: 'Agotado', bajoPedido: 'Bajo pedido', disponible: '', desconocida: '' })[disponibilidad(p)];
@@ -23,6 +27,7 @@ function Insignias({ p }: { p: ProductoPublico }) {
   const texto = etiquetaExistencia(p);
   return (
     <>
+      {!texto && p.etiqueta && <span className="t-insignia t-etiqueta">{p.etiqueta}</span>}
       {texto && <span className={`t-insignia ${disponibilidad(p) === 'pocas' ? 't-pocas' : 't-out'}`}>{texto}</span>}
       {p.requiereReceta && <span className="t-insignia t-receta">Requiere receta</span>}
     </>
@@ -120,6 +125,7 @@ function Lista({ tienda, productos, carrito, onVer }: Props) {
                 <span className="t-nombre t-serif">{p.nombre}</span>
                 <span className="t-tenue mt-1.5 flex flex-wrap gap-2 text-[13px]">
                   <span>{textoUnidad(p)}</span>
+                  {!existencia && p.etiqueta && <span className="font-semibold" style={{ color: 'var(--t-acento-texto)' }}>· {p.etiqueta}</span>}
                   {existencia && <span className="font-semibold" style={disponibilidad(p) === 'pocas' ? { color: 'var(--t-aviso-tinta)' } : undefined}>· {existencia}</span>}
                   {p.requiereReceta && <span className="font-semibold" style={{ color: 'var(--t-receta)' }}>· Requiere receta</span>}
                 </span>

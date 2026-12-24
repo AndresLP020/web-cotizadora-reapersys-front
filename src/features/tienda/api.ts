@@ -38,6 +38,12 @@ export const leerProductos = (o: Origen, f: Filtros, signal?: AbortSignal) =>
 
 export const leerProducto = (o: Origen, id: number) => pedir<ProductoPublico>(o, `/products/${id}`);
 
+/** Contador anónimo por día. Nunca interrumpe a quien visita: si falla, se ignora. */
+export function registrarEvento(o: Origen, tipo: 'visita' | 'consulta', productoId?: number) {
+  if (o.preview) return;
+  pedir(o, '/events', {}, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo, productoId }) }).catch(() => undefined);
+}
+
 export type NuevoPedido = {
   clave: string;
   nombre: string;
